@@ -157,20 +157,20 @@ for the economy model.
 
 ## Fun
 
-- [ ] advice
-- [ ] hug
-- [ ] ascii
-- [ ] compliment
-- [ ] fact
-- [ ] joke
-- [ ] proverb
-- [ ] slap
-- [ ] quote
-- [ ] roast
-- [ ] ship
-- [ ] numberfact
-- [ ] truth
-- [ ] waifu
+- [x] advice
+- [x] hug
+- [x] ascii
+- [x] compliment
+- [x] fact
+- [x] joke
+- [x] proverb
+- [x] slap
+- [x] quote
+- [x] roast
+- [x] ship
+- [x] numberfact
+- [x] truth
+- [x] waifu
 
 ## Games
 
@@ -328,8 +328,8 @@ planned.
 ## Search
 
 - [x] define
-- [ ] animesearch
-- [ ] wiki
+- [x] animesearch
+- [x] wiki
 - [x] weather
 
 ## Tools
