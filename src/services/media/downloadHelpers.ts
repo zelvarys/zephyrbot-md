@@ -53,6 +53,40 @@ async function downloadQuotedMedia(sock: any, msg: any): Promise<any> {
   return { buffer, quoted, type, caption: getCaption(quoted), contextInfo };
 }
 
-module.exports = { getMediaType, getCaption, downloadQuotedMedia };
+function extensionForMedia(media: any): string {
+  const quoted = media?.quoted || {};
+  const mime =
+    quoted.imageMessage?.mimetype ||
+    quoted.videoMessage?.mimetype ||
+    quoted.audioMessage?.mimetype ||
+    quoted.documentMessage?.mimetype ||
+    '';
+
+  if (media?.type === 'image') {
+    if (mime.includes('png')) return 'png';
+    if (mime.includes('webp')) return 'webp';
+    return 'jpg';
+  }
+
+  if (media?.type === 'video') return 'mp4';
+
+  if (media?.type === 'audio') {
+    if (mime.includes('mpeg')) return 'mp3';
+    if (mime.includes('mp4')) return 'm4a';
+    return 'ogg';
+  }
+
+  if (media?.type === 'sticker') return 'webp';
+
+  if (media?.type === 'document') {
+    const name = quoted.documentMessage?.fileName || '';
+    const match = name.match(/\.([a-z0-9]+)$/i);
+    return match ? match[1] : 'bin';
+  }
+
+  return 'bin';
+}
+
+module.exports = { getMediaType, getCaption, downloadQuotedMedia, extensionForMedia };
 
 export {};

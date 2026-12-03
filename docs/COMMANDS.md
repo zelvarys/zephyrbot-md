@@ -253,13 +253,13 @@ planned.
 
 ## Media
 
-- [ ] attp
-- [ ] meme
+- [x] attp
+- [x] meme
 - [x] tts
-- [ ] togif
-- [ ] tomp3
-- [ ] toimg
-- [ ] tojpeg
+- [x] togif
+- [x] tomp3
+- [x] toimg
+- [x] tojpeg
 
 ## Media Editor
 
