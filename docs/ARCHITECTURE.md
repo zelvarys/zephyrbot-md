@@ -48,6 +48,10 @@ module.exports = {
 };
 ```
 
+A module may also export an array of definitions. The transitional
+`legacy.js` files under each category use this to wrap the original handlers
+while they are migrated one by one.
+
 ### Handler context
 
 | Field | Meaning |

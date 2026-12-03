@@ -125,10 +125,19 @@ function loadAll() {
     }
 
     if (!definition || typeof definition !== 'object') continue;
-    if (!definition.name || typeof definition.handler !== 'function') continue;
 
-    loadedFiles.push(file);
-    register(definition, file);
+    const definitions = Array.isArray(definition) ? definition : [definition];
+    let registeredAny = false;
+
+    for (const item of definitions) {
+      if (!item || typeof item !== 'object') continue;
+      if (!item.name || typeof item.handler !== 'function') continue;
+
+      register(item, file);
+      registeredAny = true;
+    }
+
+    if (registeredAny) loadedFiles.push(file);
   }
 }
 
