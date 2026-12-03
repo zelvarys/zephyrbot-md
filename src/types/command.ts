@@ -1,0 +1,26 @@
+export interface CommandContext {
+  sock: any;
+  bot: any;
+  msg: any;
+  sender: string;
+  userJid: string;
+  args: string[];
+  fullText: string;
+  isGroup: boolean;
+  command: string;
+  config: any;
+}
+
+export interface CommandDefinition {
+  name: string;
+  aliases?: string[];
+  category: string;
+  description?: string;
+  usage?: string;
+  order?: number;
+  ownerOnly?: boolean;
+  adminOnly?: boolean;
+  groupOnly?: boolean;
+  cooldown?: number;
+  handler: (ctx: CommandContext) => Promise<unknown> | unknown;
+}

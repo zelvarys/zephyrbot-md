@@ -51,12 +51,18 @@ function walk(dir, files = []) {
       continue;
     }
 
-    if (entry.isFile() && entry.name.endsWith('.js') && !entry.name.startsWith('_')) {
+    if (entry.isFile() && isCommandFile(entry.name)) {
       files.push(fullPath);
     }
   }
 
   return files;
+}
+
+function isCommandFile(name) {
+  if (name.startsWith('_')) return false;
+  if (name.endsWith('.d.ts')) return false;
+  return name.endsWith('.js') || name.endsWith('.ts');
 }
 
 function register(definition, file) {
