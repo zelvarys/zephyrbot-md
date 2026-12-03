@@ -1,17 +1,23 @@
+import type { CommandContext, CommandDefinition } from '../../types/command';
+
 const config = require('../../config');
 const providerClient = require('../../services/ai/providerClient');
 const aiUsage = require('../../services/ai/aiUsage');
 const replies = require('../../utils/replyHelpers');
 const { getQuotedText } = require('../../utils/messageHelpers');
 
-function createProviderCommand(name, description, order) {
+function createProviderCommand(
+  name: string,
+  description: string,
+  order: number
+): CommandDefinition {
   return {
     name,
     category: 'AI',
     description,
     usage: `${name} <question>`,
     order,
-    handler: async ({ sock, msg, sender, userJid, fullText }) => {
+    handler: async ({ sock, msg, sender, userJid, fullText }: CommandContext) => {
       const input = (fullText || getQuotedText(msg) || '').trim();
 
       if (!input) {
@@ -57,8 +63,10 @@ function createProviderCommand(name, description, order) {
   };
 }
 
-module.exports = [
+const commands: CommandDefinition[] = [
   createProviderCommand('codex', 'Ask the Codex coding assistant', 4),
   createProviderCommand('deepseek', 'Ask the DeepSeek reasoning assistant', 5),
   createProviderCommand('claude', 'Ask the Claude writing assistant', 6)
 ];
+
+module.exports = commands;

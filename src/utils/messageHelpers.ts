@@ -1,6 +1,6 @@
 // Shared helpers for reading text and context from a Baileys message.
 
-function extractText(message) {
+function extractText(message: any): string {
   if (!message) return '';
 
   if (message.conversation) return message.conversation;
@@ -12,24 +12,24 @@ function extractText(message) {
   return '';
 }
 
-function getQuotedMessage(msg) {
+function getQuotedMessage(msg: any): any {
   return msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
 }
 
-function getQuotedText(msg) {
+function getQuotedText(msg: any): string {
   return extractText(getQuotedMessage(msg));
 }
 
-function getQuotedStanzaId(msg) {
+function getQuotedStanzaId(msg: any): string | null {
   return msg?.message?.extendedTextMessage?.contextInfo?.stanzaId || null;
 }
 
-function getMentionedJids(msg) {
+function getMentionedJids(msg: any): string[] {
   const mentioned = msg?.message?.extendedTextMessage?.contextInfo?.mentionedJid;
   return Array.isArray(mentioned) ? mentioned : [];
 }
 
-function getFirstMentioned(msg) {
+function getFirstMentioned(msg: any): string | null {
   return getMentionedJids(msg)[0] || null;
 }
 

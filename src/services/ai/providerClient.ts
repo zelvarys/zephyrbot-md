@@ -4,7 +4,15 @@ const geminiClient = require('./geminiClient');
 // one credential set and one rotation path while still giving each command a
 // distinct voice.
 
-const PROVIDERS = {
+type ProviderName = 'codex' | 'deepseek' | 'claude';
+
+interface ProviderConfig {
+  label: string;
+  temperature: number;
+  system: string;
+}
+
+const PROVIDERS: Record<ProviderName, ProviderConfig> = {
   codex: {
     label: 'Codex',
     temperature: 0.4,
@@ -22,8 +30,8 @@ const PROVIDERS = {
   }
 };
 
-async function generate(provider, input) {
-  const entry = PROVIDERS[provider];
+async function generate(provider: string, input: string): Promise<string | null> {
+  const entry = PROVIDERS[provider as ProviderName];
   if (!entry) return null;
 
   const prompt = `${entry.system}
