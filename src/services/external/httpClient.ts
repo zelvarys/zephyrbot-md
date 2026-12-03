@@ -38,3 +38,5 @@ async function getText(url: string, options: any = {}): Promise<HttpResult<strin
 }
 
 module.exports = { getJson, getText };
+
+export {};

@@ -195,23 +195,23 @@ planned.
 - [ ] afk
 - [x] chatbot
 - [ ] delnote
-- [ ] gcstatus
+- [x] gcstatus
 - [x] vv
-- [ ] vvp
+- [x] vvp
 - [ ] getnote
-- [ ] getpp
-- [ ] getppp
+- [x] getpp
+- [x] getppp
 - [ ] listnote
 - [x] menu
 - [x] owner
 - [x] ping
-- [ ] quoted
-- [ ] repost
-- [ ] runtime
-- [ ] sprem
+- [x] quoted
+- [x] repost
+- [x] runtime
+- [x] sprem
 - [x] sticker
-- [ ] url
-- [ ] uptime
+- [x] url
+- [x] uptime
 
 ## Group
 
