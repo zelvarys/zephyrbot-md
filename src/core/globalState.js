@@ -20,6 +20,7 @@ function initialize() {
   global.chatHistory = {};
 
   global.botMessageIds = new Set();
+  global.botMessageChats = new Map();
   global.gameMessageIds = new Set();
   global.helpMessageIds = new Map();
 

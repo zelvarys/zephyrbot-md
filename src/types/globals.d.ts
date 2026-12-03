@@ -21,6 +21,7 @@ declare global {
   var chatHistory: Record<string, any[]>;
 
   var botMessageIds: Set<string>;
+  var botMessageChats: Map<string, string>;
   var gameMessageIds: Set<string>;
   var helpMessageIds: Map<string, any>;
 

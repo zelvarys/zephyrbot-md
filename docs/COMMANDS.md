@@ -335,7 +335,7 @@ planned.
 ## Tools
 
 - [x] base64
-- [ ] clearchat
+- [x] clearchat
 - [x] location
 - [x] ip
 - [x] element

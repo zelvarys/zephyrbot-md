@@ -91,7 +91,7 @@ class WhatsAppBot {
       try {
         const sent = await original(jid, content, options);
         if (sent && sent.key && sent.key.id) {
-          state.trackBotMessage(sent.key.id);
+          state.trackBotMessage(sent.key.id, jid);
         }
         return sent;
       } catch (err) {

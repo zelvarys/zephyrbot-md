@@ -44,8 +44,9 @@ function checkCooldown(userJid, command, cooldownMs = config.commandCooldown) {
 // Records a bot-sent message ID. The third argument is the options object
 // passed to sock.sendMessage. Game engines and lobby code mark their own
 // message IDs separately, so nothing here needs to distinguish them.
-function trackBotMessage(messageId) {
+function trackBotMessage(messageId, chatJid) {
   global.botMessageIds.add(messageId);
+  if (global.botMessageChats) global.botMessageChats.set(messageId, chatJid || '');
   trackedMessages.set(messageId, Date.now());
 }
 
@@ -58,6 +59,7 @@ function sweepTrackedMessages() {
     if (timestamp < cutoff) {
       trackedMessages.delete(messageId);
       global.botMessageIds.delete(messageId);
+      if (global.botMessageChats) global.botMessageChats.delete(messageId);
       removed++;
     }
   }
