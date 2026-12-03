@@ -1,9 +1,3 @@
-// Provide harmless defaults so the registry can load without a real .env.
-process.env.OWNER_NUMBER = process.env.OWNER_NUMBER || '0000000000';
-process.env.BOT_NAME = process.env.BOT_NAME || 'ZephyrBot';
-process.env.BOT_PREFIX = process.env.BOT_PREFIX || '/';
-process.env.GEMINI_API_KEY_1 = process.env.GEMINI_API_KEY_1 || 'smoke-test-key';
-
 const globalState = require('../src/core/globalState');
 
 globalState.initialize();
