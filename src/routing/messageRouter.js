@@ -6,6 +6,7 @@ const chatbotRouter = require('./chatbotRouter');
 const mentions = require('../utils/mentionHelpers');
 const state = require('../utils/stateHelpers');
 const ownerChecker = require('../utils/ownerChecker');
+const afkModel = require('../models/afkModel');
 
 async function routeMessage(sock, bot, msg, stats) {
   const sender = msg.key.remoteJid;
@@ -46,6 +47,8 @@ async function routeMessage(sock, bot, msg, stats) {
   // have been reading in the first place.
   storeChatHistory(sender, userJid, text);
 
+  await handleAfk(sock, msg, text, sender, userJid);
+
   // Lobby routing comes first. It owns messages within an active lobby.
   if (global.gameLobbies.has(sender)) {
     const handled = await lobbyRouter.routeLobby(sock, msg, text, sender, userJid);
@@ -73,6 +76,55 @@ async function routeMessage(sock, bot, msg, stats) {
   return chatbotRouter.routeChatbot(
     sock, msg, text, sender, userJid, isGroup, isReplyToBot, isTagged, stats
   );
+}
+
+function isAfkCommand(text) {
+  if (!text) return false;
+
+  const lower = text.trim().toLowerCase();
+  const base = `${config.prefix}afk`.toLowerCase();
+  return lower === base || lower.startsWith(`${base} `);
+}
+
+async function handleAfk(sock, msg, text, sender, userJid) {
+  // Any message clears the sender's AFK status, except the afk command
+  // itself, which owns setting and clearing it.
+  if (!isAfkCommand(text)) {
+    afkModel.remove(userJid);
+  }
+
+  // Commands should not trigger AFK notices for the people they mention.
+  if (text && text.startsWith(config.prefix)) return;
+
+  const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
+  const targets = new Set();
+
+  if (Array.isArray(contextInfo?.mentionedJid)) {
+    for (const jid of contextInfo.mentionedJid) targets.add(jid);
+  }
+
+  if (contextInfo?.participant) targets.add(contextInfo.participant);
+
+  for (const target of targets) {
+    if (target === userJid) continue;
+
+    const entry = afkModel.get(target);
+    if (!entry) continue;
+
+    const label = `@${target.split('@')[0].split(':')[0]}`;
+    const since = entry.since
+      ? `${new Date(entry.since).toISOString().replace('T', ' ').slice(0, 16)} UTC`
+      : 'Unknown';
+
+    await sock.sendMessage(
+      sender,
+      {
+        text: `*AFK*\n${label} is away.\nReason: ${entry.reason || 'Away'}\nSince: ${since}`,
+        mentions: [target]
+      },
+      { quoted: msg }
+    );
+  }
 }
 
 async function fetchGroupMetadata(sock, jid) {

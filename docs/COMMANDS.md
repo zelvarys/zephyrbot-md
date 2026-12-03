@@ -191,17 +191,17 @@ planned.
 
 ## General
 
-- [ ] addnote
-- [ ] afk
+- [x] addnote
+- [x] afk
 - [x] chatbot
-- [ ] delnote
+- [x] delnote
 - [x] gcstatus
 - [x] vv
 - [x] vvp
-- [ ] getnote
+- [x] getnote
 - [x] getpp
 - [x] getppp
-- [ ] listnote
+- [x] listnote
 - [x] menu
 - [x] owner
 - [x] ping

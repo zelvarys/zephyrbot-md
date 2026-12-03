@@ -1,0 +1,39 @@
+import type { CommandContext, CommandDefinition } from '../../types/command';
+
+const config = require('../../config');
+const replies = require('../../utils/replyHelpers');
+const afk = require('../../models/afkModel');
+
+const afkCommand: CommandDefinition = {
+  name: 'afk',
+  category: 'General',
+  description: 'Set or clear your away status',
+  usage: 'afk [reason] or afk off',
+  order: 44,
+  handler: async ({ sock, msg, sender, userJid, args }: CommandContext) => {
+    const mode = (args[0] || '').toLowerCase();
+
+    if (mode === 'off' || mode === 'stop' || mode === 'clear') {
+      const removed = afk.remove(userJid);
+
+      return replies.reply(
+        sock,
+        msg,
+        sender,
+        removed ? 'AFK status removed.' : 'You are not AFK.'
+      );
+    }
+
+    const reason = args.join(' ').trim() || 'Away';
+    afk.set(userJid, reason, sender);
+
+    return replies.reply(
+      sock,
+      msg,
+      sender,
+      `*AFK set*\nReason: ${reason}\nI will let people know when they mention you.`
+    );
+  }
+};
+
+module.exports = [afkCommand];
