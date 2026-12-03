@@ -1,12 +1,4 @@
-const KNOWN_COMMANDS = [
-  'ask', 'story', 'chatbot', 'translate', 'tts', 'summary', 'mood',
-  'games', 'game', 'tictactoe', 'bombshell', 'cluster',
-  'define', 'weather',
-  'compress', 'qrcode', 'reveal', 'sticker', 'feedback', 'delete',
-  'profile', 'leaderboard', 'register', 'owner', 'crypto', 'mode',
-  'download', 'song', 'tiktok', 'groups', 'facebook', 'youtube',
-  'ping', 'stats', 'help', 'menu', 'restart'
-];
+const registry = require('../core/commandRegistry');
 
 function levenshteinDistance(a, b) {
   const matrix = [];
@@ -33,9 +25,11 @@ function levenshteinDistance(a, b) {
 function suggestCommand(input, prefix) {
   if (!input) return '';
 
+  registry.loadAll();
+
   const suggestions = [];
 
-  for (const cmd of KNOWN_COMMANDS) {
+  for (const cmd of registry.getCommandNames()) {
     if (
       cmd.startsWith(input) ||
       input.includes(cmd) ||

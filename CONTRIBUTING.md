@@ -31,26 +31,33 @@ Copy `.env.example` to `.env` and fill in your own API keys and phone number. Do
 
 ### Adding a command
 
-Commands live in `src/commands/`. Pick the right category:
+Commands are auto-discovered from `src/commands/<category>/`. Create a module
+that exports an object with metadata and a handler:
 
-- `aiCommands.js` — AI, chatbot, mood
-- `gameCommands/` — solo, versus, or lobby sub-folder
-- `utilityCommands/` — one file per utility
-- `mediaCommands.js` — downloaders
-- `userCommands.js` — profile, leaderboard, crypto, feedback
-- `ownerCommands.js` — owner-only
-- `otherCommands.js` — help, ping, stats, owner info
+```js
+module.exports = {
+  name: 'ping',
+  aliases: ['p'],
+  category: 'General',
+  description: 'Measure bot latency',
+  usage: 'ping',
+  handler: async ({ sock, msg, sender }) => {
+    await sock.sendMessage(sender, { text: 'Pong!' }, { quoted: msg });
+  }
+};
+```
 
-For a new utility command, create `src/commands/utilityCommands/yourCommand.js` exporting a `handle(sock, msg, sender, userJid, args)` function. Then require it in `src/routing/commandRouter.js` and add a case to the dispatch switch.
+The registry picks it up automatically; no router edits are needed. Use one of
+the category names in `src/core/commandRegistry.js`. Set `ownerOnly`,
+`adminOnly`, or `groupOnly` when needed. Add a reaction emoji in
+`src/config/appConstants.js` if desired. The menu and suggestions update
+automatically.
 
-For a new game, add it to `src/services/games/` with `startGame`, `handleTurn`, and `handleTimeout` exports, then register it in `src/commands/gameCommands/registry.js`.
+### Adding a game
 
-If the command is user-facing, update:
-
-- `src/commands/otherCommands.js` — help menu
-- `src/config/commandAliases.js` — aliases
-- `src/config/appConstants.js` — reaction emoji
-- `src/utils/suggestionHelpers.js` — known commands list
+Add it to `src/services/games/` with `startGame`, `handleTurn`, and
+`handleTimeout` exports, then register it in
+`src/commands/gameCommands/registry.js`.
 
 ### Adding game content
 
@@ -65,6 +72,12 @@ Content files are JSON in `content/`. Each file is loaded once at startup and ca
 Load them with `require('./contentLoader').load('<filename-without-extension>')`.
 
 ### Testing
+
+Run the registry smoke check before opening a pull request:
+
+```bash
+npm run smoke
+```
 
 Test the command in a real WhatsApp chat before opening a pull request. Include:
 

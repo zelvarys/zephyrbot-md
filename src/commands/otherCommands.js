@@ -1,100 +1,6 @@
-const fs = require('fs');
 const os = require('os');
 const config = require('../config');
 const { formatUptime } = require('../utils/formatHelpers');
-
-// -------------------- help --------------------
-
-function buildHelpText() {
-  return `⨳
-▸ *Mode:* ${global.botMode}
-▸ *Prefix:* ${config.prefix}
-▸ *Dev:* I̶n̶c̶o̶g̶n̶i̶t̶o̶シ︎ꨄ︎
-
-╔═══════ ∘◦ ✧ ◦∘ ═══════╗
-
-┌─⊶ *AI & CREATIVE*
-│• summary
-│• ask <question>
-│• chatbot on/off
-│• story <prompt>
-│• translate
-│• tts <text>
-│• mood chill/roast
-└────────────⊶
-
-┌─⊶ *GAMES & FUN*
-│• game <type>
-│• games
-│• bombshell
-│• cluster
-│• ttt start @tag
-└────────────⊶
-
-┌─⊶ *UTILITY TOOLS*
-│• qr <text>
-│• weather <city>
-│• sticker
-│• reveal
-│• define <word>
-│• compress
-└────────────⊶
-
-┌─⊶ *USER SYSTEM*
-│• leaderboard
-│• profile
-│• register <name>
-│• crypto <coin>
-│• feedback
-└────────────⊶
-
-┌─⊶ *MEDIA DOWNLOAD*
-│• download
-│• song <name/url>
-│• youtube
-│• tiktok
-│• facebook
-└────────────⊶
-
-┌─⊶ *OWNER ONLY*
-│• broadcast
-│• groups
-│• mode <args>
-│• restart
-└────────────⊶
-
-┌─⊶ *OTHERS*
-│• ping - Bot latency
-│• stats - Bot statistics
-│• !! - Repeat command
-│• dev - Owner info
-│• help - Show help menu
-└────────────⊶
-
-╘═══════════════════╛`;
-}
-
-async function help(sock, sender) {
-  const helpText = buildHelpText();
-
-  try {
-    if (fs.existsSync(config.botImagePath)) {
-      const imageBuffer = fs.readFileSync(config.botImagePath);
-      await sock.sendMessage(sender, {
-        image: imageBuffer,
-        mimetype: 'image/jpeg',
-        caption: helpText,
-        jpegThumbnail: null,
-        viewOnce: false
-      });
-    } else {
-      await sock.sendMessage(sender, { text: helpText });
-    }
-  } catch (err) {
-    console.error('Help command error:', err.message);
-    await sock.sendMessage(sender, { text: helpText });
-  }
-}
 
 // -------------------- ping --------------------
 
@@ -231,7 +137,6 @@ async function ownerInfo(sock, msg, sender) {
 }
 
 module.exports = {
-  help,
   ping,
   stats,
   ownerInfo

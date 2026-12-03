@@ -1,5 +1,4 @@
 const environment = require('./environment');
-const commandAliases = require('./commandAliases');
 const appConstants = require('./appConstants');
 
 // Single composed config object used throughout the codebase.
@@ -7,6 +6,5 @@ const appConstants = require('./appConstants');
 
 module.exports = {
   ...environment,
-  ...appConstants,
-  commandAliases
+  ...appConstants
 };
