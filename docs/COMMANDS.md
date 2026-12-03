@@ -97,25 +97,26 @@ daily AI quota as `ask` and `story`.
 
 ## Downloader
 
-- [ ] capcut
-- [ ] apk
-- [ ] gdrive
-- [ ] gitclone
-- [ ] pinterest
+- [x] capcut
+- [x] apk
+- [x] gdrive
+- [x] gitclone
+- [x] pinterest
 - [~] play
 - [~] reddit
-- [ ] soundcloud
-- [ ] spotify
+- [x] soundcloud
+- [x] spotify
 - [~] fb
-- [ ] threads
+- [x] threads
 - [x] tiktok
-- [ ] twitter
+- [x] twitter
 - [x] yt
-- [ ] ytmp4
-- [ ] yturld
+- [x] ytmp4
+- [x] yturld
 
 `play` currently aliases `song`, and `fb` aliases `facebook`. Those aliases do
-not yet cover the full planned behavior.
+not yet cover the full planned behavior. `apk` downloads open-source packages
+from F-Droid. `spotify` resolves track links and downloads matching audio.
 
 ## Adventure
 

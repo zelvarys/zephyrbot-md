@@ -101,4 +101,90 @@ async function downloadAudio(url) {
   }
 }
 
-module.exports = { downloadVideo, downloadAudio };
+function mimeForExtension(extension) {
+  const map = {
+    mp4: 'video/mp4',
+    webm: 'video/webm',
+    mkv: 'video/x-matroska',
+    mov: 'video/quicktime',
+    mp3: 'audio/mpeg',
+    m4a: 'audio/mp4',
+    ogg: 'audio/ogg',
+    opus: 'audio/opus',
+    wav: 'audio/wav',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    pdf: 'application/pdf',
+    zip: 'application/zip'
+  };
+
+  return map[String(extension).toLowerCase()] || 'application/octet-stream';
+}
+
+async function downloadMedia(url) {
+  const workDir = makeWorkDir();
+  const template = path.join(workDir, 'media.%(ext)s');
+
+  const args = [
+    '--no-playlist',
+    '--no-warnings',
+    '-o', template,
+    url
+  ];
+
+  try {
+    await execFilePromise('yt-dlp', args, { timeout: TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 });
+
+    const entries = fs.readdirSync(workDir).filter(
+      (name) => !name.endsWith('.part') && !name.endsWith('.ytdl')
+    );
+
+    if (entries.length === 0) throw new Error('yt-dlp produced no output file');
+
+    const fileName = entries[0];
+    const file = path.join(workDir, fileName);
+    const extension = path.extname(fileName).slice(1);
+    const buffer = fs.readFileSync(file);
+
+    return {
+      success: true,
+      buffer,
+      title: fileName,
+      fileName,
+      type: mimeForExtension(extension)
+    };
+  } catch (err) {
+    console.error('yt-dlp media error:', err.message);
+    return { success: false, error: 'Download failed' };
+  } finally {
+    cleanupDir(workDir);
+  }
+}
+
+async function getInfo(url) {
+  const args = [
+    '--extractor-args', 'youtube:player_client=tv,mweb,web_safari',
+    '--js-runtimes', 'deno',
+    '--dump-single-json',
+    '--skip-download',
+    '--no-playlist',
+    '--no-warnings',
+    url
+  ];
+
+  try {
+    const { stdout } = await execFilePromise('yt-dlp', args, {
+      timeout: 60000,
+      maxBuffer: 20 * 1024 * 1024
+    });
+    return JSON.parse(stdout);
+  } catch (err) {
+    console.error('yt-dlp info error:', err.message);
+    return null;
+  }
+}
+
+module.exports = { downloadVideo, downloadAudio, downloadMedia, getInfo };
