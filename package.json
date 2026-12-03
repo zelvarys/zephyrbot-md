@@ -1,5 +1,5 @@
 {
-  "name": "whatsapp-bot",
+  "name": "zephyrbot",
   "version": "2.0.0",
   "description": "Multi-feature WhatsApp bot packed with AI and creative features, games, user system, media downloads, utilities and more",
   "main": "index.js",
@@ -9,7 +9,7 @@
     "setup": "npm install",
     "clean": "rm -rf node_modules package-lock.json",
     "reinstall": "rm -rf node_modules package-lock.json && npm install",
-    "pm2": "pm2 start index.js && pm2 log"
+    "pm2": "pm2 start index.js --name zephyrbot && pm2 log zephyrbot"
   },
   "dependencies": {
     "@google/generative-ai": "^0.1.3",

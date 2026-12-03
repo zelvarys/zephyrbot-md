@@ -1,4 +1,4 @@
-## Zelvarys WhatsApp Bot
+## ZephyrBot
 
 A feature-rich WhatsApp bot built on Baileys. Includes AI tools, a points and ranking system, media downloaders, single-player and multiplayer games, and a set of everyday utility commands.
 
@@ -29,8 +29,8 @@ pip install -U "yt-dlp[default]"
 ### Install
 
 ```bash
-git clone https://github.com/zelvarys/zelvarys-bot.git
-cd zelvarys-bot
+git clone https://github.com/zelvarys/zephyrbot.git
+cd zephyrbot
 npm install
 ```
 
@@ -42,6 +42,7 @@ Copy `.env.example` to `.env` and fill in the following:
 - `OWNER_LID` — owner WhatsApp LID, used for owner checks
 - `BOT_NAME` — bot display name
 - `BOT_PREFIX` — command prefix
+- `BOT_HOST` — optional menu host label; defaults to the hostname or `Termux`
 - `GEMINI_API_KEY_1` through `_5` — at least one is required
 - `DAILY_AI_LIMIT` — max AI requests per user per day
 
@@ -59,9 +60,9 @@ On first start, the bot prompts for a phone number and prints an 8-digit pairing
 
 ```bash
 npm install -g pm2
-pm2 start index.js --name zelvarys-bot
+pm2 start index.js --name zephyrbot
 pm2 save
-pm2 logs zelvarys-bot
+pm2 logs zephyrbot
 ```
 
 ### Project structure
@@ -85,7 +86,7 @@ temp/               Transient files, gitignored
 
 ### Commands
 
-Type `!help` in any chat to see the full menu. Categories:
+Type `/help` in any chat to see the full menu. Categories:
 
 - **AI** — `ask`, `story`, `chatbot`, `translate`, `tts`, `summary`, `mood`
 - **Games** — `games`, `game`, `ttt`, `bombshell`, `cluster`
@@ -94,7 +95,7 @@ Type `!help` in any chat to see the full menu. Categories:
 - **Media** — `download`, `song`, `youtube`, `tiktok`, `facebook`
 - **Owner** — `broadcast`, `groups`, `mode`, `restart`
 
-Prefix defaults to `!` and can be changed in `.env`.
+Prefix defaults to `/` and can be changed in `.env`.
 
 ### Environment
 

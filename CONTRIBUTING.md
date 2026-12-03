@@ -13,8 +13,8 @@ Thanks for considering a contribution. This guide covers how to submit changes.
 Fork the repository, then clone your fork:
 
 ```bash
-git clone https://github.com/<your-username>/zelvarys-bot.git
-cd zelvarys-bot
+git clone https://github.com/<your-username>/zephyrbot.git
+cd zephyrbot
 npm install
 ```
 

@@ -145,7 +145,7 @@ async function tts(sock, msg, sender, userJid, fullText) {
       text: `✧ *TEXT TO SPEECH*
 ┌─⊶
 │ *Usage:* ${config.prefix}tts <text>
-│ *Example:* ${config.prefix}tts Zelvarys is Peak
+│ *Example:* ${config.prefix}tts ZephyrBot is Peak
 └─────────────⊶`
     }, { quoted: msg });
   }

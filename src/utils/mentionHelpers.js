@@ -54,7 +54,7 @@ function isBotMentioned(msg, text) {
   if (text) {
     const lower = text.toLowerCase();
     if (
-      lower.includes('@zelvarys') ||
+      lower.includes('@zephyrbot') ||
       lower.includes('@bot') ||
       lower.includes(`@${config.botName.toLowerCase()}`)
     ) {

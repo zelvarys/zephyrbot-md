@@ -32,6 +32,7 @@ module.exports = {
   ownerNumber: process.env.OWNER_NUMBER,
   ownerLid: process.env.OWNER_LID,
   botName: process.env.BOT_NAME,
+  botHost: process.env.BOT_HOST || '',
   prefix: process.env.BOT_PREFIX,
   adminPassword: process.env.ADMIN_PASSWORD,
   geminiApiKeys,
