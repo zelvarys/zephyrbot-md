@@ -263,23 +263,23 @@ planned.
 
 ## Media Editor
 
-- [ ] 1917
-- [ ] blackpink
-- [ ] devil
-- [ ] fire
-- [ ] glitch
-- [ ] hacker
-- [ ] ice
-- [ ] impressive
-- [ ] leaves
-- [ ] light
-- [ ] matrix
-- [ ] metallic
-- [ ] neont
-- [ ] purplet
-- [ ] sand
-- [ ] snow
-- [ ] thunder
+- [x] 1917
+- [x] blackpink
+- [x] devil
+- [x] fire
+- [x] glitch
+- [x] hacker
+- [x] ice
+- [x] impressive
+- [x] leaves
+- [x] light
+- [x] matrix
+- [x] metallic
+- [x] neont
+- [x] purplet
+- [x] sand
+- [x] snow
+- [x] thunder
 
 ## Owner
 

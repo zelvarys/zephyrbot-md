@@ -415,6 +415,27 @@ async function createAttpSticker(text) {
   }
 }
 
+async function applyImageEffect(inputBuffer, inputExtension, filter) {
+  ensureTemp();
+
+  const inputPath = uniquePath('effect_in', inputExtension || 'jpg');
+  const outputPath = uniquePath('effect_out', 'jpg');
+  fs.writeFileSync(inputPath, inputBuffer);
+
+  try {
+    await runFfmpeg([
+      '-i', inputPath,
+      '-vf', filter,
+      '-frames:v', '1',
+      '-q:v', '2',
+      outputPath
+    ]);
+    return fs.readFileSync(outputPath);
+  } finally {
+    cleanupFiles([inputPath, outputPath]);
+  }
+}
+
 module.exports = {
   createSticker,
   compressImage,
@@ -425,5 +446,6 @@ module.exports = {
   convertToGif,
   convertToMp3,
   createMeme,
-  createAttpSticker
+  createAttpSticker,
+  applyImageEffect
 };
