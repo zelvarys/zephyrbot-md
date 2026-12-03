@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
+    "smoke": "node scripts/smoke.js",
     "setup": "npm install",
     "clean": "rm -rf node_modules package-lock.json",
     "reinstall": "rm -rf node_modules package-lock.json && npm install",

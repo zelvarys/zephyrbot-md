@@ -26,13 +26,13 @@ function getLastCommand(userJid) {
   return global.userLastCommand.get(userJid) || null;
 }
 
-function checkCooldown(userJid, command) {
+function checkCooldown(userJid, command, cooldownMs = config.commandCooldown) {
   const key = `${userJid}_${command}`;
   const now = Date.now();
 
   if (global.userCooldowns.has(key)) {
     const lastUsed = global.userCooldowns.get(key);
-    if (now - lastUsed < config.commandCooldown) {
+    if (now - lastUsed < cooldownMs) {
       return true;
     }
   }

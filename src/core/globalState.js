@@ -5,6 +5,7 @@ function initialize() {
   global.botMode = 'public';
   global.chatbotState = false;
   global.groupMoods = {};
+  global.sudoUsers = [];
 
   global.activeGames = new Map();
   global.tictactoeGames = new Map();

@@ -25,6 +25,7 @@ function load() {
     global.botMode = 'public';
     global.chatbotState = false;
     global.groupMoods = {};
+    global.sudoUsers = [];
     save();
     return;
   }
@@ -34,13 +35,15 @@ function load() {
   global.groupMoods = data.groupMoods && typeof data.groupMoods === 'object'
     ? data.groupMoods
     : {};
+  global.sudoUsers = Array.isArray(data.sudo) ? data.sudo : [];
 }
 
 function save() {
   repo.writeJson(config.botSettingsPath, {
     mode: global.botMode,
     chatbot: global.chatbotState,
-    groupMoods: ensureMoods()
+    groupMoods: ensureMoods(),
+    sudo: Array.isArray(global.sudoUsers) ? global.sudoUsers : []
   });
 }
 
@@ -60,6 +63,10 @@ function getMode() {
 
 function isChatbotEnabled() {
   return global.chatbotState;
+}
+
+function getSudoUsers() {
+  return Array.isArray(global.sudoUsers) ? global.sudoUsers : [];
 }
 
 // Returns the mood for a chat JID. Group chats use their stored mood.
@@ -86,6 +93,7 @@ module.exports = {
   setChatbot,
   getMode,
   isChatbotEnabled,
+  getSudoUsers,
   getMood,
   setMood
 };

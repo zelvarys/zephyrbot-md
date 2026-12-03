@@ -1,0 +1,207 @@
+const fs = require('fs');
+const path = require('path');
+
+// Discovers command modules under src/commands. A command module exports a
+// single object with a name, a handler, and optional metadata. Files that do
+// not match that shape are ignored so helper modules can live beside commands.
+
+const CATEGORY_ORDER = [
+  'Admin',
+  'AI',
+  'Bot',
+  'Document',
+  'Downloader',
+  'Adventure',
+  'Fun',
+  'Games',
+  'General',
+  'Group',
+  'Media',
+  'Media Editor',
+  'Owner',
+  'Search',
+  'Tools',
+  'Developers'
+];
+
+const commands = new Map();
+const aliases = new Map();
+const problems = [];
+const loadedFiles = [];
+
+let loaded = false;
+
+function normalizeName(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function relativePath(file) {
+  return path.relative(path.join(__dirname, '..', '..'), file);
+}
+
+function walk(dir, files = []) {
+  if (!fs.existsSync(dir)) return files;
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') continue;
+      walk(fullPath, files);
+      continue;
+    }
+
+    if (entry.isFile() && entry.name.endsWith('.js') && !entry.name.startsWith('_')) {
+      files.push(fullPath);
+    }
+  }
+
+  return files;
+}
+
+function register(definition, file) {
+  const name = normalizeName(definition.name);
+
+  if (!name) {
+    problems.push(`Missing command name in ${relativePath(file)}`);
+    return;
+  }
+
+  if (commands.has(name) || aliases.has(name)) {
+    problems.push(`Duplicate command "${name}" in ${relativePath(file)}`);
+    return;
+  }
+
+  const category = CATEGORY_ORDER.includes(definition.category)
+    ? definition.category
+    : 'General';
+
+  const command = {
+    name,
+    aliases: [],
+    category,
+    description: definition.description || '',
+    usage: definition.usage || name,
+    order: Number.isFinite(definition.order) ? definition.order : 999,
+    ownerOnly: definition.ownerOnly === true,
+    adminOnly: definition.adminOnly === true,
+    groupOnly: definition.groupOnly === true,
+    cooldown: Number.isFinite(definition.cooldown) ? definition.cooldown : null,
+    handler: definition.handler,
+    file
+  };
+
+  commands.set(name, command);
+
+  for (const rawAlias of definition.aliases || []) {
+    const alias = normalizeName(rawAlias);
+
+    if (!alias || alias === name) continue;
+
+    if (commands.has(alias) || aliases.has(alias)) {
+      problems.push(`Duplicate alias "${alias}" in ${relativePath(file)}`);
+      continue;
+    }
+
+    aliases.set(alias, name);
+    command.aliases.push(alias);
+  }
+}
+
+function loadAll() {
+  if (loaded) return;
+
+  loaded = true;
+  const root = path.join(__dirname, '..', 'commands');
+
+  for (const file of walk(root)) {
+    let definition;
+
+    try {
+      definition = require(file);
+    } catch (err) {
+      problems.push(`Failed to load ${relativePath(file)}: ${err.message}`);
+      continue;
+    }
+
+    if (!definition || typeof definition !== 'object') continue;
+    if (!definition.name || typeof definition.handler !== 'function') continue;
+
+    loadedFiles.push(file);
+    register(definition, file);
+  }
+}
+
+function reload() {
+  for (const file of loadedFiles) {
+    try {
+      delete require.cache[require.resolve(file)];
+    } catch (err) {
+      // File may have been removed; nothing to clear.
+    }
+  }
+
+  commands.clear();
+  aliases.clear();
+  problems.length = 0;
+  loadedFiles.length = 0;
+  loaded = false;
+
+  loadAll();
+}
+
+function get(name) {
+  const key = normalizeName(name);
+  if (!key) return null;
+
+  if (commands.has(key)) return commands.get(key);
+
+  const target = aliases.get(key);
+  return target ? commands.get(target) : null;
+}
+
+function compareCommands(a, b) {
+  const categoryA = CATEGORY_ORDER.indexOf(a.category);
+  const categoryB = CATEGORY_ORDER.indexOf(b.category);
+
+  if (categoryA !== categoryB) return categoryA - categoryB;
+  if (a.order !== b.order) return a.order - b.order;
+
+  return a.name.localeCompare(b.name);
+}
+
+function all() {
+  return [...commands.values()].sort(compareCommands);
+}
+
+function menuCategories() {
+  const grouped = new Map();
+
+  for (const command of all()) {
+    if (!grouped.has(command.category)) grouped.set(command.category, []);
+    grouped.get(command.category).push(command);
+  }
+
+  return CATEGORY_ORDER
+    .filter((category) => grouped.has(category))
+    .map((category) => ({ category, commands: grouped.get(category) }));
+}
+
+function getCommandNames() {
+  return [...commands.keys()];
+}
+
+function getProblems() {
+  return [...problems];
+}
+
+module.exports = {
+  CATEGORY_ORDER,
+  loadAll,
+  reload,
+  get,
+  all,
+  menuCategories,
+  getCommandNames,
+  getProblems
+};
