@@ -175,20 +175,20 @@ for the economy model.
 
 ## Games
 
-- [ ] anagram
-- [ ] eye
+- [x] anagram
+- [x] eye
 - [~] hangman
-- [ ] hint
+- [x] hint
 - [~] numguess
 - [~] riddle
 - [~] trivia
-- [ ] wordchain
-- [ ] wyr
-- [ ] wordle
+- [x] wordchain
+- [x] wyr
+- [x] wordle
 - [x] tictactoe
 
-Existing games are reachable through `game <type>`; dedicated commands are
-planned.
+Existing games are reachable through `game <type>`. `anagram`, `wordle`, and
+`wordchain` run as dedicated games, and `hint` works with the active game.
 
 ## General
 

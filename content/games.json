@@ -1,0 +1,32 @@
+{
+  "wordle": [
+    "apple", "brave", "bread", "chair", "cloud", "dance", "dream", "eagle",
+    "earth", "flame", "frost", "grape", "green", "house", "honey", "ivory",
+    "jelly", "juice", "knife", "koala", "lemon", "light", "mango", "money",
+    "night", "north", "ocean", "olive", "peach", "piano", "queen", "quick",
+    "radio", "river", "stone", "sugar", "tiger", "train", "uncle", "urban",
+    "vivid", "voice", "water", "whale", "young", "yield", "zebra", "zesty",
+    "amber", "bison", "cabin", "delta", "ember", "fable", "giant", "habit",
+    "index", "joker", "karma", "lunar", "magic", "noble", "orbit", "pilot"
+  ],
+  "wordchainStarters": [
+    "apple", "banana", "orange", "tiger", "river", "stone", "eagle", "lemon",
+    "grape", "house", "water", "cloud", "piano", "train", "green", "magic"
+  ],
+  "wyr": [
+    "Would you rather always be 10 minutes late or always be 20 minutes early?",
+    "Would you rather have unlimited money or unlimited time?",
+    "Would you rather be able to fly or be invisible?",
+    "Would you rather never use social media again or never watch another movie?",
+    "Would you rather live without music or live without movies?",
+    "Would you rather always have to tell the truth or never be able to speak again?",
+    "Would you rather be the smartest person in the room or the funniest?",
+    "Would you rather travel the world for a year or buy your dream home?",
+    "Would you rather have a rewind button or a pause button for your life?",
+    "Would you rather eat only sweet food or only savoury food forever?",
+    "Would you rather work from home forever or go to an office every day?",
+    "Would you rather know how you die or when you die?",
+    "Would you rather be famous for something embarrassing or unknown forever?",
+    "Would you rather have no internet for a month or no phone for a month?"
+  ]
+}
