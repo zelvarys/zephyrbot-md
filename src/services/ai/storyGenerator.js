@@ -1,25 +1,9 @@
 const geminiClient = require('./geminiClient');
-const config = require('../../config');
+const aiUsage = require('./aiUsage');
 
 const SERVICE_UNAVAILABLE = 'AI service is currently unavailable. Please try again in a few moments.';
 
-function getTodayKey(userId) {
-  const today = new Date().toISOString().split('T')[0];
-  return `${userId}_${today}`;
-}
-
-// Returns false when the user has exhausted their daily AI budget. On a
-// successful check it increments the counter so ask and story share the
-// same quota.
-function canUse(userId) {
-  const key = getTodayKey(userId);
-  const used = global.aiUsage.get(key) || 0;
-
-  if (used >= config.dailyAiLimit) return false;
-
-  global.aiUsage.set(key, used + 1);
-  return true;
-}
+const canUse = aiUsage.canUse;
 
 async function generateStory(prompt, userId) {
   if (!canUse(userId)) {

@@ -47,11 +47,12 @@ remain available unless removed.
 
 ## AI
 
-- [ ] codex
-- [ ] deepseek
-- [ ] claude
+- [x] codex
+- [x] deepseek
+- [x] claude
 
-All three route through Gemini by decision.
+Implemented as personas over the shared Gemini client. They draw from the same
+daily AI quota as `ask` and `story`.
 
 ## Bot
 

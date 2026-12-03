@@ -71,6 +71,9 @@ const commandReactions = {
   story: '✍️',
   translate: '💬',
   summary: '💬',
+  codex: '💻',
+  deepseek: '🔎',
+  claude: '📝',
 
   reveal: '🔍',
   compress: '📥',

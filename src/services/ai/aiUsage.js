@@ -1,0 +1,26 @@
+const config = require('../../config');
+
+// Shared daily AI quota. Ask, story, and provider commands draw from the same
+// per-user counter so adding more AI commands does not multiply the budget.
+
+function getTodayKey(userId) {
+  const today = new Date().toISOString().split('T')[0];
+  return `${userId}_${today}`;
+}
+
+function canUse(userId) {
+  const key = getTodayKey(userId);
+  const used = global.aiUsage.get(key) || 0;
+
+  if (used >= config.dailyAiLimit) return false;
+
+  global.aiUsage.set(key, used + 1);
+  return true;
+}
+
+function remaining(userId) {
+  const used = global.aiUsage.get(getTodayKey(userId)) || 0;
+  return Math.max(0, config.dailyAiLimit - used);
+}
+
+module.exports = { canUse, remaining };
