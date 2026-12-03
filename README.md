@@ -34,6 +34,21 @@ cd zephyrbot-md
 npm install
 ```
 
+### TypeScript and JavaScript
+
+The bot runs both `.js` and `.ts` files. New modules can be written in
+TypeScript while the existing JavaScript keeps working.
+
+- `npm start` runs the source through `ts-node` in transpile-only mode.
+- `npm run start:js` runs the plain JavaScript entry point.
+- `npm run dev` watches and restarts during development.
+- `npm run typecheck` type-checks TypeScript files.
+- `npm run build` compiles to `dist/`, and `npm run start:dist` runs the build.
+- `npm run smoke` loads the command registry and checks every command.
+
+TypeScript is pinned to 5.x because TypeScript 7 uses platform-native binaries
+that do not support Android/Termux.
+
 ### Configuration
 
 Copy `.env.example` to `.env` and fill in the following:
@@ -51,18 +66,27 @@ The bot rotates through the Gemini keys on rate limits or errors, so adding more
 ### Run
 
 ```bash
-node index.js
+npm start
 ```
 
-On first start, the bot prompts for a phone number and prints an 8-digit pairing code. Enter it on WhatsApp under **Linked Devices → Link with phone number**.
+Use `npm run start:js` if you are running a pure-JavaScript checkout. On first
+start, the bot prompts for a phone number and prints an 8-digit pairing code.
+Enter it on WhatsApp under **Linked Devices → Link with phone number**.
 
 ### Run with PM2
 
 ```bash
 npm install -g pm2
-pm2 start index.js --name zephyrbot-md
+npm run build
+pm2 start dist/index.js --name zephyrbot-md
 pm2 save
 pm2 logs zephyrbot-md
+```
+
+Alternatively, run the source with `ts-node`:
+
+```bash
+pm2 start index.js --name zephyrbot-md --node-args="-r ts-node/register/transpile-only"
 ```
 
 ### Project structure
@@ -75,6 +99,7 @@ src/
 ├── services/       AI, media, game engines, external APIs
 ├── models/         JSON persistence
 ├── utils/          Shared helpers
+├── types/          Shared TypeScript types
 └── config/         Environment, constants, aliases
 
 content/            Static game content in JSON
@@ -82,13 +107,15 @@ data/               Runtime state, gitignored
 assets/             Bot image
 auth_info/          Baileys credentials, gitignored
 temp/               Transient files, gitignored
+dist/               Compiled output, gitignored
+tsconfig.json       TypeScript configuration
 ```
 
 ### Commands
 
 Type `/help` in any chat to see the full menu. Categories:
 
-- **AI** — `ask`, `story`, `chatbot`, `translate`, `tts`, `summary`, `mood`
+- **AI** — `ask`, `story`, `codex`, `deepseek`, `claude`, `chatbot`, `translate`, `tts`, `summary`, `mood`
 - **Games** — `games`, `game`, `ttt`, `bombshell`, `cluster`
 - **Utility** — `define`, `weather`, `sticker`, `compress`, `qrcode`, `reveal`, `delete`
 - **Users** — `profile`, `leaderboard`, `register`, `crypto`, `feedback`

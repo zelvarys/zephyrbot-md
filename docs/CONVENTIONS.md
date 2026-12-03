@@ -7,6 +7,9 @@ guidance in `CONTRIBUTING.md`.
 
 - CommonJS modules.
 - Single quotes, semicolons, two-space indentation.
+- TypeScript and JavaScript are both supported. New modules may be `.ts`;
+  existing `.js` files remain valid. Add types at module boundaries and avoid
+  `any` when practical.
 - Small focused functions. Split anything beyond roughly 60 lines.
 - Comments explain why, not what.
 - No decorative banners or emojis in code or commit messages.

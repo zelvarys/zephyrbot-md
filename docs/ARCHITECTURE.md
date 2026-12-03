@@ -3,6 +3,22 @@
 This document describes how the bot is structured today and how the target
 structure works after Phase 0.
 
+## TypeScript and JavaScript
+
+The codebase is a hybrid. Existing modules are CommonJS JavaScript, and new
+modules can be TypeScript. Both run together through `ts-node`:
+
+- `npm start` uses `node -r ts-node/register/transpile-only index.js`.
+- `npm run start:js` runs the plain JavaScript entry point.
+- `npm run typecheck` checks TypeScript files with `tsc --noEmit`.
+- `npm run build` emits JavaScript to `dist/`, and `npm run start:dist` runs it.
+- `npm run smoke` loads the registry with `ts-node`.
+
+`tsconfig.json` enables `allowJs` and disables `checkJs`, so JavaScript is not
+type-checked while TypeScript modules are. Shared types live in `src/types/`.
+TypeScript is pinned to 5.x because TypeScript 7 uses native platform binaries
+that do not support Android/Termux.
+
 ## Routing flow
 
 ```
@@ -171,6 +187,7 @@ src/
   services/       ai, media, games, external, documents, economy
   models/         JSON persistence
   utils/          shared helpers
+  types/          shared TypeScript types
   config/         environment, constants, aliases
 content/          static game and economy data
 data/             runtime state, gitignored

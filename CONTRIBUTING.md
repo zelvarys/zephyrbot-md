@@ -25,6 +25,8 @@ Copy `.env.example` to `.env` and fill in your own API keys and phone number. Do
 - Match the existing style. No decorative comment banners, no emoji in commit messages or code.
 - Use single quotes for strings. Semicolons at statement ends.
 - Two-space indentation.
+- TypeScript is supported. New modules may be `.ts`; existing `.js` files
+  remain valid. Add types at module boundaries and avoid `any` when practical.
 - Function names describe what they do. `handleIncomingMessage` not `handle` if there is any ambiguity.
 - Prefer small focused functions over large ones. If a function exceeds roughly 60 lines, consider splitting it.
 - Comments explain why, not what. Skip comments that restate the code.
@@ -77,6 +79,13 @@ Run the registry smoke check before opening a pull request:
 
 ```bash
 npm run smoke
+```
+
+When touching TypeScript files, also run:
+
+```bash
+npm run typecheck
+npm run build
 ```
 
 Test the command in a real WhatsApp chat before opening a pull request. Include:

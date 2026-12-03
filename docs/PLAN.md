@@ -30,6 +30,7 @@ full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 | Feature depth | Functional core; API/key-dependent commands fail gracefully |
 | AI providers | `/codex`, `/deepseek`, `/claude` route through Gemini |
 | Bot name | `BOT_NAME=ZephyrBot`, menu title `ZephyrBot MD`, prefix `/` |
+| Language | TypeScript + JavaScript hybrid |
 | Menu | Exact PLANNED_MENU layout with dynamic values |
 | Menu host | Dynamic hostname/Termux, not hardcoded |
 | Fallbacks | Plain language, no stack traces or provider names |
@@ -68,6 +69,7 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 - Rename to ZephyrBot across package metadata, env examples, docs, banner,
   mentions, and service user agents.
 - Switch the default prefix to `/`.
+- Add a hybrid TypeScript and JavaScript toolchain.
 - Build the command registry, permission layer, and friendly reply helpers.
 - Migrate existing commands into category modules with metadata.
 - Generate the menu from the registry in the PLANNED_MENU layout.
