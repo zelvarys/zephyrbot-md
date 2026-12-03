@@ -334,17 +334,17 @@ planned.
 
 ## Tools
 
-- [ ] base64
+- [x] base64
 - [ ] clearchat
-- [ ] location
-- [ ] ip
-- [ ] element
-- [ ] encode
-- [ ] hash
-- [ ] password
+- [x] location
+- [x] ip
+- [x] element
+- [x] encode
+- [x] hash
+- [x] password
 - [x] translate
-- [ ] morse
-- [ ] urlencode
+- [x] morse
+- [x] urlencode
 
 ## Developers
 
