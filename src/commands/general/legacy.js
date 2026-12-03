@@ -54,16 +54,6 @@ module.exports = [
       userCommands.feedback(sock, msg, sender, userJid, fullText)
   },
   {
-    name: 'help',
-    aliases: ['h', 'menu'],
-    category: 'General',
-    description: 'Show the command menu',
-    usage: 'help',
-    order: 6,
-    handler: ({ sock, sender }) =>
-      otherCommands.help(sock, sender)
-  },
-  {
     name: 'ping',
     category: 'General',
     description: 'Measure bot latency',
