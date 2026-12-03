@@ -3,6 +3,16 @@
 This is the master plan for growing the bot from its current command set to the
 full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 
+## Status
+
+- Phase 0: complete. Foundation, naming, registry, permissions, generated menu,
+  and registry-based routing are in place.
+- Phase 1: pending.
+- Phase 2: pending.
+- Phase 3: pending.
+- Phase 4: pending.
+- Phase 5: pending.
+
 ## Goals
 
 - Match the category and command coverage of `PLANNED_MENU.md`.

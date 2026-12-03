@@ -101,11 +101,11 @@ All three route through Gemini by decision.
 - [ ] gdrive
 - [ ] gitclone
 - [ ] pinterest
-- [ ] play
+- [~] play
 - [~] reddit
 - [ ] soundcloud
 - [ ] spotify
-- [ ] fb
+- [~] fb
 - [ ] threads
 - [x] tiktok
 - [ ] twitter
@@ -134,13 +134,13 @@ not yet cover the full planned behavior.
 - [ ] gift
 - [ ] hunt
 - [ ] inventory
-- [ ] leaderboard
+- [~] leaderboard
 - [ ] levelup
 - [ ] mine
 - [ ] petfeed
 - [ ] petsell
 - [ ] petstore
-- [ ] profile
+- [~] profile
 - [ ] rank
 - [ ] roulette
 - [ ] sell
@@ -354,13 +354,16 @@ Informational section only.
 
 ## Existing commands outside the planned menu
 
-These are implemented today and will be migrated into the registry:
+These are implemented today and registered under the categories shown:
 
-- AI: `ask`, `story`, `translate`, `tts`, `summary`, `chatbot`, `mood`
+- AI: `ask`, `story`, `mood`
 - Games: `games`, `game`, `bombshell`, `cluster`, `tictactoe`
-- Utility: `define`, `weather`, `sticker`, `compress`, `qrcode`, `reveal`,
-  `delete`
-- User: `profile`, `leaderboard`, `register`, `crypto`, `feedback`
-- Media: `download`, `song`, `youtube`, `tiktok`, `facebook`
-- Other: `help`, `ping`, `stats`, `owner`
-- Owner: `broadcast`, `groups`, `mode`, `restart`
+- Tools: `translate`, `compress`, `qrcode`, `crypto`
+- Search: `define`, `weather`
+- General: `menu`, `chatbot`, `sticker`, `reveal`, `register`, `feedback`, `ping`,
+  `owner`
+- Group: `summary`
+- Media: `tts`
+- Downloader: `download`, `song`, `youtube`, `tiktok`, `facebook`
+- Adventure: `profile`, `leaderboard`
+- Owner: `delete`, `broadcast`, `groups`, `mode`, `restart`, `stats`
