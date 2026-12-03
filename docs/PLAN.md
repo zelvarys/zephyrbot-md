@@ -19,8 +19,7 @@ full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 | Delivery | Phased, foundation first |
 | Feature depth | Functional core; API/key-dependent commands fail gracefully |
 | AI providers | `/codex`, `/deepseek`, `/claude` route through Gemini |
-| Rebrand | Full rename, prefix `/` |
-| Display name | `BOT_NAME=ZephyrBot`, menu title `ZephyrBot MD` |
+| Bot name | `BOT_NAME=ZephyrBot`, menu title `ZephyrBot MD`, prefix `/` |
 | Menu | Exact PLANNED_MENU layout with dynamic values |
 | Menu host | Dynamic hostname/Termux, not hardcoded |
 | Fallbacks | Plain language, no stack traces or provider names |
@@ -54,7 +53,7 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 
 ## Phases
 
-### Phase 0 - Foundation and rebrand
+### Phase 0 - Foundation and naming
 
 - Rename to ZephyrBot across package metadata, env examples, docs, banner,
   mentions, and service user agents.
@@ -135,4 +134,4 @@ Destructive commands are owner-only and require confirmation.
 - Renaming the local checkout directory.
 - Changing the owner's real `.env`.
 
-These are documented in `docs/REBRAND.md` as manual steps.
+These are manual steps outside the repository.
