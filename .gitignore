@@ -11,6 +11,9 @@ auth_info/
 data/*.json
 !data/.gitkeep
 
+# Local planning notes
+PLANNED_MENU.md
+
 # Transient files
 temp/
 logs/
