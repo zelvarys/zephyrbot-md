@@ -29,8 +29,8 @@ pip install -U "yt-dlp[default]"
 ### Install
 
 ```bash
-git clone https://github.com/zelvarys/zephyrbot.git
-cd zephyrbot
+git clone https://github.com/zelvarys/zephyrbot-md.git
+cd zephyrbot-md
 npm install
 ```
 
@@ -60,9 +60,9 @@ On first start, the bot prompts for a phone number and prints an 8-digit pairing
 
 ```bash
 npm install -g pm2
-pm2 start index.js --name zephyrbot
+pm2 start index.js --name zephyrbot-md
 pm2 save
-pm2 logs zephyrbot
+pm2 logs zephyrbot-md
 ```
 
 ### Project structure
