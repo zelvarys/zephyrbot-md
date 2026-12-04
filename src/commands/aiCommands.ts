@@ -44,7 +44,7 @@ Question: ${fullText}`;
 
     await sock.sendMessage(sender, { text: cleaned }, { quoted: msg });
   } catch (err) {
-    console.error('Ask command error:', err.message);
+    console.error('Ask command error:', (err as Error).message);
     await sock.sendMessage(sender, { text: SERVICE_UNAVAILABLE }, { quoted: msg });
   }
 }
@@ -165,7 +165,7 @@ async function tts(sock, msg, sender, userJid, fullText) {
       ptt: true
     }, { quoted: msg });
   } catch (err) {
-    console.error('TTS command error:', err.message);
+    console.error('TTS command error:', (err as Error).message);
     await sock.sendMessage(sender, {
       text: '❌ Failed to generate speech.'
     }, { quoted: msg });
@@ -206,7 +206,7 @@ async function summary(sock, msg, sender, userJid, args) {
       text: `Here is a summary of the last ${messages.length} messages:\n\n${summaryText}`
     }, { quoted: msg });
   } catch (err) {
-    console.error('Summary command error:', err.message);
+    console.error('Summary command error:', (err as Error).message);
     await sock.sendMessage(sender, { text: SERVICE_UNAVAILABLE }, { quoted: msg });
   }
 }
@@ -317,3 +317,4 @@ module.exports = {
   chatbot,
   mood
 };
+export {};

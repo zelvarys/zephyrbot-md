@@ -39,7 +39,7 @@ async function download(sock, msg, sender, userJid, fullText) {
       mimetype: 'video/mp4'
     }, { quoted: msg });
   } catch (err) {
-    console.error('Download command error:', err.message);
+    console.error('Download command error:', (err as Error).message);
     await sock.sendMessage(sender, {
       text: '❌ Download failed! Try a different link or platform.'
     }, { quoted: msg });
@@ -92,11 +92,11 @@ async function song(sock, msg, sender, userJid, fullText) {
       fileName: `${result.title.replace(/[^\w\s]/gi, '')}.mp3`
     }, { quoted: msg });
   } catch (err) {
-    console.error('Song command error:', err.message);
+    console.error('Song command error:', (err as Error).message);
 
     let errorMsg = '❌ Could not download music.';
-    if (err.message.includes('not found')) errorMsg = '❌ Song not found. Try different keywords.';
-    else if (err.message.includes('timeout')) errorMsg = '❌ Download timed out. Try shorter song.';
+    if ((err as Error).message.includes('not found')) errorMsg = '❌ Song not found. Try different keywords.';
+    else if ((err as Error).message.includes('timeout')) errorMsg = '❌ Download timed out. Try shorter song.';
 
     await sock.sendMessage(sender, { text: errorMsg }, { quoted: msg });
   } finally {
@@ -111,3 +111,4 @@ module.exports = {
   facebook,
   song
 };
+export {};

@@ -29,7 +29,7 @@ async function ping(sock, msg, sender) {
 
     try { await sock.sendMessage(sender, { delete: sent.key }); } catch {}
   } catch (err) {
-    console.error('Ping command error:', err.message);
+    console.error('Ping command error:', (err as Error).message);
     await sock.sendMessage(sender, {
       text: '❌ Could not measure response time.'
     }, { quoted: msg });
@@ -141,3 +141,4 @@ module.exports = {
   stats,
   ownerInfo
 };
+export {};

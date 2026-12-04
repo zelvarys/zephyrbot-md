@@ -43,7 +43,7 @@ async function broadcastToAllGroups(sock, message) {
       // Small delay between sends to avoid tripping rate limits.
       await new Promise((resolve) => setTimeout(resolve, 500));
     } catch (err) {
-      console.error(`Broadcast failed for ${groupId}:`, err.message);
+      console.error(`Broadcast failed for ${groupId}:`, (err as Error).message);
       failed++;
     }
   }
@@ -139,7 +139,7 @@ async function restart(sock, msg, sender) {
     gameStatsModel.saveAll();
     botState.save();
   } catch (err) {
-    console.error('Save on restart failed:', err.message);
+    console.error('Save on restart failed:', (err as Error).message);
   }
 
   setTimeout(() => process.exit(0), 500);
@@ -151,3 +151,4 @@ module.exports = {
   mode,
   restart
 };
+export {};

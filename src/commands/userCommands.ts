@@ -216,7 +216,7 @@ ${feedbackText}`;
     try {
       await sock.sendMessage(ownerJid, { text: payload });
     } catch (err) {
-      console.error('Feedback forward failed:', err.message);
+      console.error('Feedback forward failed:', (err as Error).message);
     }
   }
 
@@ -232,3 +232,4 @@ module.exports = {
   crypto,
   feedback
 };
+export {};
