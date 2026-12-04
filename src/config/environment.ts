@@ -36,5 +36,6 @@ module.exports = {
   prefix: process.env.BOT_PREFIX,
   adminPassword: process.env.ADMIN_PASSWORD,
   geminiApiKeys,
-  dailyAiLimit: parseInt(process.env.DAILY_AI_LIMIT) || 30
+  dailyAiLimit: parseInt(process.env.DAILY_AI_LIMIT || '', 10) || 30
 };
+export {};

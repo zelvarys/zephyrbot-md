@@ -282,3 +282,5 @@ const MENU_ORDER = {
 };
 
 module.exports = MENU_ORDER;
+
+export {};

@@ -14,7 +14,10 @@ const contentDir = path.join(__dirname, '../../content');
 const botImagePath = path.join(__dirname, '../../assets/bot_image.jpg');
 
 // Bot identity
-const botVersion = '2.0';
+const botVersion = '2.1';
+const botRepositoryUrl = 'https://github.com/zelvarys/zephyrbot-md';
+const botUserAgent = `ZephyrBot/${botVersion}`;
+const botUserAgentFull = `${botUserAgent} (${botRepositoryUrl})`;
 
 // AI limits and timings
 const maxAiResponseLength = 4000;
@@ -106,6 +109,9 @@ module.exports = {
   contentDir,
   botImagePath,
   botVersion,
+  botRepositoryUrl,
+  botUserAgent,
+  botUserAgentFull,
   maxAiResponseLength,
   aiCooldownTime,
   summaryMaxMessages,
@@ -124,3 +130,4 @@ module.exports = {
   defaultMood,
   commandReactions
 };
+export {};
