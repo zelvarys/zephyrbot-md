@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const MENU_ORDER = require('../config/menuOrder');
 
 // Discovers command modules under src/commands. A command module exports a
 // single object with a name, a handler, and optional metadata. Files that do
@@ -175,12 +176,21 @@ function get(name) {
   return target ? commands.get(target) : null;
 }
 
+function menuOrder(command) {
+  const planned = MENU_ORDER[command.name];
+  if (Number.isFinite(planned)) return planned;
+  return 1000 + (Number.isFinite(command.order) ? command.order : 999);
+}
+
 function compareCommands(a, b) {
   const categoryA = CATEGORY_ORDER.indexOf(a.category);
   const categoryB = CATEGORY_ORDER.indexOf(b.category);
 
   if (categoryA !== categoryB) return categoryA - categoryB;
-  if (a.order !== b.order) return a.order - b.order;
+
+  const orderA = menuOrder(a);
+  const orderB = menuOrder(b);
+  if (orderA !== orderB) return orderA - orderB;
 
   return a.name.localeCompare(b.name);
 }
