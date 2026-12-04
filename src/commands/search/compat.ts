@@ -23,3 +23,5 @@ module.exports = [
       weatherCmd.handle(sock, msg, sender, userJid, fullText)
   }
 ];
+
+export {};

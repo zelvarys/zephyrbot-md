@@ -64,3 +64,5 @@ module.exports = [
       otherCommands.stats(sock, sender)
   }
 ];
+
+export {};

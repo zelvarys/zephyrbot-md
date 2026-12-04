@@ -12,3 +12,5 @@ module.exports = [
       ai.summary(sock, msg, sender, userJid, args)
   }
 ];
+
+export {};

@@ -43,3 +43,5 @@ module.exports = [
       userCommands.crypto(sock, msg, sender, userJid, args)
   }
 ];
+
+export {};
