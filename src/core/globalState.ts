@@ -46,3 +46,4 @@ function initialize() {
 }
 
 module.exports = { initialize };
+export {};

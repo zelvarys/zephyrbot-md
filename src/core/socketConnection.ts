@@ -41,3 +41,4 @@ async function createSocket() {
 }
 
 module.exports = { createSocket };
+export {};

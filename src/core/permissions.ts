@@ -109,3 +109,5 @@ module.exports = {
   isGroupAdmin,
   authorize
 };
+
+export {};

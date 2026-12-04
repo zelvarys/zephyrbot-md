@@ -25,10 +25,10 @@ const CATEGORY_ORDER = [
   'Developers'
 ];
 
-const commands = new Map();
-const aliases = new Map();
-const problems = [];
-const loadedFiles = [];
+const commands = new Map<string, any>();
+const aliases = new Map<string, string>();
+const problems: string[] = [];
+const loadedFiles: string[] = [];
 
 let loaded = false;
 
@@ -127,7 +127,7 @@ function loadAll() {
     try {
       definition = require(file);
     } catch (err) {
-      problems.push(`Failed to load ${relativePath(file)}: ${err.message}`);
+      problems.push(`Failed to load ${relativePath(file)}: ${(err as Error).message}`);
       continue;
     }
 
@@ -230,3 +230,5 @@ module.exports = {
   getCommandNames,
   getProblems
 };
+
+export {};

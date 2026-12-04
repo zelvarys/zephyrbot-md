@@ -48,10 +48,10 @@ async function handleCalls(sock, calls) {
 function handlePresenceUpdate(update) {
   if (!update || !update.presences) return;
 
-  for (const [jid, presence] of Object.entries(update.presences)) {
+  for (const [jid, presence] of Object.entries(update.presences as Record<string, any>)) {
     global.presences[jid] = {
       ...(global.presences[jid] || {}),
-      ...presence,
+      ...(presence as Record<string, any>),
       updatedAt: Date.now()
     };
   }
@@ -99,7 +99,7 @@ async function handleGroupParticipantsUpdate(sock, bot, update) {
   try {
     await sock.sendMessage(update.id, { text, mentions: participants });
   } catch (err) {
-    console.error('Welcome/goodbye send failed:', err.message);
+    console.error('Welcome/goodbye send failed:', (err as Error).message);
   }
 }
 
@@ -149,7 +149,7 @@ function onConnectionOpen(sock, bot) {
 
   setTimeout(() => {
     sendOnlineNotification(sock).catch((err) => {
-      console.error('Online notification failed:', err.message);
+      console.error('Online notification failed:', (err as Error).message);
     });
   }, 30000);
 }
@@ -215,7 +215,7 @@ async function requestPairing(sock, bot) {
 
     bot.pairingCodeShown = true;
   } catch (err) {
-    console.error('❌ Pairing request failed:', err.message);
+    console.error('❌ Pairing request failed:', (err as Error).message);
     bot.pairingRequested = false;
   }
 }
@@ -266,7 +266,7 @@ async function handleMessagesUpsert(sock, bot, { messages }) {
   try {
     await messageRouter.routeMessage(sock, bot, msg, bot.stats);
   } catch (err) {
-    console.error('Message processing error:', err.message);
+    console.error('Message processing error:', (err as Error).message);
   }
 }
 
@@ -277,7 +277,7 @@ async function handleMessagesUpdate(sock, updates) {
     try {
       await groupModeration.handleMessageUpdate(sock, update);
     } catch (err) {
-      console.error('Message update handling failed:', err.message);
+      console.error('Message update handling failed:', (err as Error).message);
     }
   }
 }
@@ -288,3 +288,4 @@ function messageSentWhileOnline(msg, bot) {
 }
 
 module.exports = { attach };
+export {};

@@ -10,6 +10,18 @@ const housekeeping = require('../utils/housekeepingTasks');
 const state = require('../utils/stateHelpers');
 
 class WhatsAppBot {
+  sock: any;
+  isConnected: boolean;
+  onlineSince: any;
+  botUserId: any;
+  botLid: any;
+  stats: any;
+  pairingRequested: boolean;
+  pairingCodeShown: boolean;
+  phoneNumber: any;
+  reconnectAttempts: number;
+  dataLoaded: boolean;
+
   constructor() {
     this.sock = null;
     this.isConnected = false;
@@ -41,7 +53,7 @@ class WhatsAppBot {
 
       global.botInstance = this;
     } catch (err) {
-      console.error('❌ Startup error:', err.message);
+      console.error('❌ Startup error:', (err as Error).message);
       setTimeout(() => this.start(), 5000);
     }
   }
@@ -97,7 +109,7 @@ class WhatsAppBot {
         }
         return sent;
       } catch (err) {
-        console.error('Send message error:', err.message);
+        console.error('Send message error:', (err as Error).message);
         return null;
       }
     };
@@ -105,3 +117,4 @@ class WhatsAppBot {
 }
 
 module.exports = WhatsAppBot;
+export {};
