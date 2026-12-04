@@ -5,6 +5,7 @@ const socketEvents = require('./socketEvents');
 const userModel = require('../models/userModel');
 const gameStatsModel = require('../models/gameStatsModel');
 const botState = require('../models/botStateModel');
+const groupSettings = require('../models/groupSettingsModel');
 const housekeeping = require('../utils/housekeepingTasks');
 const state = require('../utils/stateHelpers');
 
@@ -67,6 +68,7 @@ class WhatsAppBot {
     const userCount = userModel.loadAll();
     gameStatsModel.loadAll();
     botState.load();
+    groupSettings.loadAll();
 
     console.log(`Loaded user data for ${userCount} users ✅`);
     console.log(`Bot mode: ${global.botMode.toUpperCase()}`);

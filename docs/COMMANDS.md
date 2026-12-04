@@ -216,41 +216,41 @@ Existing games are reachable through `game <type>`. `anagram`, `wordle`, and
 
 ## Group
 
-- [ ] adduser
-- [ ] approval
-- [ ] approve
-- [ ] creategc
-- [ ] delgdesc
-- [ ] delgpp
-- [ ] device
-- [ ] emojimix
-- [ ] ephemeral
-- [ ] exit
-- [ ] gcname
-- [ ] gdesc
-- [ ] getjids
-- [ ] gppp
-- [ ] hidetag
-- [ ] invitelink
-- [ ] invite
-- [ ] join
+- [x] adduser
+- [x] approval
+- [x] approve
+- [x] creategc
+- [x] delgdesc
+- [x] delgpp
+- [x] device
+- [x] emojimix
+- [x] ephemeral
+- [x] exit
+- [x] gcname
+- [x] gdesc
+- [x] getjids
+- [x] gppp
+- [x] hidetag
+- [x] invitelink
+- [x] invite
+- [x] join
 - [x] summary
-- [ ] listoffline
-- [ ] listonline
-- [ ] lockgc
-- [ ] membertag
-- [ ] pair
-- [ ] pin
-- [ ] setgoodbye
-- [ ] setgpp
-- [ ] setwelcome
-- [ ] tagadmin
-- [ ] tagall
-- [ ] transcribe
-- [ ] unlockgc
-- [ ] vcfgen
-- [ ] viewrequest
-- [ ] scanurl
+- [x] listoffline
+- [x] listonline
+- [x] lockgc
+- [x] membertag
+- [x] pair
+- [x] pin
+- [x] setgoodbye
+- [x] setgpp
+- [x] setwelcome
+- [x] tagadmin
+- [x] tagall
+- [x] transcribe
+- [x] unlockgc
+- [x] vcfgen
+- [x] viewrequest
+- [x] scanurl
 
 ## Media
 

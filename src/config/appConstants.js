@@ -7,6 +7,7 @@ const gameStatisticsPath = path.join(dataDir, 'game_statistics.json');
 const botSettingsPath = path.join(dataDir, 'bot_settings.json');
 const notesPath = path.join(dataDir, 'notes.json');
 const afkPath = path.join(dataDir, 'afk.json');
+const groupSettingsPath = path.join(dataDir, 'group_settings.json');
 
 // Content files (static, committed)
 const contentDir = path.join(__dirname, '../../content');
@@ -101,6 +102,7 @@ module.exports = {
   botSettingsPath,
   notesPath,
   afkPath,
+  groupSettingsPath,
   contentDir,
   botImagePath,
   botVersion,

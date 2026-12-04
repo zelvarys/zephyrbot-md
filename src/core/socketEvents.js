@@ -4,6 +4,8 @@ const readline = require('readline');
 const config = require('../config');
 const messageRouter = require('../routing/messageRouter');
 const state = require('../utils/stateHelpers');
+const groupSettings = require('../models/groupSettingsModel');
+const groupHelpers = require('../utils/groupHelpers');
 
 // Wires all socket-level events.
 
@@ -11,6 +13,65 @@ function attach(sock, bot, saveCreds) {
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', (update) => handleConnectionUpdate(sock, bot, update));
   sock.ev.on('messages.upsert', (payload) => handleMessagesUpsert(sock, bot, payload));
+  sock.ev.on('presence.update', handlePresenceUpdate);
+  sock.ev.on('group-participants.update', (update) =>
+    handleGroupParticipantsUpdate(sock, bot, update)
+  );
+}
+
+function handlePresenceUpdate(update) {
+  if (!update || !update.presences) return;
+
+  for (const [jid, presence] of Object.entries(update.presences)) {
+    global.presences[jid] = {
+      ...(global.presences[jid] || {}),
+      ...presence,
+      updatedAt: Date.now()
+    };
+  }
+}
+
+async function handleGroupParticipantsUpdate(sock, bot, update) {
+  if (!update || !update.id || !Array.isArray(update.participants)) return;
+
+  const action = update.action;
+  if (action !== 'add' && action !== 'remove') return;
+
+  const settings = groupSettings.get(update.id);
+  const entry = action === 'add' ? settings.welcome : settings.goodbye;
+
+  if (!entry || entry.enabled !== true) return;
+
+  const botNumber = groupHelpers.normalizeJid(bot.botUserId || '');
+  const participants = update.participants.filter(
+    (jid) => groupHelpers.normalizeJid(jid) !== botNumber
+  );
+
+  if (participants.length === 0) return;
+
+  const metadata = await groupHelpers.getMetadata(sock, update.id).catch(() => null);
+  const subject = metadata?.subject || global.groupData[update.id]?.name || 'this group';
+  const count = metadata?.participants?.length ?? '';
+  const labels = participants.map((jid) => `@${groupHelpers.normalizeJid(jid)}`).join(', ');
+
+  const fallback = action === 'add'
+    ? 'Welcome {user} to *{group}*!'
+    : 'Goodbye {user}.';
+
+  let text = String(entry.text || fallback)
+    .replace(/{user}/g, labels)
+    .replace(/{group}/g, subject)
+    .replace(/{count}/g, String(count));
+
+  if (!String(entry.text || fallback).includes('{user}')) {
+    text += `\n\n${labels}`;
+  }
+
+  try {
+    await sock.sendMessage(update.id, { text, mentions: participants });
+  } catch (err) {
+    console.error('Welcome/goodbye send failed:', err.message);
+  }
 }
 
 async function handleConnectionUpdate(sock, bot, update) {

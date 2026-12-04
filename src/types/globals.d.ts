@@ -18,6 +18,8 @@ declare global {
   var aiUsage: Map<string, number>;
 
   var groupData: Record<string, any>;
+  var groupSettings: Record<string, any>;
+  var presences: Record<string, any>;
   var chatHistory: Record<string, any[]>;
 
   var botMessageIds: Set<string>;

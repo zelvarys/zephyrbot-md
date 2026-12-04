@@ -1,0 +1,113 @@
+// Shared helpers for group metadata, participant labels, and target
+// resolution. Kept separate from command code so permission checks and
+// group commands agree on JID handling.
+
+function normalizeJid(jid) {
+  if (!jid || typeof jid !== 'string') return '';
+  return jid.split('@')[0].split(':')[0];
+}
+
+function phoneToJid(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (!digits) return null;
+  return `${digits}@s.whatsapp.net`;
+}
+
+function jidToNumber(jid) {
+  return normalizeJid(jid);
+}
+
+function participantJid(participant) {
+  if (!participant) return '';
+  return participant.id || participant.jid || '';
+}
+
+function participantName(participant) {
+  if (!participant) return 'Unknown';
+  return participant.name || participant.notify || participant.verifiedName || jidToNumber(participantJid(participant)) || 'Unknown';
+}
+
+function findParticipant(metadata, jid) {
+  if (!metadata || !Array.isArray(metadata.participants)) return null;
+  const target = normalizeJid(jid);
+  return metadata.participants.find((entry) => normalizeJid(participantJid(entry)) === target) || null;
+}
+
+function isAdmin(participant) {
+  return !!participant && (participant.admin === 'admin' || participant.admin === 'superadmin');
+}
+
+function participantLabel(participant) {
+  const name = participantName(participant);
+  const number = jidToNumber(participantJid(participant));
+  return name && name !== number ? `${name} (+${number})` : `+${number}`;
+}
+
+async function getMetadata(sock, groupJid) {
+  const metadata = await sock.groupMetadata(groupJid);
+  if (metadata) {
+    global.groupData[groupJid] = {
+      ...(global.groupData[groupJid] || {}),
+      name: metadata.subject,
+      participants: metadata.participants || [],
+      lastActivity: new Date(),
+      lastFetched: Date.now()
+    };
+  }
+  return metadata;
+}
+
+function contextInfo(msg) {
+  return msg?.message?.extendedTextMessage?.contextInfo || null;
+}
+
+function mentionedJids(msg) {
+  const info = contextInfo(msg);
+  return Array.isArray(info?.mentionedJid) ? info.mentionedJid : [];
+}
+
+function repliedParticipant(msg) {
+  const info = contextInfo(msg);
+  return info?.participant || null;
+}
+
+function resolveTargetJid(msg, text) {
+  const mentioned = mentionedJids(msg);
+  if (mentioned.length > 0) return mentioned[0];
+
+  const replied = repliedParticipant(msg);
+  if (replied) return replied;
+
+  return phoneToJid(text);
+}
+
+function chunk(list, size) {
+  const result = [];
+  for (let i = 0; i < list.length; i += size) result.push(list.slice(i, i + size));
+  return result;
+}
+
+function onOff(value) {
+  const lower = String(value || '').toLowerCase();
+  if (['on', 'enable', 'enabled', 'yes', 'true', '1'].includes(lower)) return true;
+  if (['off', 'disable', 'disabled', 'no', 'false', '0'].includes(lower)) return false;
+  return null;
+}
+
+module.exports = {
+  normalizeJid,
+  phoneToJid,
+  jidToNumber,
+  participantJid,
+  participantName,
+  findParticipant,
+  isAdmin,
+  participantLabel,
+  getMetadata,
+  contextInfo,
+  mentionedJids,
+  repliedParticipant,
+  resolveTargetJid,
+  chunk,
+  onOff
+};

@@ -17,6 +17,8 @@ function initialize() {
   global.aiUsage = new Map();
 
   global.groupData = {};
+  global.groupSettings = {};
+  global.presences = {};
   global.chatHistory = {};
 
   global.botMessageIds = new Set();
