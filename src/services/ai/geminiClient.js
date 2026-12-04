@@ -149,6 +149,31 @@ async function generateAudioText(buffer, mimeType, prompt, generationConfig = {}
   return result.text;
 }
 
+
+// Image understanding path for OCR and visual extraction. Mirrors the audio
+// path so the same key and model rotation applies.
+async function generateImageText(buffer, mimeType, prompt, generationConfig = {}) {
+  const content = [
+    { inlineData: { data: Buffer.from(buffer).toString('base64'), mimeType } },
+    { text: prompt }
+  ];
+
+  const result = await runWithRotation(
+    content,
+    baseGenerationConfig({ temperature: 0.2, ...generationConfig }),
+    TEXT_MODELS,
+    textKeyIndex,
+    textModelIndex
+  );
+
+  if (!result.text) return null;
+
+  textKeyIndex = result.keyIndex;
+  textModelIndex = result.modelIndex;
+
+  return result.text;
+}
+
 // Chatbot path. Persona is applied by the caller, so no injection here.
 // Slightly higher temperature keeps casual replies from sounding canned.
 async function generateChatbotText(prompt, generationConfig = {}) {

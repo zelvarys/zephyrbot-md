@@ -86,27 +86,35 @@ Custom commands are created with `/setcmd` and can use `{args}`, `{user}`,
 
 ## Document
 
-- [ ] getfile
-- [ ] json
-- [ ] ics
-- [ ] chart
-- [ ] collage
-- [ ] xml
-- [ ] zip
-- [ ] comhtml
-- [ ] compy
-- [ ] csv
-- [ ] diary
-- [ ] doc
-- [ ] excel
-- [ ] html
-- [ ] html2img
-- [ ] comcpp
-- [ ] scan
-- [ ] pdf
-- [ ] table
-- [ ] vcf
-- [ ] word
+- [x] getfile
+- [x] json
+- [x] ics
+- [x] chart
+- [x] collage
+- [x] xml
+- [x] zip
+- [x] comhtml
+- [x] compy
+- [x] csv
+- [x] diary
+- [x] doc
+- [x] excel
+- [x] html
+- [x] html2img
+- [x] comcpp
+- [x] scan
+- [x] pdf
+- [x] table
+- [x] vcf
+- [x] word
+
+`doc` creates a Word-compatible `.doc`, `word` creates `.docx`, and `excel`
+creates `.xlsx`. `pdf`, `ics`, `vcf`, `zip`, `json`, `xml`, and `csv` generate
+files without third-party document libraries. `getfile`, `zip`, and `collage`
+download URLs; `collage` accepts up to four images. `chart`, `table`, and
+`html2img` render through `rsvg-convert`, falling back to an SVG document.
+`diary` stores entries under `data/diary/`. `scan` uses the Gemini vision quota
+to extract text or QR content from a replied image.
 
 ## Downloader
 
