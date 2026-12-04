@@ -237,7 +237,7 @@ const gitcloneCommand: CommandDefinition = {
     const owner = match[1];
     const repo = match[2].replace(/\.git$/i, '');
     const info = await getJson(`https://api.github.com/repos/${owner}/${repo}`, {
-      headers: { 'User-Agent': 'ZephyrBot/2.0' }
+      headers: { 'User-Agent': config.botUserAgent }
     });
 
     if (!info.success || !info.data) {

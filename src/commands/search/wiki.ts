@@ -4,7 +4,7 @@ const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const { getJson } = require('../../services/external/httpClient');
 
-const USER_AGENT = 'ZephyrBot/2.0 (https://github.com/zelvarys/zephyrbot-md)';
+const USER_AGENT = config.botUserAgentFull;
 
 interface WikiSummary {
   title?: string;

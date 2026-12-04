@@ -1,4 +1,5 @@
 const axios = require('axios');
+const config = require('../../config');
 
 // Fetches word definitions from Wiktionary's REST API.
 // Endpoint: https://en.wiktionary.org/api/rest_v1/page/definition/<word>
@@ -21,7 +22,7 @@ async function lookup(word) {
     const response = await axios.get(url, {
       timeout: 10000,
       headers: {
-        'User-Agent': 'zephyrbot-md/2.0 (https://github.com/zelvarys)'
+        'User-Agent': config.botUserAgentFull
       }
     });
 
