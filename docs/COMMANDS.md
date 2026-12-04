@@ -141,41 +141,42 @@ from F-Droid. `spotify` resolves track links and downloads matching audio.
 
 ## Adventure
 
-- [ ] arena
-- [ ] balance
-- [ ] bankbalance
-- [ ] beg
-- [ ] blackjack
-- [ ] buy
-- [ ] daily
-- [ ] dailychallenge
-- [ ] deposit
-- [ ] dice
-- [ ] dungeon
-- [ ] fish
-- [ ] gamble
-- [ ] gift
-- [ ] hunt
-- [ ] inventory
-- [~] leaderboard
-- [ ] levelup
-- [ ] mine
-- [ ] petfeed
-- [ ] petsell
-- [ ] petstore
-- [~] profile
-- [ ] rank
-- [ ] roulette
-- [ ] sell
-- [ ] shop
-- [ ] slots
-- [ ] treasure
-- [ ] weekly
-- [ ] withdraw
-- [ ] work
+- [x] arena
+- [x] balance
+- [x] bankbalance
+- [x] beg
+- [x] blackjack
+- [x] buy
+- [x] daily
+- [x] dailychallenge
+- [x] deposit
+- [x] dice
+- [x] dungeon
+- [x] fish
+- [x] gamble
+- [x] gift
+- [x] hunt
+- [x] inventory
+- [x] leaderboard
+- [x] levelup
+- [x] mine
+- [x] petfeed
+- [x] petsell
+- [x] petstore
+- [x] profile
+- [x] rank
+- [x] roulette
+- [x] sell
+- [x] shop
+- [x] slots
+- [x] treasure
+- [x] weekly
+- [x] withdraw
+- [x] work
 
-Existing `profile`, `leaderboard`, and `rank`-style data are the starting point
-for the economy model.
+The economy uses `src/models/economyModel.js` and `content/economy.json`.
+`profile` and `leaderboard` remain backed by `userModel` points, while `rank`
+combines user level/XP with economy net worth.
 
 ## Fun
 

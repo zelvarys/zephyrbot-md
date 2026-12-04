@@ -1,0 +1,72 @@
+{
+  "shop": [
+    { "id": "fishing_rod", "name": "Fishing Rod", "price": 250, "sell": 100, "type": "tool", "description": "Improves fishing luck." },
+    { "id": "pickaxe", "name": "Pickaxe", "price": 300, "sell": 120, "type": "tool", "description": "A sturdy mining tool." },
+    { "id": "hunting_knife", "name": "Hunting Knife", "price": 280, "sell": 110, "type": "tool", "description": "Useful for hunting trips." },
+    { "id": "lucky_charm", "name": "Lucky Charm", "price": 500, "sell": 200, "type": "tool", "description": "A small charm for good fortune." },
+    { "id": "health_potion", "name": "Health Potion", "price": 120, "sell": 50, "type": "consumable", "description": "Restores energy in the arena." },
+    { "id": "treasure_map", "name": "Treasure Map", "price": 400, "sell": 160, "type": "tool", "description": "Points toward hidden treasure." }
+  ],
+  "pets": [
+    { "id": "cat", "name": "Cat", "price": 500, "sell": 250 },
+    { "id": "dog", "name": "Dog", "price": 600, "sell": 300 },
+    { "id": "parrot", "name": "Parrot", "price": 750, "sell": 350 },
+    { "id": "dragon", "name": "Dragon", "price": 2500, "sell": 1200 },
+    { "id": "fox", "name": "Fox", "price": 900, "sell": 420 }
+  ],
+  "fish": [
+    { "name": "Sardine", "value": 15, "rarity": "common" },
+    { "name": "Tilapia", "value": 25, "rarity": "common" },
+    { "name": "Catfish", "value": 40, "rarity": "uncommon" },
+    { "name": "Salmon", "value": 60, "rarity": "uncommon" },
+    { "name": "Golden Carp", "value": 150, "rarity": "rare" },
+    { "name": "Mystic Eel", "value": 300, "rarity": "legendary" }
+  ],
+  "animals": [
+    { "name": "Rabbit", "value": 20, "rarity": "common" },
+    { "name": "Deer", "value": 45, "rarity": "uncommon" },
+    { "name": "Boar", "value": 70, "rarity": "uncommon" },
+    { "name": "Wolf", "value": 120, "rarity": "rare" },
+    { "name": "Golden Stag", "value": 300, "rarity": "legendary" }
+  ],
+  "ores": [
+    { "name": "Coal", "value": 15, "rarity": "common" },
+    { "name": "Iron Ore", "value": 35, "rarity": "common" },
+    { "name": "Silver Ore", "value": 70, "rarity": "uncommon" },
+    { "name": "Gold Ore", "value": 140, "rarity": "rare" },
+    { "name": "Diamond", "value": 350, "rarity": "legendary" }
+  ],
+  "enemies": [
+    { "name": "Goblin", "hp": 25, "reward": 60, "xp": 10 },
+    { "name": "Bandit", "hp": 40, "reward": 100, "xp": 18 },
+    { "name": "Cave Troll", "hp": 60, "reward": 180, "xp": 30 },
+    { "name": "Shadow Beast", "hp": 85, "reward": 280, "xp": 45 },
+    { "name": "Ancient Guardian", "hp": 120, "reward": 500, "xp": 80 }
+  ],
+  "dungeons": [
+    { "name": "Abandoned Mine", "reward": 150, "xp": 20 },
+    { "name": "Sunken Temple", "reward": 220, "xp": 30 },
+    { "name": "Frozen Cavern", "reward": 320, "xp": 45 },
+    { "name": "Dragon's Keep", "reward": 500, "xp": 70 }
+  ],
+  "treasures": [
+    { "name": "Old Coin", "value": 30, "rarity": "common" },
+    { "name": "Silver Ring", "value": 80, "rarity": "uncommon" },
+    { "name": "Ruby Gem", "value": 180, "rarity": "rare" },
+    { "name": "Ancient Crown", "value": 450, "rarity": "legendary" }
+  ],
+  "jobs": [
+    { "name": "Delivery Rider", "min": 60, "max": 120 },
+    { "name": "Barista", "min": 50, "max": 100 },
+    { "name": "Tutor", "min": 70, "max": 140 },
+    { "name": "Mechanic", "min": 80, "max": 160 },
+    { "name": "Street Performer", "min": 40, "max": 180 }
+  ],
+  "challenges": [
+    "Send three positive messages in a group.",
+    "Help someone with a question today.",
+    "Share a fun fact with the chat.",
+    "Use a command you have never tried before.",
+    "Reply to a friend with a compliment."
+  ]
+}
