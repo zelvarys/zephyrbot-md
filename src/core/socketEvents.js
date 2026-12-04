@@ -5,6 +5,7 @@ const config = require('../config');
 const messageRouter = require('../routing/messageRouter');
 const state = require('../utils/stateHelpers');
 const groupSettings = require('../models/groupSettingsModel');
+const botState = require('../models/botStateModel');
 const groupHelpers = require('../utils/groupHelpers');
 
 // Wires all socket-level events.
@@ -18,6 +19,14 @@ function attach(sock, bot, saveCreds) {
   sock.ev.on('group-participants.update', (update) =>
     handleGroupParticipantsUpdate(sock, bot, update)
   );
+
+  if (global.alwaysOnlineTimer) clearInterval(global.alwaysOnlineTimer);
+
+  global.alwaysOnlineTimer = setInterval(() => {
+    if (botState.getFlag('alwaysonline') && bot.isConnected) {
+      sock.sendPresenceUpdate('available').catch(() => {});
+    }
+  }, 60000);
 }
 
 async function handleCalls(sock, calls) {
@@ -231,6 +240,18 @@ async function sendOnlineNotification(sock) {
 async function handleMessagesUpsert(sock, bot, { messages }) {
   const msg = messages[0];
   if (!msg.message || msg.key.fromMe) return;
+
+  if (msg.key.remoteJid === 'status@broadcast') {
+    if (botState.getFlag('autostatus') && typeof sock.readMessages === 'function') {
+      try {
+        await sock.readMessages([msg.key]);
+      } catch (err) {
+        // Status viewing is best-effort.
+      }
+    }
+    return;
+  }
+
   if (!messageSentWhileOnline(msg, bot)) return;
 
   bot.stats.messagesReceived++;

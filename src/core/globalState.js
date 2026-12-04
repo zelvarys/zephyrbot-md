@@ -11,6 +11,10 @@ function initialize() {
   global.commandReactions = {};
   global.anticall = false;
   global.autoreact = false;
+  global.botFlags = {};
+  global.bannedUsers = [];
+  global.permittedUsers = [];
+  global.chatbotDm = true;
 
   global.activeGames = new Map();
   global.tictactoeGames = new Map();

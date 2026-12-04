@@ -7,7 +7,7 @@ const otherCommands = require('../otherCommands');
 module.exports = [
   {
     name: 'chatbot',
-    aliases: ['bot', 'chat'],
+    aliases: ['chat'],
     category: 'General',
     description: 'Toggle automatic chat replies',
     usage: 'chatbot on|off',

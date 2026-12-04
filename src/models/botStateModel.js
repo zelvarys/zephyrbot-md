@@ -31,6 +31,10 @@ function load() {
     global.commandReactions = {};
     global.anticall = false;
     global.autoreact = false;
+    global.botFlags = {};
+    global.bannedUsers = [];
+    global.permittedUsers = [];
+    global.chatbotDm = true;
     save();
     return;
   }
@@ -48,6 +52,10 @@ function load() {
     data.reactions && typeof data.reactions === 'object' ? data.reactions : {};
   global.anticall = data.anticall === true;
   global.autoreact = data.autoreact === true;
+  global.botFlags = data.flags && typeof data.flags === 'object' ? data.flags : {};
+  global.bannedUsers = Array.isArray(data.banned) ? data.banned : [];
+  global.permittedUsers = Array.isArray(data.permitted) ? data.permitted : [];
+  global.chatbotDm = data.chatbotDm !== false;
 }
 
 function save() {
@@ -60,7 +68,11 @@ function save() {
     customCommands: global.customCommands || {},
     reactions: global.commandReactions || {},
     anticall: global.anticall === true,
-    autoreact: global.autoreact === true
+    autoreact: global.autoreact === true,
+    flags: global.botFlags || {},
+    banned: Array.isArray(global.bannedUsers) ? global.bannedUsers : [],
+    permitted: Array.isArray(global.permittedUsers) ? global.permittedUsers : [],
+    chatbotDm: global.chatbotDm !== false
   });
 }
 
@@ -134,6 +146,84 @@ function setCommandReaction(command, emoji) {
   save();
 }
 
+function normalizeUser(jid) {
+  if (!jid || typeof jid !== 'string') return '';
+  return jid.split('@')[0].split(':')[0];
+}
+
+function getFlag(name) {
+  return (global.botFlags || {})[name] === true;
+}
+
+function setFlag(name, enabled) {
+  if (!global.botFlags) global.botFlags = {};
+  global.botFlags[name] = enabled === true;
+  save();
+}
+
+function isBanned(jid) {
+  const id = normalizeUser(jid);
+  if (!id) return false;
+  return (global.bannedUsers || []).some((entry) => normalizeUser(entry) === id);
+}
+
+function banUser(jid) {
+  const id = normalizeUser(jid);
+  if (!id) return false;
+  if (!global.bannedUsers) global.bannedUsers = [];
+  if (isBanned(id)) return false;
+  global.bannedUsers.push(`${id}@s.whatsapp.net`);
+  save();
+  return true;
+}
+
+function unbanUser(jid) {
+  const id = normalizeUser(jid);
+  if (!id) return false;
+  const list = global.bannedUsers || [];
+  const next = list.filter((entry) => normalizeUser(entry) !== id);
+  if (next.length === list.length) return false;
+  global.bannedUsers = next;
+  save();
+  return true;
+}
+
+function isPermitted(jid) {
+  const id = normalizeUser(jid);
+  if (!id) return false;
+  return (global.permittedUsers || []).some((entry) => normalizeUser(entry) === id);
+}
+
+function addPermitted(jid) {
+  const id = normalizeUser(jid);
+  if (!id) return false;
+  if (!global.permittedUsers) global.permittedUsers = [];
+  if (isPermitted(id)) return false;
+  global.permittedUsers.push(`${id}@s.whatsapp.net`);
+  save();
+  return true;
+}
+
+function removePermitted(jid) {
+  const id = normalizeUser(jid);
+  if (!id) return false;
+  const list = global.permittedUsers || [];
+  const next = list.filter((entry) => normalizeUser(entry) !== id);
+  if (next.length === list.length) return false;
+  global.permittedUsers = next;
+  save();
+  return true;
+}
+
+function isChatbotDmEnabled() {
+  return global.chatbotDm !== false;
+}
+
+function setChatbotDm(enabled) {
+  global.chatbotDm = enabled === true;
+  save();
+}
+
 function setAnticall(enabled) {
   global.anticall = enabled;
   save();
@@ -177,6 +267,16 @@ module.exports = {
   setCommandReaction,
   setAnticall,
   setAutoreact,
+  getFlag,
+  setFlag,
+  isBanned,
+  banUser,
+  unbanUser,
+  isPermitted,
+  addPermitted,
+  removePermitted,
+  isChatbotDmEnabled,
+  setChatbotDm,
   getMood,
   setMood
 };

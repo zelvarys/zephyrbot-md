@@ -5,11 +5,10 @@ const otherCommands = require('../otherCommands');
 module.exports = [
   {
     name: 'delete',
-    aliases: ['del'],
     category: 'Owner',
     description: 'Delete a bot message',
     usage: 'delete (reply to a bot message)',
-    order: 1,
+    order: 901,
     ownerOnly: true,
     handler: ({ sock, msg, sender, userJid }) =>
       deleteCmd.handle(sock, msg, sender, userJid)
@@ -19,7 +18,7 @@ module.exports = [
     category: 'Owner',
     description: 'Broadcast a message to all groups',
     usage: 'broadcast <message>',
-    order: 2,
+    order: 12,
     ownerOnly: true,
     handler: ({ sock, msg, sender, userJid, args, fullText }) =>
       ownerCommands.broadcast(sock, msg, sender, userJid, args, fullText)
@@ -29,7 +28,7 @@ module.exports = [
     category: 'Owner',
     description: 'List groups the bot is in',
     usage: 'groups',
-    order: 3,
+    order: 900,
     ownerOnly: true,
     handler: ({ sock, msg, sender }) =>
       ownerCommands.groups(sock, msg, sender)
@@ -39,7 +38,7 @@ module.exports = [
     category: 'Owner',
     description: 'Set public or private mode',
     usage: 'mode <public|private>',
-    order: 4,
+    order: 22,
     ownerOnly: true,
     handler: ({ sock, msg, sender, userJid, args }) =>
       ownerCommands.mode(sock, msg, sender, userJid, args)
@@ -50,7 +49,7 @@ module.exports = [
     category: 'Owner',
     description: 'Save data and restart the bot',
     usage: 'restart',
-    order: 5,
+    order: 27,
     ownerOnly: true,
     handler: ({ sock, msg, sender }) =>
       ownerCommands.restart(sock, msg, sender)
@@ -60,7 +59,7 @@ module.exports = [
     category: 'Owner',
     description: 'Show bot statistics',
     usage: 'stats',
-    order: 6,
+    order: 38,
     handler: ({ sock, sender }) =>
       otherCommands.stats(sock, sender)
   }

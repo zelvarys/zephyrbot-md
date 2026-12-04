@@ -288,47 +288,54 @@ Existing games are reachable through `game <type>`. `anagram`, `wordle`, and
 
 ## Owner
 
-- [ ] aibadge
-- [ ] allgroups
-- [ ] alwaysonline
-- [ ] autoread
-- [ ] autorecording
-- [ ] autostatus
-- [ ] autotyping
-- [ ] ban
-- [ ] block
-- [ ] blocklist
-- [ ] bot
+- [x] aibadge
+- [x] allgroups
+- [x] alwaysonline
+- [x] autoread
+- [x] autorecording
+- [x] autostatus
+- [x] autotyping
+- [x] ban
+- [x] block
+- [x] blocklist
+- [x] bot
 - [x] broadcast
-- [ ] callink
-- [ ] chatbotdm
-- [ ] delpp
-- [ ] del
-- [ ] forward
-- [ ] getprivacy
-- [ ] install
-- [ ] mention
-- [ ] metasecure
+- [x] callink
+- [x] chatbotdm
+- [x] delpp
+- [x] del
+- [x] forward
+- [x] getprivacy
+- [x] install
+- [x] mention
+- [x] metasecure
 - [x] mode
-- [ ] p-status
-- [ ] permit
-- [ ] poststory
-- [ ] report
+- [x] p-status
+- [x] permit
+- [x] poststory
+- [x] report
 - [x] restart
-- [ ] save
-- [ ] savestatus
-- [ ] select
-- [ ] setcmd
-- [ ] setemoji
-- [ ] setmenuimage
-- [ ] setpp
-- [ ] setvar
-- [ ] shell
-- [ ] shutdown
+- [x] save
+- [x] savestatus
+- [x] select
+- [x] setcmd
+- [x] setemoji
+- [x] setmenuimage
+- [x] setpp
+- [x] setvar
+- [x] shell
+- [x] shutdown
 - [x] stats
-- [ ] unban
-- [ ] uninstall
-- [ ] update
+- [x] unban
+- [x] uninstall
+- [x] update
+
+Owner toggles are persisted in `data/bot_settings.json`. `install` and
+`uninstall` call npm, `update` runs `git pull --ff-only`, and `shell` runs the
+provided command on the host. `poststory`, `save`, and `savestatus` require a
+replied media message. `del` deletes a replied bot message; the older `delete`
+command remains available. `bot` is now the owner info command, while the
+chatbot toggle keeps the `chat` alias.
 
 ## Search
 
@@ -363,13 +370,8 @@ Informational section only.
 These are implemented today and registered under the categories shown:
 
 - AI: `ask`, `story`, `mood`
-- Games: `games`, `game`, `bombshell`, `cluster`, `tictactoe`
-- Tools: `translate`, `compress`, `qrcode`, `crypto`
-- Search: `define`, `weather`
-- General: `menu`, `chatbot`, `sticker`, `reveal`, `register`, `feedback`, `ping`,
-  `owner`
-- Group: `summary`
-- Media: `tts`
-- Downloader: `download`, `song`, `youtube`, `tiktok`, `facebook`
-- Adventure: `profile`, `leaderboard`
-- Owner: `delete`, `broadcast`, `groups`, `mode`, `restart`, `stats`
+- Downloader: `download`, `song`, `youtube`, `facebook`
+- Games: `games`, `game`, `bombshell`, `cluster`
+- General: `reveal`, `register`, `feedback`
+- Owner: `delete`, `groups`
+- Tools: `compress`, `qrcode`, `crypto`

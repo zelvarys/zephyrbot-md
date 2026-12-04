@@ -9,8 +9,10 @@ const FIXED_TAG_REPLY = 'Hey, how can I help you? 👀';
 async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyToBot, isTagged, stats) {
   if (!botState.isChatbotEnabled()) return;
 
-  // Private chats: respond to every non-empty message.
+  // Private chats: respond to every non-empty message when DM replies are
+  // enabled.
   if (!isGroup) {
+    if (!botState.isChatbotDmEnabled()) return;
     if (!text || !text.trim()) return;
 
     const reply = await chatbotConversation.generateResponse(text, userJid, sender);

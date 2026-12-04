@@ -12,6 +12,11 @@ declare global {
   var commandReactions: Record<string, string>;
   var anticall: boolean;
   var autoreact: boolean;
+  var botFlags: Record<string, boolean>;
+  var bannedUsers: string[];
+  var permittedUsers: string[];
+  var chatbotDm: boolean;
+  var alwaysOnlineTimer: any;
 
   var activeGames: Map<string, any>;
   var tictactoeGames: Map<string, any>;

@@ -5,8 +5,9 @@ const lobbyRouter = require('./lobbyRouter');
 const chatbotRouter = require('./chatbotRouter');
 const mentions = require('../utils/mentionHelpers');
 const state = require('../utils/stateHelpers');
-const ownerChecker = require('../utils/ownerChecker');
 const afkModel = require('../models/afkModel');
+const botState = require('../models/botStateModel');
+const permissions = require('../core/permissions');
 const reactions = require('../utils/messageReactions');
 
 async function routeMessage(sock, bot, msg, stats) {
@@ -33,7 +34,12 @@ async function routeMessage(sock, bot, msg, stats) {
   }
 
   if (global.botMode === 'private') {
-    if (!ownerChecker.isOwner(userJid)) {
+    const allowed =
+      permissions.isOwner(userJid) ||
+      permissions.isSudo(userJid) ||
+      botState.isPermitted(userJid);
+
+    if (!allowed) {
       if (text && text.startsWith(config.prefix)) {
         await sock.sendMessage(sender, {
           text: '❌ Bot is in Private mode!'
@@ -43,10 +49,33 @@ async function routeMessage(sock, bot, msg, stats) {
     }
   }
 
+  if (botState.isBanned(userJid)) return;
+
   // History is only recorded for messages that make it past the private
-  // mode gate, so summaries never include traffic the bot should not
-  // have been reading in the first place.
+  // mode and ban gates, so summaries never include traffic the bot should
+  // not have been reading in the first place.
   storeChatHistory(sender, userJid, text);
+
+  if (botState.getFlag('autoread') && typeof sock.readMessages === 'function') {
+    try {
+      await sock.readMessages([msg.key]);
+    } catch (err) {
+      // Read receipts are best-effort.
+    }
+  }
+
+  const presence = botState.getFlag('autorecording')
+    ? 'recording'
+    : botState.getFlag('autotyping')
+      ? 'composing'
+      : null;
+
+  if (presence && typeof sock.sendPresenceUpdate === 'function') {
+    sock.sendPresenceUpdate(presence, sender).catch(() => {});
+    setTimeout(() => {
+      sock.sendPresenceUpdate('paused', sender).catch(() => {});
+    }, 3000);
+  }
 
   await handleAfk(sock, msg, text, sender, userJid);
 
