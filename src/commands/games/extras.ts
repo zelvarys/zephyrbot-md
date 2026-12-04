@@ -3,6 +3,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 const gameRules = require('../../utils/gameRules');
 const wordGames = require('../../services/games/wordGames');
 const eyeGame = require('../../services/games/eyeGame');
+const soloGames = require('../gameCommands/soloGames');
 const { load } = require('../../utils/contentLoader');
 const replies = require('../../utils/replyHelpers');
 
@@ -139,13 +140,57 @@ const wyrCommand: CommandDefinition = {
   }
 };
 
+const hangmanCommand: CommandDefinition = {
+  name: 'hangman',
+  category: 'Games',
+  description: 'Start a hangman game',
+  usage: 'hangman',
+  order: 16,
+  handler: ({ sock, msg, sender, userJid, bot }) =>
+    soloGames.hangman(sock, msg, sender, userJid, bot)
+};
+
+const numguessCommand: CommandDefinition = {
+  name: 'numguess',
+  category: 'Games',
+  description: 'Guess a number between 1 and 100',
+  usage: 'numguess',
+  order: 17,
+  handler: ({ sock, msg, sender, userJid, bot }) =>
+    soloGames.guess(sock, msg, sender, userJid, bot)
+};
+
+const riddleCommand: CommandDefinition = {
+  name: 'riddle',
+  category: 'Games',
+  description: 'Solve a riddle',
+  usage: 'riddle',
+  order: 18,
+  handler: ({ sock, msg, sender, userJid, bot }) =>
+    soloGames.riddle(sock, msg, sender, userJid, bot)
+};
+
+const triviaCommand: CommandDefinition = {
+  name: 'trivia',
+  category: 'Games',
+  description: 'Answer a trivia question',
+  usage: 'trivia',
+  order: 19,
+  handler: ({ sock, msg, sender, userJid, bot }) =>
+    soloGames.trivia(sock, msg, sender, userJid, bot)
+};
+
 module.exports = [
   anagramCommand,
   eyeCommand,
   wordchainCommand,
   wordleCommand,
   hintCommand,
-  wyrCommand
+  wyrCommand,
+  hangmanCommand,
+  numguessCommand,
+  riddleCommand,
+  triviaCommand
 ];
 
 export {};

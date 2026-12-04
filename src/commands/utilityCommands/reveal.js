@@ -2,10 +2,12 @@ const config = require('../../config');
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const mediaProcessing = require('../../services/media/mediaProcessing');
+const { getQuotedMessage } = require('../../utils/messageHelpers');
+const { getContextInfo } = require('../../utils/targetHelpers');
 
 async function handle(sock, msg, sender) {
-  const ctx = msg.message?.extendedTextMessage?.contextInfo;
-  const quoted = ctx?.quotedMessage;
+  const ctx = getContextInfo(msg);
+  const quoted = getQuotedMessage(msg);
 
   if (!quoted) {
     return sock.sendMessage(sender, {

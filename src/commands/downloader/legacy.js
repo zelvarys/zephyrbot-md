@@ -13,7 +13,7 @@ module.exports = [
   },
   {
     name: 'song',
-    aliases: ['music', 'play'],
+    aliases: ['music'],
     category: 'Downloader',
     description: 'Download a song by name or URL',
     usage: 'song <name|url>',
@@ -23,7 +23,6 @@ module.exports = [
   },
   {
     name: 'youtube',
-    aliases: ['yt'],
     category: 'Downloader',
     description: 'Download from YouTube',
     usage: 'youtube <url>',
@@ -43,7 +42,6 @@ module.exports = [
   },
   {
     name: 'facebook',
-    aliases: ['fb'],
     category: 'Downloader',
     description: 'Download from Facebook',
     usage: 'facebook <url>',

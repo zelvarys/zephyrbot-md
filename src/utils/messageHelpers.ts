@@ -1,6 +1,25 @@
 // Shared helpers for reading text and context from a Baileys message.
 
+function unwrapMessage(message: any): any {
+  let current = message;
+
+  for (let depth = 0; depth < 4 && current; depth++) {
+    const nested =
+      current.viewOnceMessage?.message ||
+      current.viewOnceMessageV2?.message ||
+      current.viewOnceMessageV2Extension?.message ||
+      current.ephemeralMessage?.message ||
+      current.documentWithCaptionMessage?.message;
+
+    if (!nested) break;
+    current = nested;
+  }
+
+  return current;
+}
+
 function extractText(message: any): string {
+  message = unwrapMessage(message);
   if (!message) return '';
 
   if (message.conversation) return message.conversation;
@@ -13,7 +32,9 @@ function extractText(message: any): string {
 }
 
 function getQuotedMessage(msg: any): any {
-  return msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
+  return unwrapMessage(
+    msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null
+  );
 }
 
 function getQuotedText(msg: any): string {
@@ -34,6 +55,7 @@ function getFirstMentioned(msg: any): string | null {
 }
 
 module.exports = {
+  unwrapMessage,
   extractText,
   getQuotedMessage,
   getQuotedText,

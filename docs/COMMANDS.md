@@ -123,11 +123,11 @@ to extract text or QR content from a replied image.
 - [x] gdrive
 - [x] gitclone
 - [x] pinterest
-- [~] play
-- [~] reddit
+- [x] play
+- [x] reddit
 - [x] soundcloud
 - [x] spotify
-- [~] fb
+- [x] fb
 - [x] threads
 - [x] tiktok
 - [x] twitter
@@ -135,9 +135,10 @@ to extract text or QR content from a replied image.
 - [x] ytmp4
 - [x] yturld
 
-`play` currently aliases `song`, and `fb` aliases `facebook`. Those aliases do
-not yet cover the full planned behavior. `apk` downloads open-source packages
-from F-Droid. `spotify` resolves track links and downloads matching audio.
+`play`, `fb`, and `yt` are dedicated commands now, while the older `song`,
+`facebook`, and `youtube` names remain as extras. `reddit` uses the generic
+`yt-dlp` media path. `apk` downloads open-source packages from F-Droid.
+`spotify` resolves track links and downloads matching audio.
 
 ## Adventure
 
@@ -199,18 +200,19 @@ combines user level/XP with economy net worth.
 
 - [x] anagram
 - [x] eye
-- [~] hangman
+- [x] hangman
 - [x] hint
-- [~] numguess
-- [~] riddle
-- [~] trivia
+- [x] numguess
+- [x] riddle
+- [x] trivia
 - [x] wordchain
 - [x] wyr
 - [x] wordle
 - [x] tictactoe
 
-Existing games are reachable through `game <type>`. `anagram`, `wordle`, and
-`wordchain` run as dedicated games, and `hint` works with the active game.
+`hangman`, `numguess`, `riddle`, and `trivia` are dedicated commands now and
+share the same engines as `game <type>`. `anagram`, `wordle`, and `wordchain`
+run as dedicated games, and `hint` works with the active game.
 
 ## General
 

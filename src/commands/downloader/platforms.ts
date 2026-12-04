@@ -5,6 +5,7 @@ const replies = require('../../utils/replyHelpers');
 const ytdlp = require('../../services/media/ytdlpRunner');
 const musicDownloader = require('../../services/media/musicDownloader');
 const { getJson, getText } = require('../../services/external/httpClient');
+const mediaCommands = require('../mediaCommands');
 
 function formatDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return 'Unknown';
@@ -382,6 +383,38 @@ const apkCommand: CommandDefinition = {
   }
 };
 
+const playCommand: CommandDefinition = {
+  name: 'play',
+  category: 'Downloader',
+  description: 'Download a song by name or URL',
+  usage: 'play <name|url>',
+  order: 21,
+  handler: ({ sock, msg, sender, userJid, fullText }) =>
+    mediaCommands.song(sock, msg, sender, userJid, fullText)
+};
+
+const redditCommand = genericCommand('reddit', 'Download from Reddit', 22);
+
+const fbCommand: CommandDefinition = {
+  name: 'fb',
+  category: 'Downloader',
+  description: 'Download from Facebook',
+  usage: 'fb <url>',
+  order: 23,
+  handler: ({ sock, msg, sender, userJid, fullText }) =>
+    mediaCommands.facebook(sock, msg, sender, userJid, fullText)
+};
+
+const ytCommand: CommandDefinition = {
+  name: 'yt',
+  category: 'Downloader',
+  description: 'Download from YouTube',
+  usage: 'yt <url>',
+  order: 24,
+  handler: ({ sock, msg, sender, userJid, fullText }) =>
+    mediaCommands.youtube(sock, msg, sender, userJid, fullText)
+};
+
 module.exports = [
   ytmp4Command,
   yturldCommand,
@@ -393,5 +426,9 @@ module.exports = [
   gdriveCommand,
   spotifyCommand,
   gitcloneCommand,
-  apkCommand
+  apkCommand,
+  playCommand,
+  redditCommand,
+  fbCommand,
+  ytCommand
 ];

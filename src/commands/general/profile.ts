@@ -83,6 +83,49 @@ const getpppCommand: CommandDefinition = {
   }
 };
 
+const vvCommand: CommandDefinition = {
+  name: 'vv',
+  category: 'General',
+  description: 'Reveal a view-once message',
+  usage: 'vv (reply to a view-once message)',
+  order: 32,
+  handler: async ({ sock, msg, sender }: CommandContext) => {
+    const media = await downloadQuotedMedia(sock, msg);
+
+    if (!media) {
+      return replies.reply(
+        sock,
+        msg,
+        sender,
+        replies.missingInput('vv (reply to a view-once image or video)', config.prefix)
+      );
+    }
+
+    const isViewOnce =
+      media.quoted.imageMessage?.viewOnce || media.quoted.videoMessage?.viewOnce;
+
+    if (!isViewOnce || (media.type !== 'image' && media.type !== 'video')) {
+      return replies.reply(
+        sock,
+        msg,
+        sender,
+        replies.invalidInput('The replied message is not a view-once image or video.')
+      );
+    }
+
+    const payload =
+      media.type === 'video'
+        ? { video: media.buffer, caption: 'View-once media' }
+        : { image: media.buffer, caption: 'View-once media' };
+
+    try {
+      return await sock.sendMessage(sender, payload, { quoted: msg });
+    } catch (err) {
+      return replies.reply(sock, msg, sender, replies.unavailable());
+    }
+  }
+};
+
 const vvpCommand: CommandDefinition = {
   name: 'vvp',
   category: 'General',
@@ -164,4 +207,4 @@ const spremCommand: CommandDefinition = {
   }
 };
 
-module.exports = [getppCommand, getpppCommand, vvpCommand, spremCommand];
+module.exports = [getppCommand, getpppCommand, vvCommand, vvpCommand, spremCommand];

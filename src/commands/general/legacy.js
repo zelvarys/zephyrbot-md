@@ -27,7 +27,6 @@ module.exports = [
   },
   {
     name: 'reveal',
-    aliases: ['vv'],
     category: 'General',
     description: 'Reveal a view-once message',
     usage: 'reveal (reply to a view-once message)',
