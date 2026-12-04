@@ -29,3 +29,5 @@ if (commands.length === 0) {
 }
 
 console.log('\nSmoke check passed.');
+
+export {};

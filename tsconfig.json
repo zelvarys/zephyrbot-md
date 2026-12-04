@@ -3,7 +3,9 @@
     "target": "ES2022",
     "module": "CommonJS",
     "moduleResolution": "Node",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022"
+    ],
     "allowJs": true,
     "checkJs": false,
     "resolveJsonModule": true,
@@ -16,11 +18,13 @@
     "sourceMap": true,
     "outDir": "dist",
     "rootDir": ".",
-    "types": ["node"],
-    "noEmitOnError": false
+    "types": [
+      "node"
+    ],
+    "noEmitOnError": true
   },
   "include": [
-    "index.js",
+    "index.ts",
     "src/**/*.ts",
     "src/**/*.js",
     "scripts/**/*.ts",

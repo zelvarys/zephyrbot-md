@@ -21,3 +21,4 @@ process.on('unhandledRejection', (reason) => {
 process.on('uncaughtException', (err) => {
   console.error('❌ Uncaught exception:', err);
 });
+export {};

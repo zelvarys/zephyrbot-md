@@ -1,20 +1,19 @@
 {
   "name": "zephyrbot-md",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Multi-feature WhatsApp bot packed with AI and creative features, games, user system, media downloads, utilities and more",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
-    "start": "node -r ts-node/register/transpile-only index.js",
-    "start:js": "node index.js",
+    "start": "node -r ts-node/register/transpile-only index.ts",
     "start:dist": "node dist/index.js",
-    "dev": "node node_modules/nodemon/bin/nodemon.js --exec \"node -r ts-node/register/transpile-only index.js\"",
-    "build": "node node_modules/typescript/bin/tsc",
+    "dev": "node node_modules/nodemon/bin/nodemon.js --exec \"node -r ts-node/register/transpile-only index.ts\"",
+    "build": "rm -rf dist && node node_modules/typescript/bin/tsc && node -r ts-node/register/transpile-only scripts/postbuild.ts",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
-    "smoke": "node -r ts-node/register/transpile-only scripts/smoke.js",
+    "smoke": "node -r ts-node/register/transpile-only scripts/smoke.ts",
     "setup": "npm install",
     "clean": "rm -rf node_modules package-lock.json",
     "reinstall": "rm -rf node_modules package-lock.json && npm install",
-    "pm2": "pm2 start index.js --name zephyrbot-md --node-args=\"-r ts-node/register/transpile-only\" && pm2 log zephyrbot-md"
+    "pm2": "pm2 start index.ts --name zephyrbot-md --node-args=\"-r ts-node/register/transpile-only\" && pm2 log zephyrbot-md"
   },
   "dependencies": {
     "@google/generative-ai": "^0.1.3",
