@@ -242,7 +242,7 @@ const joinCommand: CommandDefinition = {
 
     if (!raw) return missing(ctx, 'join <invite link>');
 
-    const code = raw.split('/').pop().split('?')[0];
+    const code = (raw.split('/').pop() || '').split('?')[0];
 
     try {
       const groupJid = await ctx.sock.groupAcceptInvite(code);

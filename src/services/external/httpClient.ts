@@ -14,7 +14,7 @@ async function getJson<T = any>(url: string, options: any = {}): Promise<HttpRes
   } catch (err: any) {
     return {
       success: false,
-      error: err.message || 'Request failed',
+      error: (err as Error).message || 'Request failed',
       status: err.response?.status
     };
   }
@@ -31,7 +31,7 @@ async function getText(url: string, options: any = {}): Promise<HttpResult<strin
   } catch (err: any) {
     return {
       success: false,
-      error: err.message || 'Request failed',
+      error: (err as Error).message || 'Request failed',
       status: err.response?.status
     };
   }

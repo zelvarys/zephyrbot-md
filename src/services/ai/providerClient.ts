@@ -44,3 +44,5 @@ Answer the user directly. No greeting, no preamble.`;
 }
 
 module.exports = { generate, PROVIDERS };
+
+export {};

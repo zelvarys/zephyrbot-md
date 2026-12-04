@@ -456,7 +456,7 @@ const installCommand: CommandDefinition = {
         `*Install ${name}*\n${truncate(`${stdout}\n${stderr}`)}`
       );
     } catch (err) {
-      return failed(ctx, `I could not install that package.\n${truncate(err.message, 800)}`);
+      return failed(ctx, `I could not install that package.\n${truncate((err as Error).message, 800)}`);
     }
   }
 };
@@ -947,7 +947,7 @@ const shellCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `*Shell failed*\n${truncate(err.message, 1200)}`
+        `*Shell failed*\n${truncate((err as Error).message, 1200)}`
       );
     }
   }
@@ -1003,7 +1003,7 @@ const uninstallCommand: CommandDefinition = {
         `*Uninstall ${name}*\n${truncate(`${stdout}\n${stderr}`)}`
       );
     } catch (err) {
-      return failed(ctx, `I could not uninstall that package.\n${truncate(err.message, 800)}`);
+      return failed(ctx, `I could not uninstall that package.\n${truncate((err as Error).message, 800)}`);
     }
   }
 };
@@ -1029,7 +1029,7 @@ const updateCommand: CommandDefinition = {
         `*Update*\n${truncate(`${stdout}\n${stderr}`)}`
       );
     } catch (err) {
-      return failed(ctx, `I could not update the code.\n${truncate(err.message, 800)}`);
+      return failed(ctx, `I could not update the code.\n${truncate((err as Error).message, 800)}`);
     }
   }
 };

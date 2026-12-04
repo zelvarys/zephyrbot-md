@@ -121,7 +121,7 @@ const numberfactCommand: CommandDefinition = {
       );
     }
 
-    const divisors = [];
+    const divisors: number[] = [];
     for (let i = 1; i <= Math.sqrt(number); i++) {
       if (number % i === 0) {
         divisors.push(i);

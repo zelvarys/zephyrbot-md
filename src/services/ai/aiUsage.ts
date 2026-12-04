@@ -24,3 +24,5 @@ function remaining(userId: string): number {
 }
 
 module.exports = { canUse, remaining };
+
+export {};

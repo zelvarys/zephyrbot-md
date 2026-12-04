@@ -11,7 +11,7 @@ function formatDuration(seconds: number): string {
   const minutes = Math.floor((total % 3600) / 60);
   const secs = total % 60;
 
-  const parts = [];
+  const parts: string[] = [];
   if (days) parts.push(`${days}d`);
   if (hours || days) parts.push(`${hours}h`);
   if (minutes || hours || days) parts.push(`${minutes}m`);
