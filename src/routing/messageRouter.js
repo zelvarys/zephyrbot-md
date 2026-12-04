@@ -9,6 +9,7 @@ const afkModel = require('../models/afkModel');
 const botState = require('../models/botStateModel');
 const permissions = require('../core/permissions');
 const reactions = require('../utils/messageReactions');
+const groupModeration = require('../services/groupModeration');
 
 async function routeMessage(sock, bot, msg, stats) {
   const sender = msg.key.remoteJid;
@@ -51,9 +52,11 @@ async function routeMessage(sock, bot, msg, stats) {
 
   if (botState.isBanned(userJid)) return;
 
+  if (isGroup && await groupModeration.enforce(sock, msg, sender, userJid)) return;
+
   // History is only recorded for messages that make it past the private
-  // mode and ban gates, so summaries never include traffic the bot should
-  // not have been reading in the first place.
+  // mode, ban, and moderation gates, so summaries never include traffic the
+  // bot should not have been reading in the first place.
   storeChatHistory(sender, userJid, text);
 
   if (botState.getFlag('autoread') && typeof sock.readMessages === 'function') {

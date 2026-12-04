@@ -7,6 +7,7 @@ const state = require('../utils/stateHelpers');
 const groupSettings = require('../models/groupSettingsModel');
 const botState = require('../models/botStateModel');
 const groupHelpers = require('../utils/groupHelpers');
+const groupModeration = require('../services/groupModeration');
 
 // Wires all socket-level events.
 
@@ -14,6 +15,7 @@ function attach(sock, bot, saveCreds) {
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', (update) => handleConnectionUpdate(sock, bot, update));
   sock.ev.on('messages.upsert', (payload) => handleMessagesUpsert(sock, bot, payload));
+  sock.ev.on('messages.update', (updates) => handleMessagesUpdate(sock, updates));
   sock.ev.on('presence.update', handlePresenceUpdate);
   sock.ev.on('call', (calls) => handleCalls(sock, calls));
   sock.ev.on('group-participants.update', (update) =>
@@ -62,6 +64,9 @@ async function handleGroupParticipantsUpdate(sock, bot, update) {
   if (action !== 'add' && action !== 'remove') return;
 
   const settings = groupSettings.get(update.id);
+
+  if (settings.events === false) return;
+
   const entry = action === 'add' ? settings.welcome : settings.goodbye;
 
   if (!entry || entry.enabled !== true) return;
@@ -256,10 +261,24 @@ async function handleMessagesUpsert(sock, bot, { messages }) {
 
   bot.stats.messagesReceived++;
 
+  groupModeration.remember(msg);
+
   try {
     await messageRouter.routeMessage(sock, bot, msg, bot.stats);
   } catch (err) {
     console.error('Message processing error:', err.message);
+  }
+}
+
+async function handleMessagesUpdate(sock, updates) {
+  if (!Array.isArray(updates)) return;
+
+  for (const update of updates) {
+    try {
+      await groupModeration.handleMessageUpdate(sock, update);
+    } catch (err) {
+      console.error('Message update handling failed:', err.message);
+    }
   }
 }
 

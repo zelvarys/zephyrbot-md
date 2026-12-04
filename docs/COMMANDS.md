@@ -14,36 +14,45 @@ remain available unless removed.
 
 ## Admin
 
-- [ ] antibeg
-- [ ] antibot
-- [ ] antidelete
-- [ ] antiedit
-- [ ] antigame
-- [ ] antilink
-- [ ] antiscam
-- [ ] antispam
-- [ ] antisticker
-- [ ] antitag
-- [ ] antivideo
-- [ ] antivv
-- [ ] antivn
-- [ ] banword
-- [ ] bancountry
-- [ ] demote
-- [ ] demoteall
-- [ ] events
-- [ ] hyper
-- [ ] kick
-- [ ] kickall
-- [ ] mute
-- [ ] muteuser
-- [ ] promote
-- [ ] smart
-- [ ] unmute
-- [ ] unmuteuser
-- [ ] warn
-- [ ] warnreset
-- [ ] warns
+- [x] antibeg
+- [x] antibot
+- [x] antidelete
+- [x] antiedit
+- [x] antigame
+- [x] antilink
+- [x] antiscam
+- [x] antispam
+- [x] antisticker
+- [x] antitag
+- [x] antivideo
+- [x] antivv
+- [x] antivn
+- [x] banword
+- [x] bancountry
+- [x] demote
+- [x] demoteall
+- [x] events
+- [x] hyper
+- [x] kick
+- [x] kickall
+- [x] mute
+- [x] muteuser
+- [x] promote
+- [x] smart
+- [x] unmute
+- [x] unmuteuser
+- [x] warn
+- [x] warnreset
+- [x] warns
+
+Anti-feature toggles are stored per group in `data/group_settings.json`.
+`hyper on` enables all anti-features at once. `antidelete` restores deleted
+messages from the in-memory cache, and `antiedit` reports edited messages.
+`antibot` removes messages that look like unknown bot commands. `banword` and
+`bancountry` support `add`, `remove`, `list`, `on`, and `off`. `muteuser`
+deletes messages from the selected member. `warn` removes a member at three
+warnings. `smart` lets the chatbot answer all text messages in that group.
+`kickall` and `demoteall` require `confirm` and are owner-only.
 
 ## AI
 
