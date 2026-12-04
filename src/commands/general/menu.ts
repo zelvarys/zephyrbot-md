@@ -28,3 +28,5 @@ module.exports = {
     await sock.sendMessage(sender, { text }, { quoted: msg });
   }
 };
+
+export {};

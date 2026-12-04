@@ -29,7 +29,7 @@ async function handle(sock, msg, sender, userJid) {
       delete: { remoteJid: sender, fromMe: true, id: repliedToId }
     });
   } catch (err) {
-    console.error('Delete command error:', err.message);
+    console.error('Delete command error:', (err as Error).message);
     await sock.sendMessage(sender, {
       text: '❌ Failed to delete message.'
     }, { quoted: msg });
@@ -37,3 +37,4 @@ async function handle(sock, msg, sender, userJid) {
 }
 
 module.exports = { handle };
+export {};

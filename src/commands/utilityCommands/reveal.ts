@@ -50,7 +50,7 @@ async function handle(sock, msg, sender) {
 
     await mediaProcessing.revealAndSend(sock, sender, mediaBuffer, !!isViewOnceVideo, msg);
   } catch (err) {
-    console.error('Reveal command error:', err.message);
+    console.error('Reveal command error:', (err as Error).message);
     await sock.sendMessage(sender, {
       text: '❌ Failed to reveal media.\nIt may have expired or been deleted.'
     }, { quoted: msg });
@@ -58,3 +58,4 @@ async function handle(sock, msg, sender) {
 }
 
 module.exports = { handle };
+export {};

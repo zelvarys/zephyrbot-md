@@ -44,3 +44,4 @@ function capitalize(s) {
 }
 
 module.exports = { handle };
+export {};

@@ -56,3 +56,4 @@ function weekday(dateStr) {
 }
 
 module.exports = { handle };
+export {};

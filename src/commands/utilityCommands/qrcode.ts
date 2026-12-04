@@ -21,7 +21,7 @@ async function handle(sock, msg, sender, userJid, fullText) {
       caption: `*Content:* ${fullText.substring(0, 100)}${fullText.length > 100 ? '...' : ''}`
     }, { quoted: msg });
   } catch (err) {
-    console.error('QRCode command error:', err.message);
+    console.error('QRCode command error:', (err as Error).message);
     await sock.sendMessage(sender, {
       text: '❌ Failed to generate QR code'
     }, { quoted: msg });
@@ -29,3 +29,4 @@ async function handle(sock, msg, sender, userJid, fullText) {
 }
 
 module.exports = { handle };
+export {};

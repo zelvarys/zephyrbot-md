@@ -54,7 +54,7 @@ async function handle(sock, msg, sender) {
       }
     }, { quoted: msg });
   } catch (err) {
-    console.error('Sticker command error:', err.message);
+    console.error('Sticker command error:', (err as Error).message);
     await sock.sendMessage(sender, {
       text: '❌ Failed to create sticker.'
     }, { quoted: msg });
@@ -62,3 +62,4 @@ async function handle(sock, msg, sender) {
 }
 
 module.exports = { handle };
+export {};

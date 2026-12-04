@@ -97,3 +97,4 @@ module.exports = {
   tictactoeHandleReply: duoGames.handleReply,
   tictactoeOwnsReply: duoGames.ownsReply
 };
+export {};

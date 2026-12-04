@@ -72,9 +72,9 @@ async function handle(sock, msg, sender) {
       caption
     }, { quoted: msg });
   } catch (err) {
-    console.error('Compress command error:', err.message);
+    console.error('Compress command error:', (err as Error).message);
 
-    const hint = err.message.includes('ffmpeg') ? '\n*Install FFmpeg in Termux*' : '';
+    const hint = (err as Error).message.includes('ffmpeg') ? '\n*Install FFmpeg in Termux*' : '';
 
     await sock.sendMessage(sender, {
       text: `❌ Compression failed!${hint}`
@@ -83,3 +83,4 @@ async function handle(sock, msg, sender) {
 }
 
 module.exports = { handle };
+export {};
