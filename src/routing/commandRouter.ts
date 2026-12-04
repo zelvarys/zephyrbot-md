@@ -70,7 +70,7 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
 
     await command.handler(ctx);
   } catch (err) {
-    console.error(`Command "${command.name}" failed:`, err.message);
+    console.error(`Command "${command.name}" failed:`, (err as Error).message);
 
     await reactions.applyReaction(sock, sender, msg.key, '❌');
     reactionApplied = false;
@@ -111,3 +111,5 @@ async function handleUnknown(sock, msg, sender, command) {
 }
 
 module.exports = { routeCommand };
+
+export {};

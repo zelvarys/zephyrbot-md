@@ -136,7 +136,7 @@ async function handleAfk(sock, msg, text, sender, userJid) {
   if (text && text.startsWith(config.prefix)) return;
 
   const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
-  const targets = new Set();
+  const targets = new Set<string>();
 
   if (Array.isArray(contextInfo?.mentionedJid)) {
     for (const jid of contextInfo.mentionedJid) targets.add(jid);
@@ -206,3 +206,4 @@ function storeChatHistory(sender, userJid, text) {
 }
 
 module.exports = { routeMessage };
+export {};

@@ -48,3 +48,4 @@ async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyTo
 }
 
 module.exports = { routeChatbot };
+export {};

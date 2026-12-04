@@ -125,3 +125,4 @@ function processGameText(gameType, sender, userJid, text) {
 }
 
 module.exports = { routeGameAnswer };
+export {};

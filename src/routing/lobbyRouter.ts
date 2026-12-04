@@ -132,3 +132,4 @@ async function handleCancel(sock, msg, sender, userJid, lobby) {
 }
 
 module.exports = { routeLobby };
+export {};
