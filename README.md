@@ -1,79 +1,108 @@
-## ZephyrBot
+# ZephyrBot MD
 
-A feature-rich WhatsApp bot built on Baileys. Includes AI tools, a points and ranking system, media downloaders, single-player and multiplayer games, and a set of everyday utility commands.
+Version 2.1.0
 
-### Features
+A feature-rich WhatsApp bot built on Baileys. It includes AI tools, an economy
+and pet system, single-player and multiplayer games, media downloaders,
+document generation, media editing, group moderation, and everyday utilities.
 
-- **AI:** chat, story generation, translation, text-to-speech, chat summarization, group-scoped AI mood (roast or chill), and optional chatbot mode for automatic replies.
-- **Games:** hangman, trivia, riddle, flag quiz, number guessing, word scramble, tic-tac-toe with an AI opponent, rock-paper-scissors, and two lobby games — bombshell and cluster — that need three or more players.
-- **Utility:** dictionary lookup, weather, sticker creation, media compression, view-once reveal, QR code generation, and bot message deletion.
-- **Media:** YouTube video and audio downloads, TikTok, Facebook, with duplicate-request protection so the same user cannot fire the same download twice.
-- **Users:** points, levels, tier rankings, leaderboards, and feedback forwarding to the owner.
-- **Owner:** group broadcast, bot mode toggle between public and private, group listing, and soft restart.
+## Features
 
-### Requirements
+- **AI:** chat, story generation, translation, text-to-speech, summaries, group
+  moods, and optional automatic chatbot replies.
+- **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
+  hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
+  levels, and gambling games.
+- **Games:** hangman, trivia, riddles, number guessing, word scramble, anagram,
+  eye test, word chain, Wordle, would-you-rather, tic-tac-toe, bombshell, and
+  cluster.
+- **Downloader:** YouTube, TikTok, Facebook, Reddit, Twitter/X, Pinterest,
+  Threads, SoundCloud, Spotify metadata, CapCut, Google Drive, F-Droid APKs,
+  and GitHub repositories.
+- **Documents:** PDF, Word, Excel, JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts,
+  tables, collages, HTML-to-image, text extraction, and diary entries.
+- **Media editor:** image and video filters and conversion presets backed by
+  FFmpeg.
+- **Group and admin:** welcome/goodbye, anti-feature toggles, warnings, mutes,
+  banned words and countries, moderation, member management, and group tools.
+- **Owner and bot controls:** mode, sudo, permits, bans, blocks, broadcast,
+  variables, custom commands, reactions, reload, shell, update, and shutdown.
+- **General, search, and tools:** notes, AFK, profile pictures, quotes, URL
+  tools, encoding, hashing, passwords, translation, weather, wiki, dictionary,
+  anime search, QR codes, and stickers.
+
+## Requirements
 
 - Node.js 20 or newer
 - FFmpeg
-- Python and yt-dlp
+- Python and `yt-dlp`
 - Deno for yt-dlp's YouTube support
+- `rsvg-convert` is optional but recommended for chart, table, and
+  HTML-to-image commands
 
-On Debian-based systems:
+On Termux:
 
 ```bash
 pkg update && pkg upgrade
-pkg install nodejs git ffmpeg python deno
+pkg install nodejs git ffmpeg python deno librsvg
 pip install -U "yt-dlp[default]"
 ```
 
-### Install
+## Install
 
 ```bash
 git clone https://github.com/zelvarys/zephyrbot-md.git
 cd zephyrbot-md
 npm install
+cp .env.example .env
 ```
 
-### TypeScript and JavaScript
+Edit `.env` with your own owner number, bot name, prefix, and Gemini key.
 
-The bot runs both `.js` and `.ts` files. New modules can be written in
-TypeScript while the existing JavaScript keeps working.
+## TypeScript and JavaScript
 
-- `npm start` runs the source through `ts-node` in transpile-only mode.
-- `npm run start:js` runs the plain JavaScript entry point.
-- `npm run dev` watches and restarts during development.
-- `npm run typecheck` type-checks TypeScript files.
-- `npm run build` compiles to `dist/`, and `npm run start:dist` runs the build.
-- `npm run smoke` loads the command registry and checks every command.
+The source is intentionally hybrid: currently **76 TypeScript files and 51
+JavaScript files** (about 60% TS / 40% JS). Newer command modules are
+TypeScript; many older models, services, and utilities remain JavaScript.
+Registry compatibility adapters (`compat.*`) are split between JavaScript and
+TypeScript. They wrap current flat command modules and are not old-version
+code. `index.ts` is the entry point.
 
-TypeScript is pinned to 5.x because TypeScript 7 uses platform-native binaries
-that do not support Android/Termux.
+- `npm start` runs the source through `ts-node`.
+- `npm run typecheck` checks TypeScript and leaves JavaScript unchecked.
+- `npm run smoke` loads the command registry and validates every command.
+- `npm run build` compiles both `.ts` and `.js` to `dist/` and copies
+  `content/` and `assets/`.
+- `npm run start:dist` runs the compiled build.
 
-### Configuration
+`tsconfig.json` enables `allowJs` and disables `checkJs`. TypeScript is pinned
+to 5.x because TypeScript 7 uses platform-native binaries that do not support
+Android/Termux.
 
-Copy `.env.example` to `.env` and fill in the following:
+## Configuration
 
-- `OWNER_NUMBER` — owner phone number, digits only with country code
-- `OWNER_LID` — owner WhatsApp LID, used for owner checks
-- `BOT_NAME` — bot display name
-- `BOT_PREFIX` — command prefix
-- `BOT_HOST` — optional menu host label; defaults to the hostname or `Termux`
-- `GEMINI_API_KEY_1` through `_5` — at least one is required
-- `DAILY_AI_LIMIT` — max AI requests per user per day
+Copy `.env.example` to `.env` and fill in:
 
-The bot rotates through the Gemini keys on rate limits or errors, so adding more than one makes it more resilient. `OWNER_LID` is only needed if your WhatsApp account delivers messages as LIDs instead of phone numbers; you can leave it empty until you confirm which format your account uses.
+- `OWNER_NUMBER` - owner phone number, digits only with country code
+- `OWNER_LID` - owner WhatsApp LID, if your account delivers LIDs
+- `BOT_NAME` - bot display name
+- `BOT_PREFIX` - command prefix, usually `/`
+- `BOT_HOST` - optional menu host label
+- `GEMINI_API_KEY_1` through `_5` - at least one is required
+- `DAILY_AI_LIMIT` - max AI requests per user per day
 
-### Run
+The bot rotates through Gemini keys on rate limits or errors.
+
+## Run
 
 ```bash
 npm start
 ```
 
-Use `npm run start:js` if you are running a pure-JavaScript checkout. On first
-start, the bot prompts for a phone number and prints an 8-digit pairing code.
-Enter it on WhatsApp under **Linked Devices → Link with phone number**.
+On first start, the bot prompts for a phone number and prints an 8-digit pairing
+code. Enter it in WhatsApp under **Linked Devices > Link with phone number**.
 
-### Run with PM2
+## Run with PM2
 
 ```bash
 npm install -g pm2
@@ -83,79 +112,103 @@ pm2 save
 pm2 logs zephyrbot-md
 ```
 
-Alternatively, run the source with `ts-node`:
+To run the source directly:
 
 ```bash
-pm2 start index.js --name zephyrbot-md --node-args="-r ts-node/register/transpile-only"
+pm2 start index.ts --name zephyrbot-md --node-args="-r ts-node/register/transpile-only"
 ```
 
-### Project structure
+## Project structure
 
 ```
+index.ts            Process entry point
 src/
-├── core/           Bot class, socket, event handling
-├── routing/        Message, command, game, lobby, chatbot routers
-├── commands/       Command handlers grouped by category
-├── services/       AI, media, game engines, external APIs
-├── models/         JSON persistence
-├── utils/          Shared helpers
-├── types/          Shared TypeScript types
-└── config/         Environment, constants, aliases
-
-content/            Static game content in JSON
+  core/             Bot, socket, global state, registry, permissions
+  routing/          Message, command, game, lobby, chatbot routing
+  commands/         Command handlers grouped by category
+  services/         AI, media, games, documents, external APIs
+  models/           JSON persistence
+  utils/            Shared helpers
+  types/            Shared TypeScript types
+  config/           Environment, constants, aliases
+content/            Static game, fun, and economy content
 data/               Runtime state, gitignored
 assets/             Bot image
 auth_info/          Baileys credentials, gitignored
 temp/               Transient files, gitignored
+scripts/            Smoke and build helper scripts
 dist/               Compiled output, gitignored
-tsconfig.json       TypeScript configuration
 ```
 
-### Commands
+## Commands
 
-Type `/help` in any chat to see the full menu. Categories:
+Type `/menu` or `/help` to see the full menu. The menu currently contains
+**296 commands**: all **277 planned commands** plus 19 extra commands that
+remain available after the planned sections.
 
-- **AI** — `ask`, `story`, `codex`, `deepseek`, `claude`, `chatbot`, `translate`, `tts`, `summary`, `mood`
-- **Games** — `games`, `game`, `ttt`, `bombshell`, `cluster`
-- **Utility** — `define`, `weather`, `sticker`, `compress`, `qrcode`, `reveal`, `delete`
-- **Users** — `profile`, `leaderboard`, `register`, `crypto`, `feedback`
-- **Media** — `download`, `song`, `youtube`, `tiktok`, `facebook`
-- **Owner** — `broadcast`, `groups`, `mode`, `restart`
+| Category | Count |
+| --- | ---: |
+| Admin | 30 |
+| AI | 6 |
+| Bot | 14 |
+| Document | 21 |
+| Downloader | 20 |
+| Adventure | 32 |
+| Fun | 14 |
+| Games | 15 |
+| General | 24 |
+| Group | 35 |
+| Media | 7 |
+| Media Editor | 17 |
+| Owner | 43 |
+| Search | 4 |
+| Tools | 14 |
 
-Prefix defaults to `/` and can be changed in `.env`.
+The 19 extras are:
 
-### Environment
+- AI: `ask`, `story`, `mood`
+- Downloader: `download`, `song`, `youtube`, `facebook`
+- Games: `games`, `game`, `bombshell`, `cluster`
+- General: `reveal`, `register`, `feedback`
+- Owner: `groups`, `delete`
+- Tools: `compress`, `qrcode`, `crypto`
 
-- `GEMINI_API_KEY_*` — Gemini API keys. The bot rotates through them on rate limits.
-- `DAILY_AI_LIMIT` — Requests per user per day. Applies to `ask` and `story`.
+## Data and persistence
 
-### Data and persistence
+Runtime state lives in `data/` and is gitignored:
 
-Runtime state lives in `data/` and is gitignored. The directory is created on first start.
-
-- `user_profiles.json` — points, levels, game counters, usernames
-- `game_statistics.json` — per-game play counts and total points
-- `bot_settings.json` — bot mode, chatbot state, group AI moods
+- `user_profiles.json` - profiles, points, levels, economy balances, inventory,
+  pets, and cooldowns
+- `game_statistics.json` - per-game play counts and total points
+- `bot_settings.json` - mode, chatbot state, sudo, vars, custom commands,
+  reactions, flags, bans, and permits
+- `group_settings.json` - per-group toggles, welcome/goodbye text, warnings, and
+  moderation settings
+- `notes.json`, `afk.json` - notes and AFK status
+- `diary/` - generated diary entries
 
 Content that ships with the bot lives in `content/` and is committed:
 
+- `economy.json`
+- `fun.json`
+- `games.json`
 - `trivia_questions.json`
 - `word_scramble.json`
 - `riddles.json`
 - `country_flags.json`
 - `hangman_words.json`
 
-### Notes
+## Notes
 
-- Game content lives in `content/`. Add words, questions, or flags by editing the JSON.
-- The `data/` directory is created at runtime. Do not commit it.
+- `data/` is created at runtime. Do not commit it.
 - `auth_info/` holds the WhatsApp session. Delete it to re-pair.
-- Bot version is set in `src/config/appConstants.js`.
+- `temp/` holds transient media files and is safe to clear.
+- Bot version is set in `package.json` and `src/config/appConstants.ts`.
 
-### Contributing
+## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+See `CONTRIBUTING.md` for setup, style, testing, and commit guidelines.
 
-### License
+## License
 
-MIT. See [LICENSE](LICENSE) for details.
+MIT. See `LICENSE` for details.

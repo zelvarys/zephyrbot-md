@@ -25,19 +25,23 @@ Copy `.env.example` to `.env` and fill in your own API keys and phone number. Do
 - Match the existing style. No decorative comment banners, no emoji in commit messages or code.
 - Use single quotes for strings. Semicolons at statement ends.
 - Two-space indentation.
-- TypeScript is supported. New modules may be `.ts`; existing `.js` files
-  remain valid. Add types at module boundaries and avoid `any` when practical.
+- The source is intentionally hybrid (`.ts` and `.js`). Prefer TypeScript for
+  new complex feature modules; JavaScript modules remain supported.
+- Add types at module boundaries and avoid `any` when practical.
 - Function names describe what they do. `handleIncomingMessage` not `handle` if there is any ambiguity.
 - Prefer small focused functions over large ones. If a function exceeds roughly 60 lines, consider splitting it.
 - Comments explain why, not what. Skip comments that restate the code.
 
 ### Adding a command
 
-Commands are auto-discovered from `src/commands/<category>/`. Create a module
-that exports an object with metadata and a handler:
+Commands are auto-discovered from `src/commands/<category>/`. Create a `.ts` or
+`.js` module that exports an object with metadata and a handler. The example
+uses TypeScript:
 
-```js
-module.exports = {
+```ts
+import type { CommandDefinition } from '../../types/command';
+
+const pingCommand: CommandDefinition = {
   name: 'ping',
   aliases: ['p'],
   category: 'General',
@@ -47,19 +51,21 @@ module.exports = {
     await sock.sendMessage(sender, { text: 'Pong!' }, { quoted: msg });
   }
 };
+
+module.exports = pingCommand;
 ```
 
 The registry picks it up automatically; no router edits are needed. Use one of
-the category names in `src/core/commandRegistry.js`. Set `ownerOnly`,
+the category names in `src/core/commandRegistry.ts`. Set `ownerOnly`,
 `adminOnly`, or `groupOnly` when needed. Add a reaction emoji in
-`src/config/appConstants.js` if desired. The menu and suggestions update
+`src/config/appConstants.ts` if desired. The menu and suggestions update
 automatically.
 
 ### Adding a game
 
 Add it to `src/services/games/` with `startGame`, `handleTurn`, and
 `handleTimeout` exports, then register it in
-`src/commands/gameCommands/registry.js`.
+`src/commands/gameCommands/registry.ts`.
 
 ### Adding game content
 
@@ -71,7 +77,9 @@ Content files are JSON in `content/`. Each file is loaded once at startup and ca
 - `country_flags.json` — `{ country, flag }`
 - `hangman_words.json` — `{ word, category }`
 
-Load them with `require('./contentLoader').load('<filename-without-extension>')`.
+From a command module, load them with
+`require('../../utils/contentLoader').load('<filename-without-extension>')`.
+From `src/utils`, use `require('./contentLoader')`.
 
 ### Testing
 
@@ -81,7 +89,7 @@ Run the registry smoke check before opening a pull request:
 npm run smoke
 ```
 
-When touching TypeScript files, also run:
+Also run:
 
 ```bash
 npm run typecheck

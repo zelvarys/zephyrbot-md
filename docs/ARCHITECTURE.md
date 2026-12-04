@@ -1,23 +1,25 @@
 # Architecture
 
-This document describes how the bot is structured today and how the target
-structure works after Phase 0.
+This document describes the current structure of the bot.
 
 ## TypeScript and JavaScript
 
-The codebase is a hybrid. Existing modules are CommonJS JavaScript, and new
-modules can be TypeScript. Both run together through `ts-node`:
+The source is intentionally hybrid: about 60% TypeScript and 40% JavaScript.
+Newer feature modules use TypeScript. Many older models, services, and
+utilities remain JavaScript. Registry compatibility adapters (`compat.*`) are
+split between JavaScript and TypeScript and wrap current flat command modules;
+they are not old-version code. `index.ts` is the entry point.
 
-- `npm start` uses `node -r ts-node/register/transpile-only index.js`.
-- `npm run start:js` runs the plain JavaScript entry point.
-- `npm run typecheck` checks TypeScript files with `tsc --noEmit`.
-- `npm run build` emits JavaScript to `dist/`, and `npm run start:dist` runs it.
+- `npm start` uses `node -r ts-node/register/transpile-only index.ts`.
+- `npm run typecheck` checks TypeScript with `tsc --noEmit`; JavaScript is not
+  type-checked.
+- `npm run build` emits both `.ts` and `.js` modules to `dist/`, copies
+  `content/` and `assets/`, and `npm run start:dist` runs the compiled build.
 - `npm run smoke` loads the registry with `ts-node`.
 
-`tsconfig.json` enables `allowJs` and disables `checkJs`, so JavaScript is not
-type-checked while TypeScript modules are. Shared types live in `src/types/`.
-TypeScript is pinned to 5.x because TypeScript 7 uses native platform binaries
-that do not support Android/Termux.
+`tsconfig.json` enables `allowJs` and disables `checkJs`. Shared types live in
+`src/types/`. TypeScript is pinned to 5.x because TypeScript 7 uses
+platform-native binaries that do not support Android/Termux.
 
 ## Routing flow
 
@@ -42,10 +44,10 @@ registry, enforces access, then calls the handler.
 
 ## Command module contract
 
-Each command lives in `src/commands/<category>/<name>.js` and exports a single
-object:
+Each command lives in `src/commands/<category>/` and may be TypeScript or
+JavaScript. Modules export a definition or an array of definitions:
 
-```js
+```ts
 module.exports = {
   name: 'ping',
   aliases: ['p'],
@@ -64,9 +66,12 @@ module.exports = {
 };
 ```
 
-A module may also export an array of definitions. The transitional
-`legacy.js` files under each category use this to wrap the original handlers
-while they are migrated one by one.
+A module may also export an array of definitions. Several category modules
+group related commands in one file; the registry flattens arrays automatically.
+
+The `compat.*` modules under each category are thin adapters that register
+current flat command modules such as `aiCommands`, `userCommands`, and
+`mediaCommands` with the registry. They are not a previous bot version.
 
 ### Handler context
 
@@ -88,21 +93,23 @@ friendly message. Unexpected errors are caught by the router.
 
 ## Registry
 
-`src/core/commandRegistry.js`:
+`src/core/commandRegistry.ts`:
 
-- Recursively loads `src/commands/**/*.js`.
+- Recursively loads `.ts` and `.js` command modules from `src/commands`
+  (compiled `.js` files in `dist`).
 - Skips files that do not export `name` and `handler`.
 - Registers the primary name and every alias.
 - Detects duplicate names and aliases.
 - Exposes `get(name)`, `all()`, `byCategory()`, and `menuCategories()`.
 
-Categories are ordered to match `PLANNED_MENU.md`. Commands inside a category are
+Categories are ordered by `src/config/menuOrder.ts`, which mirrors the local
+`PLANNED_MENU.md` planning file. Commands inside a category are
 sorted by `order`, then by name. Commands without `order` fall to the end
 alphabetically.
 
 ## Permissions
 
-`src/core/permissions.js` exposes:
+`src/core/permissions.ts` exposes:
 
 - `isOwner(userJid)` - wraps `utils/ownerChecker`.
 - `isSudo(userJid)` - checks the persisted sudo list.
@@ -116,27 +123,25 @@ Order of checks: group-only, owner, sudo, admin, then general access.
 
 All models use `src/models/jsonRepository.js` for atomic-ish JSON writes.
 
-Planned models:
-
 - `userModel` - profile, points, XP, level.
-- `economyModel` - balance, bank, inventory, pet, daily/weekly timestamps.
+- `economyModel` - balance, bank, inventory, pets, daily/weekly timestamps.
 - `groupSettingsModel` - per-group feature toggles, welcome/goodbye, warnings.
-- `botStateModel` - mode, chatbot, moods, global toggles, sudo, banned users.
-- `noteModel` - per-chat notes.
+- `botStateModel` - mode, chatbot, moods, global toggles, sudo, bans, permits,
+  variables, custom commands, and reactions.
+- `notesModel` - per-chat notes.
 - `afkModel` - AFK status and messages.
-- `variableModel` - get/set/list/delete variables.
-- `customCommandModel` - user-defined commands.
+- `gameStatsModel` - per-game play counts and points.
 
 Runtime files stay under `data/` and are gitignored.
 
 ## Menu generation
 
-The menu command reads the registry and renders the PLANNED_MENU layout:
+The menu command reads the registry and renders the configured menu layout:
 
 - Title: `ZephyrBot MD`.
 - Host: `os.hostname()` or `Termux`.
 - Mode, prefix, live command count, uptime, storage.
-- Categories in PLANNED_MENU order.
+- Categories in `menuOrder.ts` order.
 - A Developers section.
 
 Storage is calculated with `fs.statfsSync`. Uptime comes from the bot instance.
@@ -162,12 +167,12 @@ Storage is calculated with `fs.statfsSync`. Uptime comes from the bot instance.
 
 No router edits are required.
 
-## Directory layout (target)
+## Directory layout
 
 ```
 src/
   core/           bot, socket, global state, registry, permissions
-  routing/        message, command, game, lobby, chatbot, group event routers
+  routing/        message, command, game, lobby, and chatbot routers
   commands/
     admin/
     ai/
@@ -180,16 +185,15 @@ src/
     general/
     group/
     media/
-    mediaEditor/
     owner/
     search/
     tools/
-  services/       ai, media, games, external, documents, economy
+  services/       ai, media, games, external, and documents
   models/         JSON persistence
   utils/          shared helpers
   types/          shared TypeScript types
   config/         environment, constants, aliases
-content/          static game and economy data
+content/          static game, fun, and economy data
 data/             runtime state, gitignored
 docs/             project documentation
 ```

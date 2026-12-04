@@ -7,17 +7,18 @@ guidance in `CONTRIBUTING.md`.
 
 - CommonJS modules.
 - Single quotes, semicolons, two-space indentation.
-- TypeScript and JavaScript are both supported. New modules may be `.ts`;
-  existing `.js` files remain valid. Add types at module boundaries and avoid
-  `any` when practical.
+- The source is intentionally hybrid (`.ts` and `.js`). New complex feature
+  modules should use TypeScript; existing JavaScript modules remain valid.
+- Add types at module boundaries and avoid `any` when practical.
 - Small focused functions. Split anything beyond roughly 60 lines.
 - Comments explain why, not what.
 - No decorative banners or emojis in code or commit messages.
 
 ## Command modules
 
-- One command per file under `src/commands/<category>/`.
-- Export a single object with metadata and a `handler`.
+- Command modules live under `src/commands/<category>/` and are grouped by
+  feature when that keeps related handlers together.
+- Export a definition or an array of definitions with metadata and handlers.
 - Keep handlers thin. Move reusable logic into `src/services/`.
 - Validate input early and reply with a clear usage hint.
 - Never throw for expected failures such as missing arguments, unsupported
@@ -34,7 +35,7 @@ guidance in `CONTRIBUTING.md`.
 ## Configuration
 
 - Add new environment variables to `.env.example` with comments.
-- Validate required variables in `src/config/environment.js` and fail fast.
+- Validate required variables in `src/config/environment.ts` and fail fast.
 - Optional integrations must not block startup when unset.
 - Never commit `.env`, `data/`, `auth_info/`, or `temp/`.
 
@@ -53,8 +54,8 @@ guidance in `CONTRIBUTING.md`.
 
 ## Testing and verification
 
-- Run `node --check` on changed files.
-- Run the registry smoke check.
+- Run `npm run typecheck` and `npm run smoke`.
+- Run `npm run build` when build output or module paths change.
 - Manually test new commands in a private chat and, where relevant, a group.
 - Test missing arguments, invalid input, and network failure paths.
 

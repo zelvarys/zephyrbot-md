@@ -5,13 +5,14 @@ full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 
 ## Status
 
-- Phase 0: complete. Foundation, naming, registry, permissions, generated menu,
-  and registry-based routing are in place.
-- Phase 1: pending.
-- Phase 2: pending.
-- Phase 3: pending.
-- Phase 4: pending.
-- Phase 5: pending.
+- Version 2.1.0.
+- Phase 0: complete.
+- Phase 1: complete.
+- Phase 2: complete.
+- Phase 3: complete.
+- Phase 4: complete.
+- Phase 5: complete.
+- Command coverage: all 277 planned commands plus 19 extras, 296 registered.
 
 ## Goals
 
@@ -30,7 +31,7 @@ full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 | Feature depth | Functional core; API/key-dependent commands fail gracefully |
 | AI providers | `/codex`, `/deepseek`, `/claude` route through Gemini |
 | Bot name | `BOT_NAME=ZephyrBot`, menu title `ZephyrBot MD`, prefix `/` |
-| Language | TypeScript + JavaScript hybrid |
+| Language | TypeScript + JavaScript |
 | Menu | Exact PLANNED_MENU layout with dynamic values |
 | Menu host | Dynamic hostname/Termux, not hardcoded |
 | Fallbacks | Plain language, no stack traces or provider names |
@@ -38,27 +39,29 @@ full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- Roughly 40 working commands in six flat categories.
-- Dispatch is a single `switch` in `src/routing/commandRouter.js`.
-- Help text is hardcoded in `src/commands/otherCommands.js`.
-- No economy, group-settings, document, media-editor, or multi-provider AI
-  subsystems.
-- `node_modules` is not installed in this checkout.
-- Runtime: Node v26 on Termux, with ffmpeg, yt-dlp, Python, and Deno available.
+- 296 registered commands across 15 menu categories.
+- Source is a deliberate hybrid: newer feature modules are TypeScript, while
+  many older models, services, and utilities remain JavaScript. `compat.*`
+  registry adapters are mixed and wrap current flat command modules.
+- Registry-based routing, permissions, menu generation, moderation, economy,
+  documents, media editing, downloaders, and AI rotation are implemented.
+- `npm run typecheck`, `npm run smoke`, and `npm run build` are the standard
+  verification commands.
+- Runtime: Node 26 on Termux, with ffmpeg, yt-dlp, Python, Deno, and
+  `rsvg-convert` available.
 
 ## Target architecture
 
-- `src/core/commandRegistry.js` auto-discovers command modules.
-- `src/core/permissions.js` handles owner, sudo, group admin, and group-only
+- `src/core/commandRegistry.ts` auto-discovers command modules.
+- `src/core/permissions.ts` handles owner, sudo, group admin, and group-only
   access.
-- `src/routing/commandRouter.js` looks up commands and dispatches.
-- `src/commands/<category>/` holds one module per command.
-- `src/models/` gains economy, group settings, notes, AFK, variables, and custom
-  commands.
-- `src/routing/groupEventRouter.js` and enforcement middleware handle antilink,
-  antispam, antidelete, antiedit, and related group features.
-- Services grow per domain: downloaders, documents, media editing, search, fun,
-  and economy.
+- `src/routing/commandRouter.ts` looks up commands and dispatches.
+- `src/commands/<category>/` holds command modules, usually grouped by feature.
+- `src/models/` persists economy, group settings, notes, AFK, variables, custom
+  commands, users, and bot state.
+- `src/services/groupModeration.js` and socket events handle antilink, antispam,
+  antidelete, antiedit, and related group features.
+- Services cover AI, media, games, documents, external APIs, and economy.
 
 See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 
@@ -69,7 +72,7 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 - Rename to ZephyrBot across package metadata, env examples, docs, banner,
   mentions, and service user agents.
 - Switch the default prefix to `/`.
-- Add a hybrid TypeScript and JavaScript toolchain.
+- Add a partly TypeScript toolchain with `ts-node` for source execution.
 - Build the command registry, permission layer, and friendly reply helpers.
 - Migrate existing commands into category modules with metadata.
 - Generate the menu from the registry in the PLANNED_MENU layout.
@@ -122,7 +125,8 @@ Destructive commands are owner-only and require confirmation.
 
 ## Per-phase verification
 
-- `node --check` over changed JavaScript files.
+- Run `npm run typecheck` for TypeScript and `node --check` over changed
+  JavaScript files.
 - Registry smoke load: every command has metadata and a handler.
 - Menu renders with the correct count and categories.
 - Manual WhatsApp test for commands that touch the socket.
