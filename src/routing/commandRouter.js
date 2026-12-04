@@ -29,6 +29,12 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
   const command = registry.get(rawCommand);
 
   if (!command) {
+    const custom = global.customCommands?.[rawCommand];
+
+    if (custom) {
+      return handleCustom(sock, msg, sender, userJid, rawCommand, custom, fullText);
+    }
+
     return handleUnknown(sock, msg, sender, rawCommand);
   }
 
@@ -75,6 +81,22 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
       await reactions.removeReaction(sock, sender, msg.key);
     }
   }
+}
+
+async function handleCustom(sock, msg, sender, userJid, command, entry, argsText) {
+  const template = typeof entry === 'string' ? entry : entry?.text;
+
+  if (!template) {
+    return replies.reply(sock, msg, sender, replies.unavailable());
+  }
+
+  const text = String(template)
+    .replace(/{args}/g, argsText || '')
+    .replace(/{user}/g, `@${userJid.split('@')[0].split(':')[0]}`)
+    .replace(/{command}/g, command)
+    .replace(/{prefix}/g, config.prefix);
+
+  return replies.reply(sock, msg, sender, text);
 }
 
 async function handleUnknown(sock, msg, sender, command) {

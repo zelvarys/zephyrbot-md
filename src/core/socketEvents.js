@@ -14,9 +14,24 @@ function attach(sock, bot, saveCreds) {
   sock.ev.on('connection.update', (update) => handleConnectionUpdate(sock, bot, update));
   sock.ev.on('messages.upsert', (payload) => handleMessagesUpsert(sock, bot, payload));
   sock.ev.on('presence.update', handlePresenceUpdate);
+  sock.ev.on('call', (calls) => handleCalls(sock, calls));
   sock.ev.on('group-participants.update', (update) =>
     handleGroupParticipantsUpdate(sock, bot, update)
   );
+}
+
+async function handleCalls(sock, calls) {
+  if (!global.anticall || !Array.isArray(calls)) return;
+
+  for (const call of calls) {
+    if (call.status !== 'offer') continue;
+
+    try {
+      await sock.rejectCall(call.id, call.from);
+    } catch (err) {
+      // Call may already be gone.
+    }
+  }
 }
 
 function handlePresenceUpdate(update) {

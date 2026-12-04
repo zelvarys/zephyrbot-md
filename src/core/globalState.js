@@ -6,6 +6,11 @@ function initialize() {
   global.chatbotState = false;
   global.groupMoods = {};
   global.sudoUsers = [];
+  global.botVars = {};
+  global.customCommands = {};
+  global.commandReactions = {};
+  global.anticall = false;
+  global.autoreact = false;
 
   global.activeGames = new Map();
   global.tictactoeGames = new Map();

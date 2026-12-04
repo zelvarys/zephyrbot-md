@@ -7,6 +7,11 @@ declare global {
   var chatbotState: boolean;
   var groupMoods: Record<string, string>;
   var sudoUsers: string[];
+  var botVars: Record<string, string>;
+  var customCommands: Record<string, any>;
+  var commandReactions: Record<string, string>;
+  var anticall: boolean;
+  var autoreact: boolean;
 
   var activeGames: Map<string, any>;
   var tictactoeGames: Map<string, any>;

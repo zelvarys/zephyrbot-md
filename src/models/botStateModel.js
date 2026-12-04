@@ -26,6 +26,11 @@ function load() {
     global.chatbotState = false;
     global.groupMoods = {};
     global.sudoUsers = [];
+    global.botVars = {};
+    global.customCommands = {};
+    global.commandReactions = {};
+    global.anticall = false;
+    global.autoreact = false;
     save();
     return;
   }
@@ -36,6 +41,13 @@ function load() {
     ? data.groupMoods
     : {};
   global.sudoUsers = Array.isArray(data.sudo) ? data.sudo : [];
+  global.botVars = data.vars && typeof data.vars === 'object' ? data.vars : {};
+  global.customCommands =
+    data.customCommands && typeof data.customCommands === 'object' ? data.customCommands : {};
+  global.commandReactions =
+    data.reactions && typeof data.reactions === 'object' ? data.reactions : {};
+  global.anticall = data.anticall === true;
+  global.autoreact = data.autoreact === true;
 }
 
 function save() {
@@ -43,7 +55,12 @@ function save() {
     mode: global.botMode,
     chatbot: global.chatbotState,
     groupMoods: ensureMoods(),
-    sudo: Array.isArray(global.sudoUsers) ? global.sudoUsers : []
+    sudo: Array.isArray(global.sudoUsers) ? global.sudoUsers : [],
+    vars: global.botVars || {},
+    customCommands: global.customCommands || {},
+    reactions: global.commandReactions || {},
+    anticall: global.anticall === true,
+    autoreact: global.autoreact === true
   });
 }
 
@@ -71,6 +88,62 @@ function getSudoUsers() {
 
 // Returns the mood for a chat JID. Group chats use their stored mood.
 // Private chats always return 'chill'.
+function getVar(name) {
+  return (global.botVars || {})[name] ?? null;
+}
+
+function setVar(name, value) {
+  if (!global.botVars) global.botVars = {};
+  global.botVars[name] = value;
+  save();
+}
+
+function deleteVar(name) {
+  if (!global.botVars) return false;
+  if (!(name in global.botVars)) return false;
+  delete global.botVars[name];
+  save();
+  return true;
+}
+
+function listVars() {
+  return { ...(global.botVars || {}) };
+}
+
+function setCustomCommand(name, text) {
+  if (!global.customCommands) global.customCommands = {};
+  global.customCommands[name] = text;
+  save();
+}
+
+function deleteCustomCommand(name) {
+  if (!global.customCommands) return false;
+  if (!(name in global.customCommands)) return false;
+  delete global.customCommands[name];
+  save();
+  return true;
+}
+
+function listCustomCommands() {
+  return { ...(global.customCommands || {}) };
+}
+
+function setCommandReaction(command, emoji) {
+  if (!global.commandReactions) global.commandReactions = {};
+  global.commandReactions[command] = emoji;
+  save();
+}
+
+function setAnticall(enabled) {
+  global.anticall = enabled;
+  save();
+}
+
+function setAutoreact(enabled) {
+  global.autoreact = enabled;
+  save();
+}
+
 function getMood(chatJid) {
   if (!chatJid) return config.defaultMood;
   if (!chatJid.endsWith('@g.us')) return 'chill';
@@ -94,6 +167,16 @@ module.exports = {
   getMode,
   isChatbotEnabled,
   getSudoUsers,
+  getVar,
+  setVar,
+  deleteVar,
+  listVars,
+  setCustomCommand,
+  deleteCustomCommand,
+  listCustomCommands,
+  setCommandReaction,
+  setAnticall,
+  setAutoreact,
   getMood,
   setMood
 };

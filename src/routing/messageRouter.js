@@ -7,6 +7,7 @@ const mentions = require('../utils/mentionHelpers');
 const state = require('../utils/stateHelpers');
 const ownerChecker = require('../utils/ownerChecker');
 const afkModel = require('../models/afkModel');
+const reactions = require('../utils/messageReactions');
 
 async function routeMessage(sock, bot, msg, stats) {
   const sender = msg.key.remoteJid;
@@ -64,6 +65,12 @@ async function routeMessage(sock, bot, msg, stats) {
   }
 
   if (text) {
+    if (global.autoreact) {
+      const choices = ['❤️', '👍', '🔥', '✨', '😂', '💯', '🙌', '😎'];
+      const emoji = choices[Math.floor(Math.random() * choices.length)];
+      await reactions.applyReaction(sock, sender, msg.key, emoji);
+    }
+
     const handled = await gameRouter.routeGameAnswer(
       sock, msg, text, sender, userJid, repliedToMessageId
     );

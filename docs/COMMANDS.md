@@ -56,20 +56,24 @@ daily AI quota as `ask` and `story`.
 
 ## Bot
 
-- [ ] anticall
-- [ ] autoreact
-- [ ] cdx
-- [ ] sudo
-- [ ] delcmd
-- [ ] delvar
-- [ ] react
-- [ ] reload
-- [ ] mod
-- [ ] cmdreact
-- [ ] fancy
-- [ ] getvar
-- [ ] listvar
-- [ ] listcmd
+- [x] anticall
+- [x] autoreact
+- [x] cdx
+- [x] sudo
+- [x] delcmd
+- [x] delvar
+- [x] react
+- [x] reload
+- [x] mod
+- [x] cmdreact
+- [x] fancy
+- [x] getvar
+- [x] listvar
+- [x] listcmd
+
+Custom commands are created with `/setcmd` and can use `{args}`, `{user}`,
+`{command}`, and `{prefix}` placeholders. Variables are managed with
+`setvar`, `getvar`, `listvar`, and `delvar`.
 
 ## Document
 
