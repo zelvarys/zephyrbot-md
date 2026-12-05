@@ -1,72 +1,2109 @@
 {
   "shop": [
-    { "id": "fishing_rod", "name": "Fishing Rod", "price": 250, "sell": 100, "type": "tool", "description": "Improves fishing luck." },
-    { "id": "pickaxe", "name": "Pickaxe", "price": 300, "sell": 120, "type": "tool", "description": "A sturdy mining tool." },
-    { "id": "hunting_knife", "name": "Hunting Knife", "price": 280, "sell": 110, "type": "tool", "description": "Useful for hunting trips." },
-    { "id": "lucky_charm", "name": "Lucky Charm", "price": 500, "sell": 200, "type": "tool", "description": "A small charm for good fortune." },
-    { "id": "health_potion", "name": "Health Potion", "price": 120, "sell": 50, "type": "consumable", "description": "Restores energy in the arena." },
-    { "id": "treasure_map", "name": "Treasure Map", "price": 400, "sell": 160, "type": "tool", "description": "Points toward hidden treasure." }
+    {
+      "id": "fishing_rod",
+      "name": "Fishing Rod",
+      "price": 250,
+      "sell": 100,
+      "type": "tool",
+      "description": "A sturdy rod for patient anglers."
+    },
+    {
+      "id": "pickaxe",
+      "name": "Pickaxe",
+      "price": 300,
+      "sell": 120,
+      "type": "tool",
+      "description": "A reliable pick for breaking stubborn stone."
+    },
+    {
+      "id": "shovel",
+      "name": "Shovel",
+      "price": 150,
+      "sell": 60,
+      "type": "tool",
+      "description": "Useful for digging and burying secrets."
+    },
+    {
+      "id": "axe",
+      "name": "Axe",
+      "price": 200,
+      "sell": 80,
+      "type": "tool",
+      "description": "Sharp enough for firewood and adventure."
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern",
+      "price": 120,
+      "sell": 50,
+      "type": "tool",
+      "description": "Keeps the dark at a friendly distance."
+    },
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "price": 400,
+      "sell": 160,
+      "type": "gear",
+      "description": "Carries more than you probably need."
+    },
+    {
+      "id": "rope",
+      "name": "Rope",
+      "price": 80,
+      "sell": 30,
+      "type": "tool",
+      "description": "Never leave home without it."
+    },
+    {
+      "id": "map",
+      "name": "Map",
+      "price": 180,
+      "sell": 70,
+      "type": "tool",
+      "description": "Somewhere on it is where you are going."
+    },
+    {
+      "id": "compass",
+      "name": "Compass",
+      "price": 220,
+      "sell": 90,
+      "type": "tool",
+      "description": "Points north, mostly."
+    },
+    {
+      "id": "telescope",
+      "name": "Telescope",
+      "price": 500,
+      "sell": 200,
+      "type": "tool",
+      "description": "Brings distant things a little closer."
+    },
+    {
+      "id": "tent",
+      "name": "Tent",
+      "price": 350,
+      "sell": 140,
+      "type": "gear",
+      "description": "A tiny home for big adventures."
+    },
+    {
+      "id": "hiking_boots",
+      "name": "Hiking Boots",
+      "price": 280,
+      "sell": 110,
+      "type": "gear",
+      "description": "Comfortable for long roads and short detours."
+    },
+    {
+      "id": "traveler_cloak",
+      "name": "Traveler's Cloak",
+      "price": 450,
+      "sell": 180,
+      "type": "gear",
+      "description": "Warm, practical, and slightly mysterious."
+    },
+    {
+      "id": "iron_helmet",
+      "name": "Iron Helmet",
+      "price": 600,
+      "sell": 240,
+      "type": "armor",
+      "description": "Better a dented helmet than a dented head."
+    },
+    {
+      "id": "wooden_shield",
+      "name": "Wooden Shield",
+      "price": 300,
+      "sell": 120,
+      "type": "armor",
+      "description": "Simple protection with a rustic charm."
+    },
+    {
+      "id": "iron_sword",
+      "name": "Iron Sword",
+      "price": 750,
+      "sell": 300,
+      "type": "weapon",
+      "description": "A dependable blade for dependable trouble."
+    },
+    {
+      "id": "hunting_bow",
+      "name": "Hunting Bow",
+      "price": 680,
+      "sell": 270,
+      "type": "weapon",
+      "description": "Quiet, precise, and hard to reload politely."
+    },
+    {
+      "id": "silver_dagger",
+      "name": "Silver Dagger",
+      "price": 540,
+      "sell": 220,
+      "type": "weapon",
+      "description": "Small, quick, and shiny in a worrying way."
+    },
+    {
+      "id": "health_potion",
+      "name": "Health Potion",
+      "price": 90,
+      "sell": 35,
+      "type": "consumable",
+      "description": "Tastes awful. Works wonderfully."
+    },
+    {
+      "id": "energy_elixir",
+      "name": "Energy Elixir",
+      "price": 140,
+      "sell": 55,
+      "type": "consumable",
+      "description": "For when the adventure refuses to end."
+    },
+    {
+      "id": "lucky_charm",
+      "name": "Lucky Charm",
+      "price": 900,
+      "sell": 380,
+      "type": "trinket",
+      "description": "It probably works. Probably."
+    },
+    {
+      "id": "rabbit_foot",
+      "name": "Rabbit's Foot",
+      "price": 260,
+      "sell": 100,
+      "type": "trinket",
+      "description": "A little unsettling, a little lucky."
+    },
+    {
+      "id": "fishing_bait",
+      "name": "Fishing Bait",
+      "price": 40,
+      "sell": 15,
+      "type": "consumable",
+      "description": "The fish have opinions about this."
+    },
+    {
+      "id": "fishing_net",
+      "name": "Fishing Net",
+      "price": 320,
+      "sell": 130,
+      "type": "tool",
+      "description": "For the fish that refuse to cooperate."
+    },
+    {
+      "id": "lockpick",
+      "name": "Lockpick",
+      "price": 200,
+      "sell": 80,
+      "type": "tool",
+      "description": "Opens doors and conversations."
+    },
+    {
+      "id": "repair_kit",
+      "name": "Repair Kit",
+      "price": 240,
+      "sell": 95,
+      "type": "tool",
+      "description": "Fixes most things except bad decisions."
+    },
+    {
+      "id": "cooking_pot",
+      "name": "Cooking Pot",
+      "price": 160,
+      "sell": 65,
+      "type": "tool",
+      "description": "Makes camp food feel like a feast."
+    },
+    {
+      "id": "water_flask",
+      "name": "Water Flask",
+      "price": 70,
+      "sell": 25,
+      "type": "gear",
+      "description": "Hydration is the unsung hero of adventure."
+    },
+    {
+      "id": "binoculars",
+      "name": "Binoculars",
+      "price": 360,
+      "sell": 145,
+      "type": "tool",
+      "description": "For seeing trouble before it sees you."
+    },
+    {
+      "id": "treasure_map",
+      "name": "Treasure Map",
+      "price": 1000,
+      "sell": 400,
+      "type": "rare",
+      "description": "The X is either accurate or decorative."
+    }
   ],
   "pets": [
-    { "id": "cat", "name": "Cat", "price": 500, "sell": 250 },
-    { "id": "dog", "name": "Dog", "price": 600, "sell": 300 },
-    { "id": "parrot", "name": "Parrot", "price": 750, "sell": 350 },
-    { "id": "dragon", "name": "Dragon", "price": 2500, "sell": 1200 },
-    { "id": "fox", "name": "Fox", "price": 900, "sell": 420 }
+    {
+      "id": "cat",
+      "name": "Cat",
+      "price": 500,
+      "sell": 250,
+      "description": "Elegant, independent, and secretly in charge."
+    },
+    {
+      "id": "dog",
+      "name": "Dog",
+      "price": 600,
+      "sell": 300,
+      "description": "Loyal, cheerful, and always ready for a walk."
+    },
+    {
+      "id": "parrot",
+      "name": "Parrot",
+      "price": 750,
+      "sell": 350,
+      "description": "Repeats your best lines and your worst ones."
+    },
+    {
+      "id": "rabbit",
+      "name": "Rabbit",
+      "price": 400,
+      "sell": 180,
+      "description": "Soft, quick, and surprisingly opinionated."
+    },
+    {
+      "id": "hamster",
+      "name": "Hamster",
+      "price": 300,
+      "sell": 140,
+      "description": "Small enough to fit in a pocket, busy enough to run a tiny economy."
+    },
+    {
+      "id": "turtle",
+      "name": "Turtle",
+      "price": 550,
+      "sell": 260,
+      "description": "Slow and steady, with excellent retirement plans."
+    },
+    {
+      "id": "fox",
+      "name": "Fox",
+      "price": 900,
+      "sell": 420,
+      "description": "Clever, curious, and definitely up to something."
+    },
+    {
+      "id": "owl",
+      "name": "Owl",
+      "price": 850,
+      "sell": 400,
+      "description": "Wise-looking and awake at all the wrong hours."
+    },
+    {
+      "id": "penguin",
+      "name": "Penguin",
+      "price": 800,
+      "sell": 360,
+      "description": "Formal attire, informal personality."
+    },
+    {
+      "id": "monkey",
+      "name": "Monkey",
+      "price": 950,
+      "sell": 430,
+      "description": "A handful, in the best and worst ways."
+    },
+    {
+      "id": "ferret",
+      "name": "Ferret",
+      "price": 650,
+      "sell": 300,
+      "description": "A long, energetic secret with whiskers."
+    },
+    {
+      "id": "hedgehog",
+      "name": "Hedgehog",
+      "price": 450,
+      "sell": 200,
+      "description": "Prickly on the outside, cozy on the inside."
+    },
+    {
+      "id": "axolotl",
+      "name": "Axolotl",
+      "price": 1200,
+      "sell": 520,
+      "description": "A permanently smiling little mystery."
+    },
+    {
+      "id": "dragonling",
+      "name": "Dragonling",
+      "price": 2500,
+      "sell": 1100,
+      "description": "Small dragon, enormous attitude."
+    },
+    {
+      "id": "phoenix_chick",
+      "name": "Phoenix Chick",
+      "price": 3000,
+      "sell": 1350,
+      "description": "Warm to the touch and impossible to keep down."
+    },
+    {
+      "id": "shadow_cat",
+      "name": "Shadow Cat",
+      "price": 2200,
+      "sell": 1000,
+      "description": "You see it only when it wants you to."
+    }
   ],
   "fish": [
-    { "name": "Sardine", "value": 15, "rarity": "common" },
-    { "name": "Tilapia", "value": 25, "rarity": "common" },
-    { "name": "Catfish", "value": 40, "rarity": "uncommon" },
-    { "name": "Salmon", "value": 60, "rarity": "uncommon" },
-    { "name": "Golden Carp", "value": 150, "rarity": "rare" },
-    { "name": "Mystic Eel", "value": 300, "rarity": "legendary" }
+    {
+      "name": "Sardine",
+      "value": 15,
+      "rarity": "common"
+    },
+    {
+      "name": "Tilapia",
+      "value": 25,
+      "rarity": "common"
+    },
+    {
+      "name": "Mackerel",
+      "value": 20,
+      "rarity": "common"
+    },
+    {
+      "name": "Anchovy",
+      "value": 12,
+      "rarity": "common"
+    },
+    {
+      "name": "Carp",
+      "value": 22,
+      "rarity": "common"
+    },
+    {
+      "name": "Catfish",
+      "value": 30,
+      "rarity": "common"
+    },
+    {
+      "name": "Perch",
+      "value": 18,
+      "rarity": "common"
+    },
+    {
+      "name": "Bass",
+      "value": 28,
+      "rarity": "common"
+    },
+    {
+      "name": "Cod",
+      "value": 26,
+      "rarity": "common"
+    },
+    {
+      "name": "Herring",
+      "value": 17,
+      "rarity": "common"
+    },
+    {
+      "name": "Mullet",
+      "value": 19,
+      "rarity": "common"
+    },
+    {
+      "name": "Smelt",
+      "value": 14,
+      "rarity": "common"
+    },
+    {
+      "name": "Minnow",
+      "value": 10,
+      "rarity": "common"
+    },
+    {
+      "name": "Flounder",
+      "value": 32,
+      "rarity": "common"
+    },
+    {
+      "name": "Scad",
+      "value": 16,
+      "rarity": "common"
+    },
+    {
+      "name": "Salmon",
+      "value": 55,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Tuna",
+      "value": 65,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Rainbow Trout",
+      "value": 50,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Snapper",
+      "value": 60,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Grouper",
+      "value": 75,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Halibut",
+      "value": 80,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Swordfish",
+      "value": 90,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Pike",
+      "value": 52,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Eel",
+      "value": 48,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Pufferfish",
+      "value": 70,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Lobster",
+      "value": 85,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Crab",
+      "value": 58,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Shrimp",
+      "value": 45,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Squid",
+      "value": 62,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Octopus",
+      "value": 78,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Shark",
+      "value": 140,
+      "rarity": "rare"
+    },
+    {
+      "name": "Marlin",
+      "value": 160,
+      "rarity": "rare"
+    },
+    {
+      "name": "Sturgeon",
+      "value": 180,
+      "rarity": "rare"
+    },
+    {
+      "name": "Anglerfish",
+      "value": 150,
+      "rarity": "rare"
+    },
+    {
+      "name": "Lionfish",
+      "value": 130,
+      "rarity": "rare"
+    },
+    {
+      "name": "Moray Eel",
+      "value": 145,
+      "rarity": "rare"
+    },
+    {
+      "name": "Bluefin Tuna",
+      "value": 200,
+      "rarity": "rare"
+    },
+    {
+      "name": "King Crab",
+      "value": 190,
+      "rarity": "rare"
+    },
+    {
+      "name": "Giant Squid",
+      "value": 210,
+      "rarity": "rare"
+    },
+    {
+      "name": "Manta Ray",
+      "value": 170,
+      "rarity": "rare"
+    },
+    {
+      "name": "Barracuda",
+      "value": 155,
+      "rarity": "rare"
+    },
+    {
+      "name": "Jellyfish",
+      "value": 125,
+      "rarity": "rare"
+    },
+    {
+      "name": "Seahorse",
+      "value": 220,
+      "rarity": "rare"
+    },
+    {
+      "name": "Clownfish",
+      "value": 120,
+      "rarity": "rare"
+    },
+    {
+      "name": "Moonfish",
+      "value": 165,
+      "rarity": "rare"
+    },
+    {
+      "name": "Golden Trout",
+      "value": 300,
+      "rarity": "epic"
+    },
+    {
+      "name": "Ghost Carp",
+      "value": 320,
+      "rarity": "epic"
+    },
+    {
+      "name": "Crystal Bass",
+      "value": 350,
+      "rarity": "epic"
+    },
+    {
+      "name": "Moonlight Salmon",
+      "value": 380,
+      "rarity": "epic"
+    },
+    {
+      "name": "Storm Marlin",
+      "value": 420,
+      "rarity": "epic"
+    },
+    {
+      "name": "Ember Eel",
+      "value": 360,
+      "rarity": "epic"
+    },
+    {
+      "name": "Frostfish",
+      "value": 340,
+      "rarity": "epic"
+    },
+    {
+      "name": "Dragonfish",
+      "value": 450,
+      "rarity": "epic"
+    },
+    {
+      "name": "Celestial Ray",
+      "value": 480,
+      "rarity": "epic"
+    },
+    {
+      "name": "Abyssal Cod",
+      "value": 400,
+      "rarity": "epic"
+    },
+    {
+      "name": "Prism Koi",
+      "value": 370,
+      "rarity": "epic"
+    },
+    {
+      "name": "Thunder Sturgeon",
+      "value": 440,
+      "rarity": "epic"
+    },
+    {
+      "name": "Obsidian Shark",
+      "value": 460,
+      "rarity": "epic"
+    },
+    {
+      "name": "Aurora Trout",
+      "value": 390,
+      "rarity": "epic"
+    },
+    {
+      "name": "Voidfin",
+      "value": 500,
+      "rarity": "epic"
+    },
+    {
+      "name": "Leviathan Fry",
+      "value": 800,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Kraken Spawn",
+      "value": 950,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Phoenix Fish",
+      "value": 1100,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Star Whale",
+      "value": 1250,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Timefish",
+      "value": 1400,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Rainbow Serpent",
+      "value": 1500,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Ocean Heart",
+      "value": 1750,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Ancient Coelacanth",
+      "value": 2000,
+      "rarity": "legendary"
+    }
   ],
   "animals": [
-    { "name": "Rabbit", "value": 20, "rarity": "common" },
-    { "name": "Deer", "value": 45, "rarity": "uncommon" },
-    { "name": "Boar", "value": 70, "rarity": "uncommon" },
-    { "name": "Wolf", "value": 120, "rarity": "rare" },
-    { "name": "Golden Stag", "value": 300, "rarity": "legendary" }
+    {
+      "name": "Rabbit",
+      "value": 20,
+      "rarity": "common"
+    },
+    {
+      "name": "Deer",
+      "value": 45,
+      "rarity": "common"
+    },
+    {
+      "name": "Boar",
+      "value": 50,
+      "rarity": "common"
+    },
+    {
+      "name": "Fox",
+      "value": 55,
+      "rarity": "common"
+    },
+    {
+      "name": "Badger",
+      "value": 40,
+      "rarity": "common"
+    },
+    {
+      "name": "Raccoon",
+      "value": 35,
+      "rarity": "common"
+    },
+    {
+      "name": "Squirrel",
+      "value": 15,
+      "rarity": "common"
+    },
+    {
+      "name": "Hare",
+      "value": 30,
+      "rarity": "common"
+    },
+    {
+      "name": "Goat",
+      "value": 60,
+      "rarity": "common"
+    },
+    {
+      "name": "Sheep",
+      "value": 65,
+      "rarity": "common"
+    },
+    {
+      "name": "Turkey",
+      "value": 25,
+      "rarity": "common"
+    },
+    {
+      "name": "Duck",
+      "value": 22,
+      "rarity": "common"
+    },
+    {
+      "name": "Pheasant",
+      "value": 38,
+      "rarity": "common"
+    },
+    {
+      "name": "Groundhog",
+      "value": 18,
+      "rarity": "common"
+    },
+    {
+      "name": "Opossum",
+      "value": 28,
+      "rarity": "common"
+    },
+    {
+      "name": "Wolf",
+      "value": 90,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Coyote",
+      "value": 80,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Jackal",
+      "value": 85,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Lynx",
+      "value": 110,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Bobcat",
+      "value": 105,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Beaver",
+      "value": 70,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Otter",
+      "value": 95,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Porcupine",
+      "value": 75,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Armadillo",
+      "value": 88,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Meerkat",
+      "value": 68,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Wombat",
+      "value": 72,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Wallaby",
+      "value": 78,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Hawk",
+      "value": 100,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Bear",
+      "value": 160,
+      "rarity": "rare"
+    },
+    {
+      "name": "Moose",
+      "value": 190,
+      "rarity": "rare"
+    },
+    {
+      "name": "Elk",
+      "value": 175,
+      "rarity": "rare"
+    },
+    {
+      "name": "Bison",
+      "value": 200,
+      "rarity": "rare"
+    },
+    {
+      "name": "Cougar",
+      "value": 180,
+      "rarity": "rare"
+    },
+    {
+      "name": "Cheetah",
+      "value": 220,
+      "rarity": "rare"
+    },
+    {
+      "name": "Leopard",
+      "value": 240,
+      "rarity": "rare"
+    },
+    {
+      "name": "Jaguar",
+      "value": 260,
+      "rarity": "rare"
+    },
+    {
+      "name": "Hyena",
+      "value": 150,
+      "rarity": "rare"
+    },
+    {
+      "name": "Seal",
+      "value": 140,
+      "rarity": "rare"
+    },
+    {
+      "name": "Walrus",
+      "value": 210,
+      "rarity": "rare"
+    },
+    {
+      "name": "Alligator",
+      "value": 230,
+      "rarity": "rare"
+    },
+    {
+      "name": "Crocodile",
+      "value": 250,
+      "rarity": "rare"
+    },
+    {
+      "name": "Tiger",
+      "value": 350,
+      "rarity": "epic"
+    },
+    {
+      "name": "Lion",
+      "value": 380,
+      "rarity": "epic"
+    },
+    {
+      "name": "Panther",
+      "value": 330,
+      "rarity": "epic"
+    },
+    {
+      "name": "Elephant",
+      "value": 450,
+      "rarity": "epic"
+    },
+    {
+      "name": "Rhino",
+      "value": 420,
+      "rarity": "epic"
+    },
+    {
+      "name": "Hippo",
+      "value": 400,
+      "rarity": "epic"
+    },
+    {
+      "name": "Giraffe",
+      "value": 390,
+      "rarity": "epic"
+    },
+    {
+      "name": "Zebra",
+      "value": 360,
+      "rarity": "epic"
+    },
+    {
+      "name": "Gorilla",
+      "value": 430,
+      "rarity": "epic"
+    },
+    {
+      "name": "Orangutan",
+      "value": 410,
+      "rarity": "epic"
+    },
+    {
+      "name": "Polar Bear",
+      "value": 460,
+      "rarity": "epic"
+    },
+    {
+      "name": "Snow Leopard",
+      "value": 440,
+      "rarity": "epic"
+    },
+    {
+      "name": "Golden Eagle",
+      "value": 700,
+      "rarity": "legendary"
+    },
+    {
+      "name": "White Tiger",
+      "value": 800,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Shadow Panther",
+      "value": 900,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Celestial Elephant",
+      "value": 1000,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Ancient Tortoise",
+      "value": 1200,
+      "rarity": "legendary"
+    }
   ],
   "ores": [
-    { "name": "Coal", "value": 15, "rarity": "common" },
-    { "name": "Iron Ore", "value": 35, "rarity": "common" },
-    { "name": "Silver Ore", "value": 70, "rarity": "uncommon" },
-    { "name": "Gold Ore", "value": 140, "rarity": "rare" },
-    { "name": "Diamond", "value": 350, "rarity": "legendary" }
+    {
+      "name": "Stone",
+      "value": 8,
+      "rarity": "common"
+    },
+    {
+      "name": "Clay",
+      "value": 10,
+      "rarity": "common"
+    },
+    {
+      "name": "Salt",
+      "value": 12,
+      "rarity": "common"
+    },
+    {
+      "name": "Coal",
+      "value": 15,
+      "rarity": "common"
+    },
+    {
+      "name": "Tin Ore",
+      "value": 22,
+      "rarity": "common"
+    },
+    {
+      "name": "Copper Ore",
+      "value": 25,
+      "rarity": "common"
+    },
+    {
+      "name": "Lead Ore",
+      "value": 28,
+      "rarity": "common"
+    },
+    {
+      "name": "Zinc Ore",
+      "value": 30,
+      "rarity": "common"
+    },
+    {
+      "name": "Iron Ore",
+      "value": 35,
+      "rarity": "common"
+    },
+    {
+      "name": "Nickel Ore",
+      "value": 40,
+      "rarity": "common"
+    },
+    {
+      "name": "Quartz",
+      "value": 55,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Garnet",
+      "value": 60,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Silver Ore",
+      "value": 65,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Onyx",
+      "value": 68,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Obsidian",
+      "value": 70,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Amethyst",
+      "value": 75,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Topaz",
+      "value": 80,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Jade",
+      "value": 85,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Gold Ore",
+      "value": 90,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Cobalt Ore",
+      "value": 140,
+      "rarity": "rare"
+    },
+    {
+      "name": "Platinum Ore",
+      "value": 150,
+      "rarity": "rare"
+    },
+    {
+      "name": "Tungsten Ore",
+      "value": 160,
+      "rarity": "rare"
+    },
+    {
+      "name": "Moonstone",
+      "value": 170,
+      "rarity": "rare"
+    },
+    {
+      "name": "Sunstone",
+      "value": 175,
+      "rarity": "rare"
+    },
+    {
+      "name": "Titanium Ore",
+      "value": 180,
+      "rarity": "rare"
+    },
+    {
+      "name": "Opal",
+      "value": 190,
+      "rarity": "rare"
+    },
+    {
+      "name": "Ruby",
+      "value": 200,
+      "rarity": "rare"
+    },
+    {
+      "name": "Sapphire",
+      "value": 210,
+      "rarity": "rare"
+    },
+    {
+      "name": "Uranium Ore",
+      "value": 220,
+      "rarity": "rare"
+    },
+    {
+      "name": "Emerald",
+      "value": 230,
+      "rarity": "rare"
+    },
+    {
+      "name": "Bloodstone",
+      "value": 320,
+      "rarity": "epic"
+    },
+    {
+      "name": "Crystal Shard",
+      "value": 330,
+      "rarity": "epic"
+    },
+    {
+      "name": "Mithril Ore",
+      "value": 350,
+      "rarity": "epic"
+    },
+    {
+      "name": "Diamond",
+      "value": 380,
+      "rarity": "epic"
+    },
+    {
+      "name": "Adamantite Ore",
+      "value": 400,
+      "rarity": "epic"
+    },
+    {
+      "name": "Starstone",
+      "value": 450,
+      "rarity": "epic"
+    },
+    {
+      "name": "Voidstone",
+      "value": 500,
+      "rarity": "epic"
+    },
+    {
+      "name": "Dragonstone",
+      "value": 550,
+      "rarity": "epic"
+    },
+    {
+      "name": "Meteorite",
+      "value": 600,
+      "rarity": "epic"
+    },
+    {
+      "name": "Celestial Ore",
+      "value": 900,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Eternal Crystal",
+      "value": 1000,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Heart of the Mountain",
+      "value": 1200,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Primordial Core",
+      "value": 1500,
+      "rarity": "legendary"
+    }
   ],
   "enemies": [
-    { "name": "Goblin", "hp": 25, "reward": 60, "xp": 10 },
-    { "name": "Bandit", "hp": 40, "reward": 100, "xp": 18 },
-    { "name": "Cave Troll", "hp": 60, "reward": 180, "xp": 30 },
-    { "name": "Shadow Beast", "hp": 85, "reward": 280, "xp": 45 },
-    { "name": "Ancient Guardian", "hp": 120, "reward": 500, "xp": 80 }
+    {
+      "name": "Goblin",
+      "hp": 25,
+      "reward": 60,
+      "xp": 10
+    },
+    {
+      "name": "Bandit",
+      "hp": 40,
+      "reward": 100,
+      "xp": 18
+    },
+    {
+      "name": "Wolf",
+      "hp": 35,
+      "reward": 80,
+      "xp": 14
+    },
+    {
+      "name": "Skeleton",
+      "hp": 45,
+      "reward": 110,
+      "xp": 20
+    },
+    {
+      "name": "Zombie",
+      "hp": 50,
+      "reward": 120,
+      "xp": 22
+    },
+    {
+      "name": "Giant Rat",
+      "hp": 20,
+      "reward": 45,
+      "xp": 8
+    },
+    {
+      "name": "Slime",
+      "hp": 30,
+      "reward": 70,
+      "xp": 12
+    },
+    {
+      "name": "Imp",
+      "hp": 38,
+      "reward": 95,
+      "xp": 16
+    },
+    {
+      "name": "Kobold",
+      "hp": 28,
+      "reward": 65,
+      "xp": 11
+    },
+    {
+      "name": "Orc",
+      "hp": 65,
+      "reward": 150,
+      "xp": 28
+    },
+    {
+      "name": "Ogre",
+      "hp": 90,
+      "reward": 200,
+      "xp": 40
+    },
+    {
+      "name": "Troll",
+      "hp": 110,
+      "reward": 240,
+      "xp": 48
+    },
+    {
+      "name": "Harpy",
+      "hp": 70,
+      "reward": 170,
+      "xp": 32
+    },
+    {
+      "name": "Gargoyle",
+      "hp": 100,
+      "reward": 220,
+      "xp": 44
+    },
+    {
+      "name": "Wraith",
+      "hp": 85,
+      "reward": 210,
+      "xp": 38
+    },
+    {
+      "name": "Banshee",
+      "hp": 95,
+      "reward": 230,
+      "xp": 42
+    },
+    {
+      "name": "Mummy",
+      "hp": 80,
+      "reward": 190,
+      "xp": 36
+    },
+    {
+      "name": "Ghoul",
+      "hp": 75,
+      "reward": 180,
+      "xp": 34
+    },
+    {
+      "name": "Minotaur",
+      "hp": 130,
+      "reward": 300,
+      "xp": 60
+    },
+    {
+      "name": "Centaur",
+      "hp": 105,
+      "reward": 250,
+      "xp": 50
+    },
+    {
+      "name": "Cyclops",
+      "hp": 140,
+      "reward": 320,
+      "xp": 65
+    },
+    {
+      "name": "Wyvern",
+      "hp": 160,
+      "reward": 380,
+      "xp": 75
+    },
+    {
+      "name": "Basilisk",
+      "hp": 170,
+      "reward": 400,
+      "xp": 80
+    },
+    {
+      "name": "Chimera",
+      "hp": 190,
+      "reward": 450,
+      "xp": 90
+    },
+    {
+      "name": "Griffin",
+      "hp": 180,
+      "reward": 430,
+      "xp": 85
+    },
+    {
+      "name": "Hydra",
+      "hp": 220,
+      "reward": 520,
+      "xp": 110
+    },
+    {
+      "name": "Kraken",
+      "hp": 250,
+      "reward": 600,
+      "xp": 130
+    },
+    {
+      "name": "Demon",
+      "hp": 210,
+      "reward": 500,
+      "xp": 105
+    },
+    {
+      "name": "Lich",
+      "hp": 240,
+      "reward": 580,
+      "xp": 125
+    },
+    {
+      "name": "Vampire",
+      "hp": 200,
+      "reward": 480,
+      "xp": 100
+    },
+    {
+      "name": "Werewolf",
+      "hp": 150,
+      "reward": 350,
+      "xp": 70
+    },
+    {
+      "name": "Golem",
+      "hp": 230,
+      "reward": 550,
+      "xp": 115
+    },
+    {
+      "name": "Elemental",
+      "hp": 260,
+      "reward": 640,
+      "xp": 140
+    },
+    {
+      "name": "Phantom",
+      "hp": 120,
+      "reward": 280,
+      "xp": 55
+    },
+    {
+      "name": "Revenant",
+      "hp": 175,
+      "reward": 410,
+      "xp": 82
+    },
+    {
+      "name": "Dragon",
+      "hp": 300,
+      "reward": 750,
+      "xp": 170
+    },
+    {
+      "name": "Elder Dragon",
+      "hp": 380,
+      "reward": 950,
+      "xp": 210
+    },
+    {
+      "name": "Void Stalker",
+      "hp": 340,
+      "reward": 850,
+      "xp": 190
+    },
+    {
+      "name": "Titan",
+      "hp": 450,
+      "reward": 1100,
+      "xp": 250
+    },
+    {
+      "name": "Abyss Lord",
+      "hp": 600,
+      "reward": 1500,
+      "xp": 350
+    }
   ],
   "dungeons": [
-    { "name": "Abandoned Mine", "reward": 150, "xp": 20 },
-    { "name": "Sunken Temple", "reward": 220, "xp": 30 },
-    { "name": "Frozen Cavern", "reward": 320, "xp": 45 },
-    { "name": "Dragon's Keep", "reward": 500, "xp": 70 }
+    {
+      "name": "Abandoned Mine",
+      "reward": 150,
+      "xp": 20
+    },
+    {
+      "name": "Sunken Temple",
+      "reward": 220,
+      "xp": 30
+    },
+    {
+      "name": "Whispering Caverns",
+      "reward": 180,
+      "xp": 24
+    },
+    {
+      "name": "Forgotten Crypt",
+      "reward": 260,
+      "xp": 38
+    },
+    {
+      "name": "Bandit Hideout",
+      "reward": 200,
+      "xp": 28
+    },
+    {
+      "name": "Goblin Warren",
+      "reward": 170,
+      "xp": 22
+    },
+    {
+      "name": "Frozen Keep",
+      "reward": 320,
+      "xp": 48
+    },
+    {
+      "name": "Ember Forge",
+      "reward": 340,
+      "xp": 52
+    },
+    {
+      "name": "Moonlit Ruins",
+      "reward": 280,
+      "xp": 40
+    },
+    {
+      "name": "Serpent's Lair",
+      "reward": 360,
+      "xp": 56
+    },
+    {
+      "name": "Drowned Library",
+      "reward": 300,
+      "xp": 44
+    },
+    {
+      "name": "Crystal Grotto",
+      "reward": 380,
+      "xp": 60
+    },
+    {
+      "name": "Shadow Monastery",
+      "reward": 420,
+      "xp": 68
+    },
+    {
+      "name": "Clockwork Vault",
+      "reward": 460,
+      "xp": 76
+    },
+    {
+      "name": "Bone Orchard",
+      "reward": 400,
+      "xp": 64
+    },
+    {
+      "name": "Storm Tower",
+      "reward": 500,
+      "xp": 85
+    },
+    {
+      "name": "Plague Hospital",
+      "reward": 440,
+      "xp": 72
+    },
+    {
+      "name": "Mirror Maze",
+      "reward": 480,
+      "xp": 80
+    },
+    {
+      "name": "Iron Bastion",
+      "reward": 540,
+      "xp": 92
+    },
+    {
+      "name": "Sunken Ship",
+      "reward": 520,
+      "xp": 88
+    },
+    {
+      "name": "Dragon's Roost",
+      "reward": 650,
+      "xp": 115
+    },
+    {
+      "name": "Void Rift",
+      "reward": 700,
+      "xp": 125
+    },
+    {
+      "name": "Ancient Observatory",
+      "reward": 600,
+      "xp": 105
+    },
+    {
+      "name": "Cursed Manor",
+      "reward": 560,
+      "xp": 96
+    },
+    {
+      "name": "Frozen Tomb",
+      "reward": 620,
+      "xp": 108
+    },
+    {
+      "name": "Lava Tunnels",
+      "reward": 680,
+      "xp": 120
+    },
+    {
+      "name": "Sky Citadel",
+      "reward": 760,
+      "xp": 138
+    },
+    {
+      "name": "Dream Sanctum",
+      "reward": 820,
+      "xp": 150
+    },
+    {
+      "name": "Starless Abyss",
+      "reward": 900,
+      "xp": 170
+    },
+    {
+      "name": "Celestial Spire",
+      "reward": 1000,
+      "xp": 200
+    }
   ],
   "treasures": [
-    { "name": "Old Coin", "value": 30, "rarity": "common" },
-    { "name": "Silver Ring", "value": 80, "rarity": "uncommon" },
-    { "name": "Ruby Gem", "value": 180, "rarity": "rare" },
-    { "name": "Ancient Crown", "value": 450, "rarity": "legendary" }
+    {
+      "name": "Glass Bead",
+      "value": 15,
+      "rarity": "common"
+    },
+    {
+      "name": "Rusty Key",
+      "value": 18,
+      "rarity": "common"
+    },
+    {
+      "name": "Clay Tablet",
+      "value": 20,
+      "rarity": "common"
+    },
+    {
+      "name": "Leather Pouch",
+      "value": 22,
+      "rarity": "common"
+    },
+    {
+      "name": "Copper Bracelet",
+      "value": 25,
+      "rarity": "common"
+    },
+    {
+      "name": "Wooden Idol",
+      "value": 28,
+      "rarity": "common"
+    },
+    {
+      "name": "Old Coin",
+      "value": 30,
+      "rarity": "common"
+    },
+    {
+      "name": "Pearl Button",
+      "value": 32,
+      "rarity": "common"
+    },
+    {
+      "name": "Bronze Buckle",
+      "value": 35,
+      "rarity": "common"
+    },
+    {
+      "name": "Iron Brooch",
+      "value": 38,
+      "rarity": "common"
+    },
+    {
+      "name": "Ivory Comb",
+      "value": 40,
+      "rarity": "common"
+    },
+    {
+      "name": "Brass Bell",
+      "value": 45,
+      "rarity": "common"
+    },
+    {
+      "name": "Silver Ring",
+      "value": 80,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Obsidian Goblet",
+      "value": 90,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Pearl Earring",
+      "value": 95,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Music Box",
+      "value": 100,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Ancient Scroll",
+      "value": 110,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Spyglass",
+      "value": 115,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Pocket Watch",
+      "value": 120,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Bronze Crown",
+      "value": 125,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Royal Seal",
+      "value": 130,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Gold Locket",
+      "value": 135,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Jeweled Egg",
+      "value": 140,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Treasure Map",
+      "value": 150,
+      "rarity": "uncommon"
+    },
+    {
+      "name": "Silver Dagger",
+      "value": 190,
+      "rarity": "rare"
+    },
+    {
+      "name": "Kraken Ink",
+      "value": 200,
+      "rarity": "rare"
+    },
+    {
+      "name": "Mermaid's Tear",
+      "value": 210,
+      "rarity": "rare"
+    },
+    {
+      "name": "Ruby Pendant",
+      "value": 220,
+      "rarity": "rare"
+    },
+    {
+      "name": "Sapphire Brooch",
+      "value": 240,
+      "rarity": "rare"
+    },
+    {
+      "name": "Griffin Claw",
+      "value": 250,
+      "rarity": "rare"
+    },
+    {
+      "name": "Pirate's Cutlass",
+      "value": 260,
+      "rarity": "rare"
+    },
+    {
+      "name": "Golden Chalice",
+      "value": 280,
+      "rarity": "rare"
+    },
+    {
+      "name": "Emerald Crown",
+      "value": 300,
+      "rarity": "rare"
+    },
+    {
+      "name": "Diamond Necklace",
+      "value": 320,
+      "rarity": "rare"
+    },
+    {
+      "name": "Unicorn Horn",
+      "value": 330,
+      "rarity": "rare"
+    },
+    {
+      "name": "Dragon Scale",
+      "value": 340,
+      "rarity": "rare"
+    },
+    {
+      "name": "Ghost Lantern",
+      "value": 420,
+      "rarity": "epic"
+    },
+    {
+      "name": "Star Fragment",
+      "value": 450,
+      "rarity": "epic"
+    },
+    {
+      "name": "Moonstone Orb",
+      "value": 480,
+      "rarity": "epic"
+    },
+    {
+      "name": "Phoenix Feather",
+      "value": 500,
+      "rarity": "epic"
+    },
+    {
+      "name": "Sunstone Amulet",
+      "value": 520,
+      "rarity": "epic"
+    },
+    {
+      "name": "Frozen Heart",
+      "value": 550,
+      "rarity": "epic"
+    },
+    {
+      "name": "Ember Stone",
+      "value": 580,
+      "rarity": "epic"
+    },
+    {
+      "name": "Void Crystal",
+      "value": 600,
+      "rarity": "epic"
+    },
+    {
+      "name": "Storm Bottle",
+      "value": 620,
+      "rarity": "epic"
+    },
+    {
+      "name": "Time Glass",
+      "value": 650,
+      "rarity": "epic"
+    },
+    {
+      "name": "Rainbow Prism",
+      "value": 680,
+      "rarity": "epic"
+    },
+    {
+      "name": "Ancient Crown",
+      "value": 750,
+      "rarity": "epic"
+    },
+    {
+      "name": "Celestial Coin",
+      "value": 900,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Abyssal Pearl",
+      "value": 1000,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Runed Ring",
+      "value": 1100,
+      "rarity": "legendary"
+    },
+    {
+      "name": "King's Goblet",
+      "value": 1200,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Sacred Idol",
+      "value": 1400,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Relic Fragment",
+      "value": 1500,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Worldseed",
+      "value": 1800,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Eternal Lotus",
+      "value": 2000,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Heart of the Sea",
+      "value": 2200,
+      "rarity": "legendary"
+    },
+    {
+      "name": "Crown of Ages",
+      "value": 2500,
+      "rarity": "legendary"
+    }
   ],
   "jobs": [
-    { "name": "Delivery Rider", "min": 60, "max": 120 },
-    { "name": "Barista", "min": 50, "max": 100 },
-    { "name": "Tutor", "min": 70, "max": 140 },
-    { "name": "Mechanic", "min": 80, "max": 160 },
-    { "name": "Street Performer", "min": 40, "max": 180 }
+    {
+      "name": "Delivery Rider",
+      "min": 60,
+      "max": 120
+    },
+    {
+      "name": "Barista",
+      "min": 50,
+      "max": 100
+    },
+    {
+      "name": "Cashier",
+      "min": 45,
+      "max": 90
+    },
+    {
+      "name": "Librarian",
+      "min": 55,
+      "max": 95
+    },
+    {
+      "name": "Gardener",
+      "min": 50,
+      "max": 110
+    },
+    {
+      "name": "Janitor",
+      "min": 40,
+      "max": 85
+    },
+    {
+      "name": "Cook",
+      "min": 70,
+      "max": 130
+    },
+    {
+      "name": "Waiter",
+      "min": 45,
+      "max": 100
+    },
+    {
+      "name": "Tutor",
+      "min": 80,
+      "max": 150
+    },
+    {
+      "name": "Courier",
+      "min": 65,
+      "max": 125
+    },
+    {
+      "name": "Fisher",
+      "min": 60,
+      "max": 140
+    },
+    {
+      "name": "Miner",
+      "min": 75,
+      "max": 160
+    },
+    {
+      "name": "Farmer",
+      "min": 55,
+      "max": 120
+    },
+    {
+      "name": "Carpenter",
+      "min": 80,
+      "max": 170
+    },
+    {
+      "name": "Mechanic",
+      "min": 90,
+      "max": 180
+    },
+    {
+      "name": "Electrician",
+      "min": 95,
+      "max": 190
+    },
+    {
+      "name": "Plumber",
+      "min": 85,
+      "max": 175
+    },
+    {
+      "name": "Painter",
+      "min": 70,
+      "max": 150
+    },
+    {
+      "name": "Tailor",
+      "min": 65,
+      "max": 140
+    },
+    {
+      "name": "Baker",
+      "min": 60,
+      "max": 130
+    },
+    {
+      "name": "Butcher",
+      "min": 70,
+      "max": 145
+    },
+    {
+      "name": "Security Guard",
+      "min": 50,
+      "max": 105
+    },
+    {
+      "name": "Lifeguard",
+      "min": 55,
+      "max": 115
+    },
+    {
+      "name": "Tour Guide",
+      "min": 65,
+      "max": 135
+    },
+    {
+      "name": "Photographer",
+      "min": 85,
+      "max": 165
+    },
+    {
+      "name": "Translator",
+      "min": 90,
+      "max": 180
+    },
+    {
+      "name": "Programmer",
+      "min": 120,
+      "max": 240
+    },
+    {
+      "name": "Teacher",
+      "min": 80,
+      "max": 160
+    },
+    {
+      "name": "Nurse",
+      "min": 100,
+      "max": 200
+    },
+    {
+      "name": "Pilot",
+      "min": 180,
+      "max": 350
+    }
   ],
   "challenges": [
     "Send three positive messages in a group.",
     "Help someone with a question today.",
-    "Share a fun fact with the chat.",
-    "Use a command you have never tried before.",
-    "Reply to a friend with a compliment."
+    "Compliment a friend without being asked.",
+    "Share a song that always lifts your mood.",
+    "Write down three things you are grateful for.",
+    "Take a five-minute break from screens.",
+    "Send a message to someone you have not spoken to in a while.",
+    "Learn one new word and use it in a sentence.",
+    "Drink a glass of water and stretch for a minute.",
+    "Tell someone why you appreciate them.",
+    "Share a useful tip with the group.",
+    "Do one small task you have been putting off.",
+    "Take a photo of something beautiful around you.",
+    "Read for ten minutes instead of scrolling.",
+    "Send a kind anonymous note to someone.",
+    "Try a food you have never eaten before.",
+    "Take a short walk and notice three things.",
+    "Write a tiny poem about your day.",
+    "Organize one small area of your space.",
+    "Reply to a message you have been ignoring.",
+    "Give someone a genuine piece of advice.",
+    "Spend ten minutes learning something new.",
+    "Send a meme that makes someone laugh.",
+    "Thank someone who helped you recently.",
+    "Try a new route on your daily walk.",
+    "Turn off notifications for one hour.",
+    "Do a random act of kindness.",
+    "Share a book or show recommendation.",
+    "Ask a friend how they are really doing.",
+    "Celebrate a small win out loud.",
+    "Stretch for five minutes.",
+    "Write down one goal for tomorrow.",
+    "Delete five old files or photos.",
+    "Send a voice note to a friend.",
+    "Do a breathing exercise for one minute.",
+    "Compliment a stranger or a coworker.",
+    "Learn a fun fact and share it.",
+    "Make someone laugh with a terrible pun.",
+    "Check in on a family member.",
+    "Take a break and do nothing for three minutes.",
+    "Write a list of five things you are good at.",
+    "Try to make someone's day easier.",
+    "Share one thing you learned this week.",
+    "Take a mindful minute before your next meal.",
+    "Pick up one piece of litter.",
+    "Send a thank-you message to a teacher or mentor.",
+    "Try a screen-free hour before bed.",
+    "Do a small favor for a neighbor.",
+    "Ask someone about their favorite memory.",
+    "Learn the name of a plant or bird nearby.",
+    "Write a short note of encouragement to yourself.",
+    "Send a friend a photo of a good memory.",
+    "Spend five minutes tidying your workspace.",
+    "Tell someone a joke you actually like.",
+    "Do one thing that makes you feel proud.",
+    "Share a simple recipe with the group.",
+    "Take a deep breath and count to ten.",
+    "Make a plan for something fun this week.",
+    "Send a message of encouragement to the group.",
+    "Reflect on one thing that went well today."
   ]
 }
