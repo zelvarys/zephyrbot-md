@@ -70,7 +70,8 @@ code. `index.ts` is the entry point.
 
 - `npm start` runs the source through `ts-node`.
 - `npm run typecheck` checks TypeScript and leaves JavaScript unchecked.
-- `npm run smoke` loads the command registry and validates every command.
+- `npm run smoke` loads the command registry, validates every command, and
+  checks shipped content JSON for completeness and consistency.
 - `npm run build` compiles both `.ts` and `.js` to `dist/` and copies
   `content/` and `assets/`.
 - `npm run start:dist` runs the compiled build.

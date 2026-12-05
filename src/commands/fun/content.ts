@@ -12,10 +12,12 @@ function send(ctx: CommandContext, text: string) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
 }
 
+type TextContent = 'proverbs' | 'compliments' | 'roasts' | 'truths';
+
 function localCommand(
   name: string,
   description: string,
-  contentName: string,
+  contentName: TextContent,
   order: number
 ): CommandDefinition {
   return {

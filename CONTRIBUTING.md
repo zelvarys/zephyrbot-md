@@ -89,7 +89,7 @@ From `src/utils`, use `require('./contentLoader')`.
 
 ### Testing
 
-Run the registry smoke check before opening a pull request:
+Run the registry and content smoke check before opening a pull request:
 
 ```bash
 npm run smoke

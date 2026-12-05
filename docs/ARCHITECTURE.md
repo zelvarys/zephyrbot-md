@@ -15,7 +15,8 @@ they are not old-version code. `index.ts` is the entry point.
   type-checked.
 - `npm run build` emits both `.ts` and `.js` modules to `dist/`, copies
   `content/` and `assets/`, and `npm run start:dist` runs the compiled build.
-- `npm run smoke` loads the registry with `ts-node`.
+- `npm run smoke` loads the registry with `ts-node` and validates shipped
+  content JSON.
 
 `tsconfig.json` enables `allowJs` and disables `checkJs`. Shared types live in
 `src/types/`. TypeScript is pinned to 5.x because TypeScript 7 uses
