@@ -1,6 +1,5 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
-const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const { getJson } = require('../../services/external/httpClient');
 const { load } = require('../../utils/contentLoader');
