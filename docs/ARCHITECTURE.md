@@ -103,8 +103,8 @@ friendly message. Unexpected errors are caught by the router.
 - Detects duplicate names and aliases.
 - Exposes `get(name)`, `all()`, `byCategory()`, and `menuCategories()`.
 
-Categories are ordered by `src/config/menuOrder.ts`, which mirrors the local
-`PLANNED_MENU.md` planning file. Commands inside a category are
+Categories are ordered by `src/config/menuOrder.ts`, which mirrors the planned
+menu layout. Commands inside a category are
 sorted by `order`, then by name. Commands without `order` fall to the end
 alphabetically.
 

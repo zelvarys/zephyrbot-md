@@ -1,7 +1,7 @@
 # ZephyrBot Expansion Plan
 
 This is the master plan for growing the bot from its current command set to the
-full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
+full planned menu, and for renaming it to ZephyrBot.
 
 ## Status
 
@@ -16,11 +16,11 @@ full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 
 ## Goals
 
-- Match the category and command coverage of `PLANNED_MENU.md`.
+- Match the planned category and command coverage.
 - Rename the bot to ZephyrBot everywhere in the repository.
 - Switch the default command prefix to `/`.
 - Replace the flat command switch with a maintainable registry.
-- Generate the menu from the registry using the PLANNED_MENU layout.
+- Generate the menu from the registry using the planned layout.
 - Keep failures user-friendly and non-technical.
 
 ## Decisions
@@ -32,7 +32,7 @@ full menu described in `PLANNED_MENU.md`, and for renaming it to ZephyrBot.
 | AI providers | `/codex`, `/deepseek`, `/claude` route through Gemini |
 | Bot name | `BOT_NAME=ZephyrBot`, menu title `ZephyrBot MD`, prefix `/` |
 | Language | TypeScript + JavaScript |
-| Menu | Exact PLANNED_MENU layout with dynamic values |
+| Menu | Exact planned layout with dynamic values |
 | Menu host | Dynamic hostname/Termux, not hardcoded |
 | Fallbacks | Plain language, no stack traces or provider names |
 | Commits | Small, focused chunks committed as work completes |
@@ -75,7 +75,7 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 - Add a partly TypeScript toolchain with `ts-node` for source execution.
 - Build the command registry, permission layer, and friendly reply helpers.
 - Migrate existing commands into category modules with metadata.
-- Generate the menu from the registry in the PLANNED_MENU layout.
+- Generate the menu from the registry in the planned layout.
 - Refactor the router and suggestion helper to use the registry.
 - Install dependencies and run smoke checks.
 

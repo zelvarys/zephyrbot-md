@@ -1,4 +1,4 @@
-// Menu ordering derived from PLANNED_MENU.md. Commands not listed here
+// Menu ordering derived from the planned command layout. Commands not listed here
 // are placed after planned commands in their category.
 
 const MENU_ORDER = {

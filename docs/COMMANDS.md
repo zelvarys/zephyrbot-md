@@ -1,6 +1,6 @@
 # Command Coverage
 
-Status of every command in `PLANNED_MENU.md`. Update this file as commands are
+Status of every registered command. Update this file as commands are
 implemented.
 
 Legend:
