@@ -130,7 +130,7 @@ function startWordle(chatJid, bot, userJid) {
 
   if (bot && bot.stats) bot.stats.gamesPlayed++;
 
-  const words = load('games').wordle;
+  const words = load('wordle');
   const word = words[Math.floor(Math.random() * words.length)].toLowerCase();
   const now = Date.now();
 
@@ -220,7 +220,7 @@ function startWordChain(chatJid, bot, userJid) {
 
   if (bot && bot.stats) bot.stats.gamesPlayed++;
 
-  const starters = load('games').wordchainStarters;
+  const starters = load('wordchain_starters');
   const starter = starters[Math.floor(Math.random() * starters.length)].toLowerCase();
   const now = Date.now();
 

@@ -190,8 +190,13 @@ Runtime state lives in `data/` and is gitignored:
 Content that ships with the bot lives in `content/` and is committed:
 
 - `economy.json`
-- `fun.json`
-- `games.json`
+- `wordle.json`
+- `wordchain_starters.json`
+- `wyr.json`
+- `proverbs.json`
+- `compliments.json`
+- `roasts.json`
+- `truths.json`
 - `trivia_questions.json`
 - `word_scramble.json`
 - `riddles.json`

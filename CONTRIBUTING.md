@@ -76,6 +76,12 @@ Content files are JSON in `content/`. Each file is loaded once at startup and ca
 - `riddles.json` — `{ question, answer }`
 - `country_flags.json` — `{ country, flag }`
 - `hangman_words.json` — `{ word, category }`
+- `wordle.json` — five-letter words
+- `wordchain_starters.json` — valid words that start a chain
+- `wyr.json` — would-you-rather questions
+- `proverbs.json`, `compliments.json`, `roasts.json`, `truths.json` — string lists
+- `economy.json` — shop, pets, fish, animals, ores, enemies, dungeons,
+  treasures, jobs, and challenges
 
 From a command module, load them with
 `require('../../utils/contentLoader').load('<filename-without-extension>')`.

@@ -128,7 +128,7 @@ const wyrCommand: CommandDefinition = {
   usage: 'wyr',
   order: 15,
   handler: async (ctx) => {
-    const questions = load('games').wyr;
+    const questions = load('wyr');
     const question = questions[Math.floor(Math.random() * questions.length)];
 
     return replies.reply(

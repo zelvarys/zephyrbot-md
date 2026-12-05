@@ -3,7 +3,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const { getJson } = require('../../services/external/httpClient');
-const content = require('../../../content/fun.json');
+const { load } = require('../../utils/contentLoader');
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -16,7 +16,7 @@ function send(ctx: CommandContext, text: string) {
 function localCommand(
   name: string,
   description: string,
-  key: 'proverbs' | 'compliments' | 'roasts' | 'truths',
+  contentName: string,
   order: number
 ): CommandDefinition {
   return {
@@ -25,7 +25,7 @@ function localCommand(
     description,
     order,
     handler: async (ctx) => {
-      const items = content[key] as string[];
+      const items = load(contentName) as string[];
       if (!Array.isArray(items) || items.length === 0) {
         return send(ctx, replies.unavailable());
       }
