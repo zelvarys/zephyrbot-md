@@ -106,11 +106,15 @@ function findPet(query: string): any | null {
 
 function findOwnedPet(user: any, query: string): string | null {
   const value = query.toLowerCase();
-
-  return Object.keys(user.pets || {}).find((id) => {
+  const owned = Object.keys(user.pets || {});
+  const exact = owned.find((id) => {
     const pet = PETS.find((entry) => entry.id === id);
-    return id.toLowerCase() === value || pet?.name.toLowerCase() === value || pet?.name.toLowerCase().includes(value);
-  }) || null;
+    return id.toLowerCase() === value || pet?.name.toLowerCase() === value;
+  });
+
+  if (exact) return exact;
+
+  return owned.find((id) => PETS.find((entry) => entry.id === id)?.name.toLowerCase().includes(value)) || null;
 }
 
 function parseBuySell(ctx: CommandContext): { query: string; quantity: number } {
@@ -738,11 +742,19 @@ const buyCommand: CommandDefinition = {
 
     const item = findShopItem(query);
     const pet = findPet(query);
-    const entry = item || pet;
+    const exactItem = item
+      ? item.id.toLowerCase() === query.toLowerCase() || item.name.toLowerCase() === query.toLowerCase()
+      : false;
+    const exactPet = pet
+      ? pet.id.toLowerCase() === query.toLowerCase() || pet.name.toLowerCase() === query.toLowerCase()
+      : false;
+    const buyPet = Boolean(pet && (exactPet || !item) && !exactItem);
+    const entry = buyPet ? pet : item;
 
     if (!entry) return failed(ctx, 'I could not find that item in the shop.');
 
-    const price = entry.price * (item ? quantity : 1);
+    const amount = buyPet ? 1 : quantity;
+    const price = entry.price * amount;
     const user = economy.get(ctx.userJid);
 
     if (user.wallet < price) {
@@ -756,17 +768,17 @@ const buyCommand: CommandDefinition = {
 
     economy.spend(ctx.userJid, price);
 
-    if (pet) {
+    if (buyPet) {
       economy.addPet(ctx.userJid, pet.id);
     } else {
-      economy.addItem(ctx.userJid, item.id, quantity);
+      economy.addItem(ctx.userJid, item.id, amount);
     }
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Bought ${item ? `${quantity}x ${item.name}` : pet.name} for ${economy.formatAmount(price)}.`
+      `✅ Bought ${buyPet ? entry.name : `${amount}x ${entry.name}`} for ${economy.formatAmount(price)}.`
     );
   }
 };
