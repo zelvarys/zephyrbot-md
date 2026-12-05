@@ -244,6 +244,15 @@ async function sendOnlineNotification(sock) {
 
 async function handleMessagesUpsert(sock, bot, { messages }) {
   const msg = messages[0];
+
+  if (process.env.DEBUG === 'true') {
+    console.log(
+      `📩 upsert count=${messages.length} id=${msg?.key?.id} ` +
+      `fromMe=${msg?.key?.fromMe} jid=${msg?.key?.remoteJid} ` +
+      `type=${msg?.message ? Object.keys(msg.message)[0] : 'none'}`
+    );
+  }
+
   if (!msg.message || msg.key.fromMe) return;
 
   if (msg.key.remoteJid === 'status@broadcast') {
@@ -257,7 +266,15 @@ async function handleMessagesUpsert(sock, bot, { messages }) {
     return;
   }
 
-  if (!messageSentWhileOnline(msg, bot)) return;
+  if (!messageSentWhileOnline(msg, bot)) {
+    if (process.env.DEBUG === 'true') {
+      console.log(
+        `⏭️ skipping message older than onlineSince: ` +
+        `ts=${msg.messageTimestamp} onlineSince=${bot.onlineSince}`
+      );
+    }
+    return;
+  }
 
   bot.stats.messagesReceived++;
 
@@ -282,9 +299,21 @@ async function handleMessagesUpdate(sock, updates) {
   }
 }
 
+function messageTimestampMs(value) {
+  if (!value) return null;
+  if (typeof value === 'number') return value * 1000;
+  if (typeof value.toNumber === 'function') return value.toNumber() * 1000;
+  if (typeof value.low === 'number') {
+    return (value.high * 4294967296 + value.low) * 1000;
+  }
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric * 1000 : null;
+}
+
 function messageSentWhileOnline(msg, bot) {
-  if (!msg.messageTimestamp || !bot.onlineSince) return true;
-  return msg.messageTimestamp * 1000 >= bot.onlineSince - 10000;
+  const timestamp = messageTimestampMs(msg.messageTimestamp);
+  if (!timestamp || !bot.onlineSince) return true;
+  return timestamp >= bot.onlineSince - 10000;
 }
 
 module.exports = { attach };

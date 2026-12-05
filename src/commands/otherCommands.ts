@@ -113,16 +113,20 @@ async function ownerInfo(sock, msg, sender) {
     '• Database Management'
   ].join('\n');
 
+  const phone = config.ownerNumber
+    ? `+${String(config.ownerNumber).replace(/\D/g, '')}`
+    : undefined;
+
   const text = formatter.panel('owner', {
     label: 'INFO',
     fields: {
-      Name: 'Osasan Olusola',
-      Nickname: 'Zelvarys',
-      Phone: '+2349065168872',
-      Country: 'Nigeria',
-      WhatsApp: '+2349065168872',
-      Email: 'me.zelvarys@gmail.com',
-      Github: 'github.com/zelvarys'
+      Name: config.ownerName,
+      Nickname: config.ownerNickname,
+      Phone: phone,
+      Country: config.ownerCountry,
+      WhatsApp: phone,
+      Email: config.ownerEmail,
+      Github: config.ownerGithub
     },
     body,
     description: 'Developer contact information.'

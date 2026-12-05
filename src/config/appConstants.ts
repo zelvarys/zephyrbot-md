@@ -1,4 +1,5 @@
 const path = require('path');
+const environment = require('./environment');
 
 // Data files (runtime, user-specific, gitignored)
 const dataDir = path.join(__dirname, '../../data');
@@ -14,8 +15,8 @@ const contentDir = path.join(__dirname, '../../content');
 const botImagePath = path.join(__dirname, '../../assets/bot_image.jpg');
 
 // Bot identity
-const botVersion = '2.1';
-const botRepositoryUrl = 'https://github.com/zelvarys/zephyrbot-md';
+const botVersion = environment.botVersion;
+const botRepositoryUrl = environment.botRepositoryUrl;
 const botUserAgent = `ZephyrBot/${botVersion}`;
 const botUserAgentFull = `${botUserAgent} (${botRepositoryUrl})`;
 

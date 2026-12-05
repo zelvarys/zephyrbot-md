@@ -5,7 +5,9 @@ require('dotenv').config();
 const required = [
   'OWNER_NUMBER',
   'BOT_NAME',
-  'BOT_PREFIX'
+  'BOT_PREFIX',
+  'BOT_VERSION',
+  'BOT_REPOSITORY_URL'
 ];
 
 const missing = required.filter((key) => !process.env[key]);
@@ -31,7 +33,14 @@ if (geminiApiKeys.length === 0) {
 module.exports = {
   ownerNumber: process.env.OWNER_NUMBER,
   ownerLid: process.env.OWNER_LID,
+  ownerName: process.env.OWNER_NAME,
+  ownerNickname: process.env.OWNER_NICKNAME,
+  ownerEmail: process.env.OWNER_EMAIL,
+  ownerGithub: process.env.OWNER_GITHUB,
+  ownerCountry: process.env.OWNER_COUNTRY,
   botName: process.env.BOT_NAME,
+  botVersion: process.env.BOT_VERSION,
+  botRepositoryUrl: process.env.BOT_REPOSITORY_URL,
   botHost: process.env.BOT_HOST || '',
   prefix: process.env.BOT_PREFIX,
   adminPassword: process.env.ADMIN_PASSWORD,
