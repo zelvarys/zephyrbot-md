@@ -1,20 +1,8 @@
-const ai = require('../aiCommands');
 const stickerCmd = require('../utilityCommands/sticker');
-const revealCmd = require('../utilityCommands/reveal');
 const userCommands = require('../userCommands');
 const otherCommands = require('../otherCommands');
 
 module.exports = [
-  {
-    name: 'chatbot',
-    aliases: ['chat'],
-    category: 'General',
-    description: 'Toggle automatic chat replies',
-    usage: 'chatbot on|off',
-    order: 1,
-    handler: ({ sock, msg, sender, userJid, args }) =>
-      ai.chatbot(sock, msg, sender, userJid, args)
-  },
   {
     name: 'sticker',
     aliases: ['s'],
@@ -24,15 +12,6 @@ module.exports = [
     order: 2,
     handler: ({ sock, msg, sender }) =>
       stickerCmd.handle(sock, msg, sender)
-  },
-  {
-    name: 'reveal',
-    category: 'General',
-    description: 'Reveal a view-once message',
-    usage: 'reveal (reply to a view-once message)',
-    order: 3,
-    handler: ({ sock, msg, sender }) =>
-      revealCmd.handle(sock, msg, sender)
   },
   {
     name: 'register',

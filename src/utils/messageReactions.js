@@ -25,10 +25,13 @@ async function removeReaction(sock, chatId, messageKey) {
   }
 }
 
-// Returns the emoji configured for a command, or null.
-function getReactionForCommand(command) {
+// Returns the emoji configured for a command, then its category default.
+function getReactionForCommand(command, category) {
   if (!command) return null;
-  return global.commandReactions?.[command] ?? config.commandReactions[command] ?? null;
+  return global.commandReactions?.[command]
+    ?? config.commandReactions[command]
+    ?? config.categoryReactions?.[category]
+    ?? null;
 }
 
 module.exports = {

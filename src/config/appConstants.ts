@@ -73,30 +73,82 @@ const moods = ['roast', 'chill'];
 const defaultMood = 'chill';
 
 const commandReactions = {
-  ask: '💬',
-  story: '✍️',
-  translate: '💬',
+  translate: '🌐',
   summary: '💬',
-  codex: '💻',
-  deepseek: '🔎',
-  claude: '📝',
+  codex: '💬',
+  deepseek: '💬',
+  claude: '💬',
+  mood: '💬',
 
-  reveal: '🔍',
-  compress: '📥',
-  sticker: '💟',
   define: '🔍',
+  animesearch: '🔍',
+  wiki: '🔍',
+  weather: '🔍',
+  song: '🔍',
+  play: '🔍',
+  apk: '🔍',
+  ip: '🔍',
+  location: '🔍',
+  element: '🔍',
 
+  compress: '🗜️',
+  sticker: '💟',
   crypto: '🪙',
   feedback: '💬',
-
-  song: '🔍',
   download: '📥',
   youtube: '📥',
   tiktok: '📥',
   facebook: '📥',
-
-  broadcast: '🔊'
+  broadcast: '📢',
+  menu: '📋',
+  ping: '🏓',
+  owner: '👤',
+  profile: '👤',
+  leaderboard: '🏆',
+  stats: '📊',
+  runtime: '⏱️',
+  uptime: '⏱️',
+  ban: '🚫',
+  unban: '🚫',
+  kick: '🚫',
+  kickall: '🚫',
+  warn: '⚠️',
+  warns: '⚠️',
+  warnreset: '⚠️',
+  mute: '🔇',
+  unmute: '🔊',
+  tts: '🔊',
+  meme: '😂',
+  attp: '✨',
+  qrcode: '🔳',
+  password: '🔑',
+  hash: '#️⃣',
+  setpp: '🖼️',
+  setgpp: '🖼️',
+  getpp: '🖼️',
+  getppp: '🖼️',
+  url: '🔗'
 };
+
+const categoryReactions = {
+  Admin: '🛡️',
+  AI: '💬',
+  Bot: '⚙️',
+  Document: '📄',
+  Downloader: '📥',
+  Adventure: '🎲',
+  Fun: '😄',
+  Games: '🎮',
+  General: 'ℹ️',
+  Group: '👥',
+  Media: '🎨',
+  'Media Editor': '🎨',
+  Owner: '👑',
+  Search: '🔍',
+  Tools: '🛠️',
+  Developers: '👨‍💻'
+};
+
 
 module.exports = {
   dataDir,
@@ -128,6 +180,7 @@ module.exports = {
   tiers,
   moods,
   defaultMood,
-  commandReactions
+  commandReactions,
+  categoryReactions
 };
 export {};

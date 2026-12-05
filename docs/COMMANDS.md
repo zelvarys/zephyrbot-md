@@ -61,7 +61,7 @@ warnings. `smart` lets the chatbot answer all text messages in that group.
 - [x] claude
 
 Implemented as personas over the shared Gemini client. They draw from the same
-daily AI quota as `ask` and `story`.
+daily AI quota as the other AI commands.
 
 ## Bot
 
@@ -389,9 +389,9 @@ Informational section only.
 
 These are implemented today and registered under the categories shown:
 
-- AI: `ask`, `story`, `mood`
+- AI: `chatbot`, `mood`
 - Downloader: `download`, `song`, `youtube`, `facebook`
 - Games: `games`, `game`, `bombshell`, `cluster`
-- General: `reveal`, `register`, `feedback`
+- General: `register`, `feedback`
 - Owner: `delete`, `groups`
 - Tools: `compress`, `qrcode`, `crypto`

@@ -3,16 +3,17 @@ const botState = require('../models/botStateModel');
 const userModel = require('../models/userModel');
 const gameStatsModel = require('../models/gameStatsModel');
 const jid = require('../utils/jidHelpers');
+const formatter = require('../utils/commandFormat');
 
 // -------------------- broadcast --------------------
 
 async function broadcast(sock, msg, sender, userJid, args, fullText) {
   if (!args.length) {
     return sock.sendMessage(sender, {
-      text: `✧ *BROADCAST COMMAND*
-┌─⊶
-│ *Usage:* ${config.prefix}broadcast <message>
-└─────────────⊶`
+      text: formatter.panel('broadcast', {
+        description: 'Send a message to every group the bot is in.',
+        usage: `${config.prefix}broadcast <message>`
+      })
     }, { quoted: msg });
   }
 
@@ -37,7 +38,10 @@ async function broadcastToAllGroups(sock, message) {
   for (const groupId of groups) {
     try {
       await sock.sendMessage(groupId, {
-        text: `✧ *BROADCAST MESSAGE*\n\n${message}`
+        text: formatter.panel('broadcast', {
+          label: 'MESSAGE',
+          body: message
+        })
       });
       success++;
       // Small delay between sends to avoid tripping rate limits.
@@ -63,7 +67,7 @@ async function groups(sock, msg, sender) {
     }, { quoted: msg });
   }
 
-  let list = `✧ *GROUPS LIST*\n╒═══════════════════╕\n\n`;
+  const entries: string[] = [];
   let totalMembers = 0;
 
   for (let i = 0; i < groupKeys.length; i++) {
@@ -71,17 +75,23 @@ async function groups(sock, msg, sender) {
     const memberCount = group.participants ? group.participants.length : 0;
     totalMembers += memberCount;
 
-    list += `${i + 1}. *${group.name || 'Unknown Group'}*\n`;
-    list += `┌─⊶\n│• *Members:* ${memberCount}\n`;
-    list += `│• *Active:* ${formatRelative(new Date(group.lastActivity))}\n`;
-    list += `└─────────────⊶\n`;
+    entries.push(
+      `*${i + 1}. ${group.name || 'Unknown Group'}*\n` +
+      `*Members:* ${memberCount}\n` +
+      `*Active:* ${formatRelative(new Date(group.lastActivity))}`
+    );
   }
 
-  list += `\n╘═══════════════════╛\n`;
-  list += `▸ *Total Groups:* ${groupKeys.length}\n`;
-  list += `▸ *Total Members:* ${totalMembers}\n`;
-
-  await sock.sendMessage(sender, { text: list }, { quoted: msg });
+  await sock.sendMessage(sender, {
+    text: formatter.panel('groups', {
+      label: 'LIST',
+      fields: {
+        'Total Groups': groupKeys.length,
+        'Total Members': totalMembers
+      },
+      body: entries.join('\n\n')
+    })
+  }, { quoted: msg });
 }
 
 function formatRelative(date) {
@@ -98,11 +108,11 @@ function formatRelative(date) {
 async function mode(sock, msg, sender, userJid, args) {
   if (!args.length) {
     return sock.sendMessage(sender, {
-      text: `✧ *BOT MODE*
-┌─⊶
-│ *Current Mode:* ${botState.getMode().toUpperCase()}
-│ *Usage:* ${config.prefix}mode <public/private>
-└─────────────⊶`
+      text: formatter.panel('mode', {
+        fields: { Current: botState.getMode().toUpperCase() },
+        description: 'Control who can use the bot.',
+        usage: `${config.prefix}mode <public/private>`
+      })
     }, { quoted: msg });
   }
 

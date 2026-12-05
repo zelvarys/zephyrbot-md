@@ -1,94 +1,11 @@
 const config = require('../config');
 const geminiClient = require('../services/ai/geminiClient');
-const storyGenerator = require('../services/ai/storyGenerator');
 const translationEngine = require('../services/ai/translationEngine');
 const ttsEngine = require('../services/media/textToSpeechEngine');
 const botState = require('../models/botStateModel');
 const ownerChecker = require('../utils/ownerChecker');
 
 const SERVICE_UNAVAILABLE = '⚠️ AI service is currently unavailable. Please try again in a few moments.';
-
-// -------------------- ask --------------------
-
-async function ask(sock, msg, sender, userJid, fullText) {
-  if (!fullText) {
-    return sock.sendMessage(sender, {
-      text: `❌ Provide a question!\n*Usage:* ${config.prefix}ask [your question]`
-    }, { quoted: msg });
-  }
-
-  if (fullText.length > 500) {
-    return sock.sendMessage(sender, {
-      text: '❌ Question too long! Keep it under 500 characters.'
-    }, { quoted: msg });
-  }
-
-  if (!storyGenerator.canUse(userJid)) {
-    return sock.sendMessage(sender, {
-      text: "❌ You've reached your daily AI limit. Try again tomorrow!"
-    }, { quoted: msg });
-  }
-
-  try {
-    const prompt = `Answer the following question directly and concisely. No greetings, no preamble, no personality. Go straight to the answer.
-
-Question: ${fullText}`;
-
-    const aiResponse = await geminiClient.generateText(prompt, {});
-
-    if (!aiResponse) {
-      return sock.sendMessage(sender, { text: SERVICE_UNAVAILABLE }, { quoted: msg });
-    }
-
-    const cleaned = stripGreetingPrefix(aiResponse);
-
-    await sock.sendMessage(sender, { text: cleaned }, { quoted: msg });
-  } catch (err) {
-    console.error('Ask command error:', (err as Error).message);
-    await sock.sendMessage(sender, { text: SERVICE_UNAVAILABLE }, { quoted: msg });
-  }
-}
-
-function stripGreetingPrefix(text) {
-  let cleaned = text.trim();
-
-  const prefixes = [
-    /^(Hey there!?|Hi there!?|Hello there!?|Hello!?|Hey!?)\s*/i,
-    /^(Sure!?|Of course!?|Certainly!?|Absolutely!?)\s*/i,
-    /^(Alright,?\s*|Okay,?\s*|Well,?\s*|So,?\s*|Ah,?\s*)\s*/i,
-    /^(Here(?:'s| is) (?:the|an?)?\s*(?:answer|response)[:.]?\s*)/i
-  ];
-
-  for (const prefix of prefixes) {
-    cleaned = cleaned.replace(prefix, '');
-  }
-
-  return cleaned.trim();
-}
-
-// -------------------- story --------------------
-
-async function story(sock, msg, sender, userJid, fullText) {
-  if (!fullText) {
-    return sock.sendMessage(sender, {
-      text: `❌ Provide a prompt!\n*Usage:* ${config.prefix}story [prompt]`
-    }, { quoted: msg });
-  }
-
-  if (fullText.length > 300) {
-    return sock.sendMessage(sender, {
-      text: '❌ Prompt too long! Keep it under 300 characters.'
-    }, { quoted: msg });
-  }
-
-  const result = await storyGenerator.generateStory(fullText, userJid);
-
-  if (!result.success) {
-    return sock.sendMessage(sender, { text: `❌ ${result.error}` }, { quoted: msg });
-  }
-
-  await sock.sendMessage(sender, { text: result.story }, { quoted: msg });
-}
 
 // -------------------- translate --------------------
 
@@ -309,8 +226,6 @@ function describeMood(m) {
 }
 
 module.exports = {
-  ask,
-  story,
   translate,
   tts,
   summary,

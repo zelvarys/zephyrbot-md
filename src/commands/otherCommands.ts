@@ -1,8 +1,7 @@
 const os = require('os');
 const config = require('../config');
+const formatter = require('../utils/commandFormat');
 const { formatUptime } = require('../utils/formatHelpers');
-
-// -------------------- ping --------------------
 
 async function ping(sock, msg, sender) {
   const start = Date.now();
@@ -21,10 +20,13 @@ async function ping(sock, msg, sender) {
     else if (responseTime > 200) { status = 'Good'; emoji = '✅'; }
 
     await sock.sendMessage(sender, {
-      text: `┌─⊶📡 *BOT LATENCY*
-│ 🏓 *Ping:* ${responseTime}ms
-│ ${emoji} *Status:* ${status}
-└─────────────⊶`
+      text: formatter.panel('ping', {
+        fields: {
+          Ping: `${responseTime}ms`,
+          Status: `${emoji} ${status}`
+        },
+        description: 'Measures how quickly the bot responds.'
+      })
     }, { quoted: msg });
 
     try { await sock.sendMessage(sender, { delete: sent.key }); } catch {}
@@ -35,8 +37,6 @@ async function ping(sock, msg, sender) {
     }, { quoted: msg });
   }
 }
-
-// -------------------- stats --------------------
 
 function collectSystemInfo() {
   return {
@@ -62,76 +62,71 @@ async function stats(sock, sender) {
   const uptimeMs = Date.now() - s.startTime;
   const sys = collectSystemInfo();
 
-  const text = `*✧ BOT STATISTICS*
-╒═══════════════════╕
+  const body = [
+    '*SYSTEM*',
+    `*Platform:* ${sys.platform} ${sys.arch}`,
+    `*OS:* ${sys.type}`,
+    `*Node.js:* ${sys.nodeVersion}`,
+    `*V8 Engine:* ${sys.v8Version}`,
+    '*Environment:* Termux',
+    `*Process Uptime:* ${sys.processUptimeSeconds}s`,
+    '',
+    '*ACTIVITY*',
+    `*Messages:* ${s.messagesReceived}`,
+    `*Commands Executed:* ${s.commandsExecuted}`,
+    `*Games Played:* ${s.gamesPlayed}`,
+    `*Groups Joined:* ${Object.keys(global.groupData).length}`,
+    `*Uptime:* ${formatUptime(uptimeMs)}`,
+    '',
+    '*STATUS*',
+    `*Status:* ${bot.isConnected ? 'Connected ✅' : 'Disconnected ❌'}`,
+    `*Online Since:* ${bot.onlineSince ? new Date(bot.onlineSince).toLocaleTimeString() : 'Offline'}`
+  ].join('\n');
 
-▸ *Name:* ${config.botName}
-▸ *Version:* ${config.botVersion}
-▸ *Prefix:* ${config.prefix}
-▸ *Mode:* ${global.botMode}
-
-┌─⊶ *SYSTEM*
-│ *Platform:* ${sys.platform} ${sys.arch}
-│ *OS:* ${sys.type}
-│ *Node.js:* ${sys.nodeVersion}
-│ *V8 Engine:* ${sys.v8Version}
-│ *Environment:* Termux
-│ *Process Uptime:* ${sys.processUptimeSeconds}s
-└─────────────⊶
-
-┌─⊶ *ACTIVITY*
-│ *Messages:* ${s.messagesReceived}
-│ *Commands Executed:* ${s.commandsExecuted}
-│ *Games Played:* ${s.gamesPlayed}
-│ *Groups Joined:* ${Object.keys(global.groupData).length}
-│ *Uptime:* ${formatUptime(uptimeMs)}
-└─────────────⊶
-
-┌─⊶ *STATUS*
-│ *Status:* ${bot.isConnected ? 'Connected ✅' : 'Disconnected ❌'}
-│ *Online Since:* ${bot.onlineSince ? new Date(bot.onlineSince).toLocaleTimeString() : 'Offline'}
-└─────────────⊶
-
-╘═══════════════════╛`;
-
-  await sock.sendMessage(sender, { text });
+  await sock.sendMessage(sender, {
+    text: formatter.panel('stats', {
+      fields: {
+        Name: config.botName,
+        Version: config.botVersion,
+        Prefix: config.prefix,
+        Mode: global.botMode
+      },
+      body,
+      description: 'Runtime and activity statistics for the bot.'
+    })
+  });
 }
 
-// -------------------- owner info --------------------
-
 async function ownerInfo(sock, msg, sender) {
-  const text = `✧ *DEVELOPER INFO*
-╒═══════════════════╕
+  const body = [
+    '*CAREER*',
+    '• Backend Developer',
+    '• Machine Learning Enthusiast',
+    '• Bot Developer',
+    '• Automation Expert',
+    '',
+    '*SKILLS*',
+    '• JavaScript/Node.js',
+    '• Python',
+    '• Machine Learning',
+    '• API Development',
+    '• Database Management'
+  ].join('\n');
 
-┌─⊶ *ABOUT*
-│ *Name:* Osasan Olusola
-│ *Nickname:* Incognito
-│ *Phone:* +2349065168872
-│ *Country:* Nigeria
-└─────────────⊶
-
-┌─⊶ *CAREER*
-│• Backend Developer
-│• Machine Learning Enthusiast
-│• Bot Developer
-│• Automation Expert
-└─────────────⊶
-
-┌─⊶ *SKILLS*
-│• JavaScript/Node.js
-│• Python
-│• Machine Learning
-│• API Development
-│• Database Management
-└─────────────⊶
-
-┌─⊶ *CONTACT*
-│ *WhatsApp:* +2349065168872
-│ *Email:* me.zelvarys@gmail.com
-│ *Github:* github.com/zelvarys
-└─────────────⊶
-
-╘═══════════════════╛`;
+  const text = formatter.panel('owner', {
+    label: 'INFO',
+    fields: {
+      Name: 'Osasan Olusola',
+      Nickname: 'Zelvarys',
+      Phone: '+2349065168872',
+      Country: 'Nigeria',
+      WhatsApp: '+2349065168872',
+      Email: 'me.zelvarys@gmail.com',
+      Github: 'github.com/zelvarys'
+    },
+    body,
+    description: 'Developer contact information.'
+  });
 
   await sock.sendMessage(sender, { text }, { quoted: msg });
 }

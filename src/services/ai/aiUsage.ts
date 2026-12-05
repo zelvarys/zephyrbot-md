@@ -1,7 +1,8 @@
 const config = require('../../config');
 
-// Shared daily AI quota. Ask, story, and provider commands draw from the same
-// per-user counter so adding more AI commands does not multiply the budget.
+// Shared daily AI quota. Provider, document, social, and chatbot commands draw
+// from the same per-user counter so adding more AI commands does not multiply
+// the budget.
 
 function getTodayKey(userId: string): string {
   const today = new Date().toISOString().split('T')[0];

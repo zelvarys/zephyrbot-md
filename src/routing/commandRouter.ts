@@ -5,6 +5,7 @@ const state = require('../utils/stateHelpers');
 const suggestions = require('../utils/suggestionHelpers');
 const reactions = require('../utils/messageReactions');
 const replies = require('../utils/replyHelpers');
+const formatter = require('../utils/commandFormat');
 
 async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
   registry.loadAll();
@@ -13,7 +14,7 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
     const repeated = state.getLastCommand(userJid);
 
     if (!repeated) {
-      return replies.reply(sock, msg, sender, 'There is no previous command to repeat.');
+      return formatter.send(sock, msg, sender, '!!', 'There is no previous command to repeat.', 'ERROR');
     }
 
     text = repeated;
@@ -42,7 +43,7 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
   if (state.checkCooldown(userJid, command.name, cooldown)) return;
 
   const ctx = {
-    sock,
+    sock: command.name === 'menu' ? sock : formatter.wrapSocket(sock, command.name),
     bot,
     msg,
     sender,
@@ -56,10 +57,10 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
 
   const access = await permissions.authorize(command, ctx);
   if (!access.ok) {
-    return replies.reply(sock, msg, sender, access.message);
+    return formatter.send(sock, msg, sender, command.name, access.message, 'ERROR');
   }
 
-  const emoji = reactions.getReactionForCommand(command.name);
+  const emoji = reactions.getReactionForCommand(command.name, command.category);
   let reactionApplied = false;
 
   try {
@@ -75,7 +76,7 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
     await reactions.applyReaction(sock, sender, msg.key, '❌');
     reactionApplied = false;
 
-    await replies.reply(sock, msg, sender, replies.unavailable());
+    await formatter.send(sock, msg, sender, command.name, replies.unavailable(), 'ERROR');
   } finally {
     if (reactionApplied) {
       await reactions.removeReaction(sock, sender, msg.key);
@@ -87,7 +88,7 @@ async function handleCustom(sock, msg, sender, userJid, command, entry, argsText
   const template = typeof entry === 'string' ? entry : entry?.text;
 
   if (!template) {
-    return replies.reply(sock, msg, sender, replies.unavailable());
+    return formatter.send(sock, msg, sender, command, replies.unavailable(), 'ERROR');
   }
 
   const text = String(template)
@@ -96,7 +97,7 @@ async function handleCustom(sock, msg, sender, userJid, command, entry, argsText
     .replace(/{command}/g, command)
     .replace(/{prefix}/g, config.prefix);
 
-  return replies.reply(sock, msg, sender, text);
+  return formatter.send(sock, msg, sender, command, text, 'RESULT');
 }
 
 async function handleUnknown(sock, msg, sender, command) {
@@ -107,7 +108,7 @@ async function handleUnknown(sock, msg, sender, command) {
     text += `\n\nDid you mean: ${suggestionText}`;
   }
 
-  await replies.reply(sock, msg, sender, text);
+  await formatter.send(sock, msg, sender, command || 'unknown', text, 'ERROR');
 }
 
 module.exports = { routeCommand };

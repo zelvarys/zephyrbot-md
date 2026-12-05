@@ -4,6 +4,7 @@ const duoGames = require('../commands/gameCommands/duoGames');
 const wordGames = require('../services/games/wordGames');
 const eyeGame = require('../services/games/eyeGame');
 const reactions = require('../utils/messageReactions');
+const formatter = require('../utils/commandFormat');
 
 const REACTIVE_GAMES = ['trivia', 'riddle', 'wordScramble', 'flag', 'anagram', 'wordle', 'wordchain', 'eye'];
 const SLOW_GAMES = ['hangman', 'riddle', 'wordScramble', 'anagram', 'wordle', 'wordchain', 'eye'];
@@ -11,13 +12,21 @@ const SLOW_GAMES = ['hangman', 'riddle', 'wordScramble', 'anagram', 'wordle', 'w
 async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessageId) {
   if (/^[1-9]$/.test(text.trim())) {
     if (tictactoeEngine.ownsReply(sender, userJid, repliedToMessageId)) {
-      await duoGames.handleReply(sock, sender, userJid, msg, text.trim());
+      await duoGames.handleReply(
+        formatter.wrapSocket(sock, 'tictactoe'),
+        sender,
+        userJid,
+        msg,
+        text.trim()
+      );
       return true;
     }
   }
 
   const game = global.activeGames.get(sender);
   if (!game) return false;
+
+  const gameSock = formatter.wrapSocket(sock, game.type);
 
   const chainMatched =
     repliedToMessageId &&
@@ -33,7 +42,7 @@ async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessag
   const result = processGameText(game.type, sender, userJid, text.trim());
   if (!result) return false;
 
-  const sent = await sock.sendMessage(sender, {
+  const sent = await gameSock.sendMessage(sender, {
     text: result.result,
     mentions: result.mention
       ? Array.isArray(result.mention) ? result.mention : [result.mention]

@@ -8,8 +8,8 @@ document generation, media editing, group moderation, and everyday utilities.
 
 ## Features
 
-- **AI:** chat, story generation, translation, text-to-speech, summaries, group
-  moods, and optional automatic chatbot replies.
+- **AI:** chatbot replies, translation, text-to-speech, summaries, and group
+  moods.
 - **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.
@@ -144,20 +144,20 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The menu currently contains
-**296 commands**: all **277 planned commands** plus 19 extra commands that
-remain available after the planned sections.
+**293 commands**: **275 planned commands** plus extra commands that remain
+available after the planned sections.
 
 | Category | Count |
 | --- | ---: |
 | Admin | 30 |
-| AI | 6 |
+| AI | 5 |
 | Bot | 14 |
 | Document | 21 |
 | Downloader | 20 |
 | Adventure | 32 |
 | Fun | 14 |
 | Games | 15 |
-| General | 24 |
+| General | 22 |
 | Group | 35 |
 | Media | 7 |
 | Media Editor | 17 |
@@ -165,12 +165,12 @@ remain available after the planned sections.
 | Search | 4 |
 | Tools | 14 |
 
-The 19 extras are:
+The extra commands include:
 
-- AI: `ask`, `story`, `mood`
+- AI: `chatbot`, `mood`
 - Downloader: `download`, `song`, `youtube`, `facebook`
 - Games: `games`, `game`, `bombshell`, `cluster`
-- General: `reveal`, `register`, `feedback`
+- General: `register`, `feedback`
 - Owner: `groups`, `delete`
 - Tools: `compress`, `qrcode`, `crypto`
 

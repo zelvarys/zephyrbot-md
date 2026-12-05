@@ -1,7 +1,7 @@
 // Mood-specific persona lines injected into AI prompts. Users set their
 // mood via !mood. Default is chill. Only the chatbot path uses these —
-// command paths like ask and story run without a persona so the answer
-// is never coloured by a group's mood.
+// provider command paths run without a persona so the answer is never
+// coloured by a group's mood.
 
 const MOOD_PERSONAS = {
   roast: 'You have a sharp, roastful, and sarcastic personality. Be witty, punchy, and a little mean without crossing into cruelty. Casual and conversational, never formal.',

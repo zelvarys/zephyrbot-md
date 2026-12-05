@@ -12,7 +12,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - Phase 3: complete.
 - Phase 4: complete.
 - Phase 5: complete.
-- Command coverage: all 277 planned commands plus 19 extras, 296 registered.
+- Command coverage: all 275 planned commands plus extras, 293 registered.
 
 ## Goals
 
@@ -39,7 +39,7 @@ full planned menu, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- 296 registered commands across 15 menu categories.
+- 293 registered commands across 15 menu categories.
 - Source is a deliberate hybrid: newer feature modules are TypeScript, while
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
@@ -134,7 +134,7 @@ Destructive commands are owner-only and require confirmation.
 
 ## Risks and mitigations
 
-- **Scope:** 277 commands is large. Phases keep each change reviewable.
+- **Scope:** 275 commands is large. Phases keep each change reviewable.
 - **Third-party APIs:** unreliable or key-gated. Commands fail with a short,
   friendly message and never expose provider details.
 - **Termux constraints:** limited memory and disk. Prefer built-in Node APIs and

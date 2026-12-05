@@ -1,8 +1,11 @@
 const lobbyState = require('../utils/lobbyState');
+const formatter = require('../utils/commandFormat');
 
 async function routeLobby(sock, msg, text, sender, userJid) {
   const lobby = global.gameLobbies.get(sender);
   if (!lobby) return false;
+
+  sock = formatter.wrapSocket(sock, lobby.gameType);
 
   const trimmed = text.trim().toLowerCase();
 

@@ -1,7 +1,7 @@
 {
   "name": "zephyrbot-md",
   "version": "2.1.0",
-  "description": "Multi-feature WhatsApp bot packed with AI and creative features, games, user system, media downloads, utilities and more",
+  "description": "ZephyrBot MD — a multi-feature WhatsApp bot with AI, games, user systems, media downloads, utilities and more.",
   "main": "dist/index.js",
   "scripts": {
     "start": "node -r ts-node/register/transpile-only index.ts",
