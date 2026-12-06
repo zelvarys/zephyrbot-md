@@ -1,6 +1,5 @@
 const { Boom } = require('@hapi/boom');
 const { DisconnectReason } = require('@whiskeysockets/baileys');
-const readline = require('readline');
 const config = require('../config');
 const messageRouter = require('../routing/messageRouter');
 const state = require('../utils/stateHelpers');
@@ -221,17 +220,7 @@ async function requestPairing(sock, bot) {
 }
 
 function askPhoneNumber() {
-  return new Promise((resolve) => {
-    const rl = readline.createInterface({
-      input: process.stdin,
-      output: process.stdout
-    });
-
-    rl.question('Enter phone number (digits only, with country code):\n', (answer) => {
-      rl.close();
-      resolve(answer.replace(/\D/g, ''));
-    });
-  });
+  return Promise.resolve(String(config.botNumber || '').replace(/\D/g, ''));
 }
 
 async function sendOnlineNotification(sock) {
