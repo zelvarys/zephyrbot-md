@@ -51,7 +51,6 @@ JavaScript. Modules export a definition or an array of definitions:
 ```ts
 module.exports = {
   name: 'ping',
-  aliases: ['p'],
   category: 'General',
   description: 'Measure bot latency',
   usage: 'ping',
@@ -71,8 +70,8 @@ A module may also export an array of definitions. Several category modules
 group related commands in one file; the registry flattens arrays automatically.
 
 The `compat.*` modules under each category are thin adapters that register
-current flat command modules such as `aiCommands`, `userCommands`, and
-`mediaCommands` with the registry. They are not a previous bot version.
+current flat command modules such as `aiCommands` and `userCommands` with the
+registry. They are not a previous bot version.
 
 ### Handler context
 
@@ -99,14 +98,15 @@ friendly message. Unexpected errors are caught by the router.
 - Recursively loads `.ts` and `.js` command modules from `src/commands`
   (compiled `.js` files in `dist`).
 - Skips files that do not export `name` and `handler`.
-- Registers the primary name and every alias.
+- Registers the primary name and any declared alias. Only `menu` has one
+  (`help`).
 - Detects duplicate names and aliases.
-- Exposes `get(name)`, `all()`, `byCategory()`, and `menuCategories()`.
+- Exposes `get(name)`, `all()`, `menuCategories()`, `getCommandNames()`, and
+  `getProblems()`.
 
-Categories are ordered by `src/config/menuOrder.ts`, which mirrors the planned
-menu layout. Commands inside a category are
-sorted by `order`, then by name. Commands without `order` fall to the end
-alphabetically.
+Categories follow `CATEGORY_ORDER` in the registry. Commands inside a category
+are sorted by `src/config/menuOrder.ts`, then by `order`, then by name.
+Unlisted commands fall to the end alphabetically.
 
 ## Permissions
 
@@ -161,7 +161,7 @@ Storage is calculated with `fs.statfsSync`. Uptime comes from the bot instance.
 
 1. Create the module under the correct category.
 2. Fill in metadata and `handler`.
-3. Add aliases if needed.
+3. Do not add aliases; only `menu` declares `help`.
 4. Add a reaction emoji in `appConstants.commandReactions` if desired.
 5. Add content JSON under `content/` when the command needs static data.
 6. Run the registry smoke check.
@@ -193,7 +193,7 @@ src/
   models/         JSON persistence
   utils/          shared helpers
   types/          shared TypeScript types
-  config/         environment, constants, aliases
+  config/         environment, constants, menu order
 content/          static game, fun, and economy data
 data/             runtime state, gitignored
 docs/             project documentation

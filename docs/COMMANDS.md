@@ -6,11 +6,7 @@ implemented.
 Legend:
 
 - `[x]` working today
-- `[~]` partially covered by an existing command or alias
 - `[ ]` planned
-
-Existing commands that are not in the planned menu are listed at the end. They
-remain available unless removed.
 
 ## Admin
 
@@ -57,6 +53,7 @@ warnings. `smart` lets the chatbot answer all text messages in that group.
 ## AI
 
 - [x] codex
+- [x] mood
 - [x] deepseek
 - [x] claude
 
@@ -73,7 +70,6 @@ daily AI quota as the other AI commands.
 - [x] delvar
 - [x] react
 - [x] reload
-- [x] mod
 - [x] cmdreact
 - [x] fancy
 - [x] getvar
@@ -97,7 +93,6 @@ Custom commands are created with `/setcmd` and can use `{args}`, `{user}`,
 - [x] compy
 - [x] csv
 - [x] diary
-- [x] doc
 - [x] excel
 - [x] html
 - [x] html2img
@@ -108,8 +103,7 @@ Custom commands are created with `/setcmd` and can use `{args}`, `{user}`,
 - [x] vcf
 - [x] word
 
-`doc` creates a Word-compatible `.doc`, `word` creates `.docx`, and `excel`
-creates `.xlsx`. `pdf`, `ics`, `vcf`, `zip`, `json`, `xml`, and `csv` generate
+`word` creates `.docx` and `excel` creates `.xlsx`. `pdf`, `ics`, `vcf`, `zip`, `json`, `xml`, and `csv` generate
 files without third-party document libraries. `getfile`, `zip`, and `collage`
 download URLs; `collage` accepts up to four images. `chart`, `table`, and
 `html2img` render through `rsvg-convert`, falling back to an SVG document.
@@ -132,13 +126,12 @@ to extract text or QR content from a replied image.
 - [x] tiktok
 - [x] twitter
 - [x] yt
-- [x] ytmp4
 - [x] yturld
 
-`play`, `fb`, and `yt` are dedicated commands now, while the older `song`,
-`facebook`, and `youtube` names remain as extras. `reddit` uses the generic
-`yt-dlp` media path. `apk` downloads open-source packages from F-Droid.
-`spotify` resolves track links and downloads matching audio.
+`play`, `fb`, and `yt` are dedicated commands. `tiktok`, `reddit`, and the
+other platform names each have their own command. `apk` downloads an Android
+app by name or package, and `spotify` downloads matching audio for a track
+link.
 
 ## Adventure
 
@@ -176,8 +169,7 @@ to extract text or QR content from a replied image.
 - [x] work
 
 The economy uses `src/models/economyModel.js` and `content/economy.json`.
-`profile` and `leaderboard` remain backed by `userModel` points, while `rank`
-combines user level/XP with economy net worth.
+`profile`, `leaderboard`, and `rank` use economy wallet and bank balances.
 
 ## Fun
 
@@ -209,15 +201,22 @@ combines user level/XP with economy net worth.
 - [x] wyr
 - [x] wordle
 - [x] tictactoe
+- [x] bombshell
+- [x] cluster
+- [x] flag
+- [x] scramble
 
-`hangman`, `numguess`, `riddle`, and `trivia` are dedicated commands now and
-share the same engines as `game <type>`. `anagram`, `wordle`, and `wordchain`
-run as dedicated games, and `hint` works with the active game.
+Every game is its own command. Solo games include `hangman`, `numguess`,
+`riddle`, `trivia`, `anagram`, `wordle`, `wordchain`, `flag`, and `scramble`.
+`tictactoe`, `bombshell`, and `cluster` cover multiplayer and lobby games, and
+`hint` works with the active game.
 
 ## General
 
 - [x] addnote
 - [x] afk
+- [x] feedback
+- [x] register
 - [x] chatbot
 - [x] delnote
 - [x] gcstatus
@@ -225,18 +224,15 @@ run as dedicated games, and `hint` works with the active game.
 - [x] vvp
 - [x] getnote
 - [x] getpp
-- [x] getppp
 - [x] listnote
 - [x] menu
 - [x] owner
 - [x] ping
 - [x] quoted
 - [x] repost
-- [x] runtime
 - [x] sprem
 - [x] sticker
 - [x] url
-- [x] uptime
 
 ## Group
 
@@ -246,7 +242,6 @@ run as dedicated games, and `hint` works with the active game.
 - [x] creategc
 - [x] delgdesc
 - [x] delgpp
-- [x] device
 - [x] emojimix
 - [x] ephemeral
 - [x] exit
@@ -262,7 +257,6 @@ run as dedicated games, and `hint` works with the active game.
 - [x] listoffline
 - [x] listonline
 - [x] lockgc
-- [x] membertag
 - [x] pair
 - [x] pin
 - [x] setgoodbye
@@ -318,7 +312,6 @@ run as dedicated games, and `hint` works with the active game.
 - [x] ban
 - [x] block
 - [x] blocklist
-- [x] bot
 - [x] broadcast
 - [x] callink
 - [x] chatbotdm
@@ -353,9 +346,8 @@ run as dedicated games, and `hint` works with the active game.
 Owner toggles are persisted in `data/bot_settings.json`. `install` and
 `uninstall` call npm, `update` runs `git pull --ff-only`, and `shell` runs the
 provided command on the host. `poststory`, `save`, and `savestatus` require a
-replied media message. `del` deletes a replied bot message; the older `delete`
-command remains available. `bot` is now the owner info command, while the
-chatbot toggle keeps the `chat` alias.
+replied media message. `del` deletes a replied bot message. Owner details are
+available from `owner`.
 
 ## Search
 
@@ -367,6 +359,8 @@ chatbot toggle keeps the `chat` alias.
 ## Tools
 
 - [x] base64
+- [x] compress
+- [x] crypto
 - [x] clearchat
 - [x] location
 - [x] ip
@@ -374,24 +368,7 @@ chatbot toggle keeps the `chat` alias.
 - [x] encode
 - [x] hash
 - [x] password
+- [x] qrcode
 - [x] translate
 - [x] morse
 - [x] urlencode
-
-## Developers
-
-- [ ] Zelvarys
-- [ ] Resolute
-
-Informational section only.
-
-## Existing commands outside the planned menu
-
-These are implemented today and registered under the categories shown:
-
-- AI: `chatbot`, `mood`
-- Downloader: `download`, `song`, `youtube`, `facebook`
-- Games: `games`, `game`, `bombshell`, `cluster`
-- General: `register`, `feedback`
-- Owner: `delete`, `groups`
-- Tools: `compress`, `qrcode`, `crypto`

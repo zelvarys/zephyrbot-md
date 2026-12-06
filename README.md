@@ -17,7 +17,7 @@ document generation, media editing, group moderation, and everyday utilities.
   eye test, word chain, Wordle, would-you-rather, tic-tac-toe, bombshell, and
   cluster.
 - **Downloader:** YouTube, TikTok, Facebook, Reddit, Twitter/X, Pinterest,
-  Threads, SoundCloud, Spotify metadata, CapCut, Google Drive, F-Droid APKs,
+  Threads, SoundCloud, Spotify metadata, CapCut, Google Drive, Android apps,
   and GitHub repositories.
 - **Documents:** PDF, Word, Excel, JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts,
   tables, collages, HTML-to-image, text extraction, and diary entries.
@@ -87,8 +87,10 @@ Copy `.env.example` to `.env` and fill in:
 - `OWNER_NUMBER` - owner phone number, digits only with country code
 - `OWNER_LID` - owner WhatsApp LID, if your account delivers LIDs
 - `BOT_NAME` - bot display name
+- `BOT_NUMBER` - bot phone number used for pairing
 - `BOT_PREFIX` - command prefix, usually `/`
 - `BOT_HOST` - optional menu host label
+- `DEVELOPERS` - comma-separated names for the menu's Developers section
 - `GEMINI_API_KEY_1` through `_5` - at least one is required
 - `DAILY_AI_LIMIT` - max AI requests per user per day
 
@@ -131,7 +133,7 @@ src/
   models/           JSON persistence
   utils/            Shared helpers
   types/            Shared TypeScript types
-  config/           Environment, constants, aliases
+  config/           Environment, constants, menu order
 content/            Static game, fun, and economy content
 data/               Runtime state, gitignored
 assets/             Bot image
@@ -143,36 +145,26 @@ dist/               Compiled output, gitignored
 
 ## Commands
 
-Type `/menu` or `/help` to see the full menu. The menu currently contains
-**293 commands**: **275 planned commands** plus extra commands that remain
-available after the planned sections.
+Type `/menu` or `/help` to see the full menu. The bot currently registers
+**278 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
 | Admin | 30 |
 | AI | 5 |
-| Bot | 14 |
-| Document | 21 |
-| Downloader | 20 |
+| Bot | 13 |
+| Document | 20 |
+| Downloader | 15 |
 | Adventure | 32 |
 | Fun | 14 |
 | Games | 15 |
-| General | 22 |
-| Group | 35 |
+| General | 19 |
+| Group | 33 |
 | Media | 7 |
 | Media Editor | 17 |
-| Owner | 43 |
+| Owner | 40 |
 | Search | 4 |
 | Tools | 14 |
-
-The extra commands include:
-
-- AI: `chatbot`, `mood`
-- Downloader: `download`, `song`, `youtube`, `facebook`
-- Games: `games`, `game`, `bombshell`, `cluster`
-- General: `register`, `feedback`
-- Owner: `groups`, `delete`
-- Tools: `compress`, `qrcode`, `crypto`
 
 ## Data and persistence
 
