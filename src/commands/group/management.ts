@@ -6,8 +6,13 @@ const groupHelpers = require('../../utils/groupHelpers');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
 
-function missing(ctx: CommandContext, usage: string) {
-  return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
+function missing(ctx: CommandContext, usage: string, options: any = {}) {
+  return replies.reply(
+    ctx.sock,
+    ctx.msg,
+    ctx.sender,
+    replies.missingInput(usage, config.prefix, options)
+  );
 }
 
 function failed(ctx: CommandContext, reason?: string) {
@@ -89,7 +94,7 @@ const inviteCommand: CommandDefinition = {
 const approvalCommand: CommandDefinition = {
   name: 'approval',
   category: 'Group',
-  description: 'Turn join approval on or off',
+  description: 'Requires admin approval before new members can join.',
   usage: 'approval <on|off>',
   adminOnly: true,
   groupOnly: true,
@@ -97,7 +102,23 @@ const approvalCommand: CommandDefinition = {
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
 
-    if (setting === null) return missing(ctx, 'approval <on|off>');
+    if (setting === null) {
+      let current = 'UNKNOWN';
+
+      try {
+        const metadata = await ctx.sock.groupMetadata(ctx.sender);
+        current = metadata?.joinApprovalMode ? 'ON' : 'OFF';
+      } catch (err) {
+        // Keep status unknown if metadata is unavailable.
+      }
+
+      return missing(ctx, 'approval on/off', {
+        command: 'approval',
+        label: 'STATUS',
+        fields: { Status: current },
+        description: 'Requires admin approval before new members can join.'
+      });
+    }
 
     try {
       await ctx.sock.groupJoinApprovalMode(ctx.sender, setting ? 'on' : 'off');
@@ -196,12 +217,7 @@ const creategcCommand: CommandDefinition = {
     const unique = [...new Set(participants.map((jid) => String(jid)))];
 
     if (unique.length === 0) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.invalidInput('Mention at least one person to add to the group.')
-      );
+      return missing(ctx, 'creategc <name> <@user>');
     }
 
     try {
@@ -428,12 +444,23 @@ const setgppCommand: CommandDefinition = {
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
-    if (!media || media.type !== 'image') {
+    if (!media) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.invalidInput('Reply to an image to use as the group picture.')
+        replies.missingInput('setgpp', config.prefix, {
+          body: 'Reply to the image you want to use.'
+        })
+      );
+    }
+
+    if (media.type !== 'image') {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('That is not an image.')
       );
     }
 

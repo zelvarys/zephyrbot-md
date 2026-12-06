@@ -1,7 +1,5 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
-const os = require('os');
-const fs = require('fs');
 const crypto = require('crypto');
 
 const config = require('../../config');
@@ -23,17 +21,6 @@ function failed(ctx: CommandContext, reason?: string) {
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function formatBytes(bytes: number): string {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  let value = bytes;
-  let index = 0;
-  while (value >= 1024 && index < units.length - 1) {
-    value /= 1024;
-    index++;
-  }
-  return `${value.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
 async function groupParticipants(ctx: CommandContext) {
@@ -71,17 +58,6 @@ const tagallCommand: CommandDefinition = {
   groupOnly: true,
   order: 30,
   handler: (ctx) => sendTagged(ctx, (ctx.fullText || '').trim() || 'Attention everyone!', false)
-};
-
-const membertagCommand: CommandDefinition = {
-  name: 'membertag',
-  category: 'Group',
-  description: 'Mention every member with a message',
-  usage: 'membertag [message]',
-  adminOnly: true,
-  groupOnly: true,
-  order: 31,
-  handler: (ctx) => sendTagged(ctx, (ctx.fullText || '').trim() || 'Hello everyone!', false)
 };
 
 const hidetagCommand: CommandDefinition = {
@@ -141,7 +117,9 @@ const pinCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.invalidInput('Reply to the message you want to pin.')
+        replies.missingInput('pin', config.prefix, {
+          body: 'Reply to the message you want to pin.'
+        })
       );
     }
 
@@ -448,12 +426,23 @@ const transcribeCommand: CommandDefinition = {
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
-    if (!media || (media.type !== 'audio' && media.type !== 'video')) {
+    if (!media) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.invalidInput('Reply to an audio or video message to transcribe.')
+        replies.missingInput('transcribe', config.prefix, {
+          body: 'Reply to the audio or video message you want to transcribe.'
+        })
+      );
+    }
+
+    if (media.type !== 'audio' && media.type !== 'video') {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('That is not an audio or video message.')
       );
     }
 
@@ -497,46 +486,6 @@ const transcribeCommand: CommandDefinition = {
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
-  }
-};
-
-const deviceCommand: CommandDefinition = {
-  name: 'device',
-  category: 'Group',
-  description: 'Show bot device and runtime information',
-  usage: 'device',
-  order: 42,
-  handler: async (ctx) => {
-    let storage = 'Unknown';
-
-    try {
-      const stats = fs.statfsSync(process.cwd());
-      const total = stats.blocks * stats.bsize;
-      const free = stats.bfree * stats.bsize;
-      storage = `${formatBytes(total - free)} / ${formatBytes(total)} used`;
-    } catch (err) {
-      // Storage is optional.
-    }
-
-    const memory = `${formatBytes(os.totalmem() - os.freemem())} / ${formatBytes(os.totalmem())} used`;
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      [
-        `*${config.botName} device*`,
-        `Host: ${os.hostname()}`,
-        `Platform: ${os.platform()} ${os.arch()}`,
-        `Node: ${process.version}`,
-        `CPU: ${os.cpus()?.length || 'Unknown'} cores`,
-        `Memory: ${memory}`,
-        `Storage: ${storage}`,
-        `System uptime: ${Math.floor(os.uptime() / 3600)}h`,
-        `Process uptime: ${Math.floor(process.uptime() / 3600)}h ${Math.floor((process.uptime() % 3600) / 60)}m`,
-        `PID: ${process.pid}`
-      ].join('\n')
-    );
   }
 };
 
@@ -693,7 +642,6 @@ const scanurlCommand: CommandDefinition = {
 
 module.exports = [
   tagallCommand,
-  membertagCommand,
   hidetagCommand,
   tagadminCommand,
   pinCommand,
@@ -704,7 +652,6 @@ module.exports = [
   pairCommand,
   vcfgenCommand,
   transcribeCommand,
-  deviceCommand,
   emojimixCommand,
   scanurlCommand
 ];
