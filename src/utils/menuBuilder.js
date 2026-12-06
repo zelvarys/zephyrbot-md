@@ -3,8 +3,6 @@ const os = require('os');
 const config = require('../config');
 const registry = require('../core/commandRegistry');
 
-const DEVELOPERS = ['Zelvarys', 'Resolute'];
-
 function toGigabytes(bytes) {
   return (bytes / (1024 ** 3)).toFixed(1);
 }
@@ -86,7 +84,7 @@ function buildCategorySection(category, commands) {
 }
 
 function buildDevelopersSection() {
-  const lines = DEVELOPERS.map((name) => `║│ ✰ ${name}`);
+  const lines = config.developers.map((name) => `║│ ✰ ${name}`);
   return buildSection('DEVELOPERS', lines);
 }
 
@@ -101,7 +99,7 @@ function buildMenu() {
     sections.push(buildCategorySection(entry.category, entry.commands));
   }
 
-  sections.push(buildDevelopersSection());
+  if (config.developers.length > 0) sections.push(buildDevelopersSection());
 
   return sections.join('\n\n');
 }

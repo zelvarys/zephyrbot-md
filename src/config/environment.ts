@@ -5,9 +5,11 @@ require('dotenv').config();
 const required = [
   'OWNER_NUMBER',
   'BOT_NAME',
+  'BOT_NUMBER',
   'BOT_PREFIX',
   'BOT_VERSION',
-  'BOT_REPOSITORY_URL'
+  'BOT_REPOSITORY_URL',
+  'DAILY_AI_LIMIT'
 ];
 
 const missing = required.filter((key) => !process.env[key]);
@@ -30,6 +32,13 @@ if (geminiApiKeys.length === 0) {
   process.exit(1);
 }
 
+const dailyAiLimit = Number.parseInt(process.env.DAILY_AI_LIMIT, 10);
+
+if (!Number.isInteger(dailyAiLimit) || dailyAiLimit < 1) {
+  console.error('❌ DAILY_AI_LIMIT must be a positive integer.');
+  process.exit(1);
+}
+
 module.exports = {
   ownerNumber: process.env.OWNER_NUMBER,
   ownerLid: process.env.OWNER_LID,
@@ -39,12 +48,17 @@ module.exports = {
   ownerGithub: process.env.OWNER_GITHUB,
   ownerCountry: process.env.OWNER_COUNTRY,
   botName: process.env.BOT_NAME,
+  botNumber: process.env.BOT_NUMBER,
   botVersion: process.env.BOT_VERSION,
   botRepositoryUrl: process.env.BOT_REPOSITORY_URL,
   botHost: process.env.BOT_HOST || '',
   prefix: process.env.BOT_PREFIX,
   adminPassword: process.env.ADMIN_PASSWORD,
   geminiApiKeys,
-  dailyAiLimit: parseInt(process.env.DAILY_AI_LIMIT || '', 10) || 30
+  dailyAiLimit,
+  developers: (process.env.DEVELOPERS || '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean)
 };
 export {};
