@@ -180,6 +180,26 @@ const triviaCommand: CommandDefinition = {
     soloGames.trivia(sock, msg, sender, userJid, bot)
 };
 
+const scrambleCommand: CommandDefinition = {
+  name: 'scramble',
+  category: 'Games',
+  description: 'Unscramble a word',
+  usage: 'scramble',
+  order: 20,
+  handler: ({ sock, msg, sender, userJid, bot }) =>
+    soloGames.scramble(sock, msg, sender, userJid, bot)
+};
+
+const flagCommand: CommandDefinition = {
+  name: 'flag',
+  category: 'Games',
+  description: 'Guess the country from its flag',
+  usage: 'flag',
+  order: 21,
+  handler: ({ sock, msg, sender, userJid, bot }) =>
+    soloGames.flag(sock, msg, sender, userJid, bot)
+};
+
 module.exports = [
   anagramCommand,
   eyeCommand,
@@ -190,7 +210,9 @@ module.exports = [
   hangmanCommand,
   numguessCommand,
   riddleCommand,
-  triviaCommand
+  triviaCommand,
+  scrambleCommand,
+  flagCommand
 ];
 
 export {};

@@ -2,26 +2,7 @@ const gameRegistry = require('../gameCommands/registry');
 
 module.exports = [
   {
-    name: 'games',
-    category: 'Games',
-    description: 'List available games',
-    usage: 'games',
-    order: 1,
-    handler: ({ sock, msg, sender }) =>
-      gameRegistry.showGames(sock, msg, sender)
-  },
-  {
-    name: 'game',
-    category: 'Games',
-    description: 'Start a solo game',
-    usage: 'game <type>',
-    order: 2,
-    handler: ({ sock, bot, msg, sender, userJid, args }) =>
-      gameRegistry.startGame(sock, msg, sender, userJid, args, bot)
-  },
-  {
     name: 'bombshell',
-    aliases: ['bs'],
     category: 'Games',
     description: 'Start a bombshell lobby',
     usage: 'bombshell',
@@ -31,7 +12,6 @@ module.exports = [
   },
   {
     name: 'cluster',
-    aliases: ['cl'],
     category: 'Games',
     description: 'Start a cluster lobby',
     usage: 'cluster',
@@ -41,7 +21,6 @@ module.exports = [
   },
   {
     name: 'tictactoe',
-    aliases: ['ttt'],
     category: 'Games',
     description: 'Play tic-tac-toe',
     usage: 'tictactoe start|bot|end',

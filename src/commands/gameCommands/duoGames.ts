@@ -1,13 +1,17 @@
 const config = require('../../config');
 const engine = require('../../services/games/tictactoeEngine');
 const mentions = require('../../utils/mentionHelpers');
+const replies = require('../../utils/replyHelpers');
 
 async function start(sock, msg, sender, userJid, args) {
   const mentioned = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid;
 
   if (!mentioned || !mentioned.length) {
     return sock.sendMessage(sender, {
-      text: '❌ Mention a friend to play with!\n*Usage:* !ttt start @mention'
+      text: replies.missingInput('tictactoe start <@mention>', config.prefix, {
+        command: 'tictactoe',
+        description: 'Play tic-tac-toe against a friend.'
+      })
     }, { quoted: msg });
   }
 
