@@ -3,7 +3,6 @@ const userCommands = require('../userCommands');
 module.exports = [
   {
     name: 'profile',
-    aliases: ['me'],
     category: 'Adventure',
     description: 'Show a user profile',
     usage: 'profile [@user]',
@@ -13,7 +12,6 @@ module.exports = [
   },
   {
     name: 'leaderboard',
-    aliases: ['lb', 'top'],
     category: 'Adventure',
     description: 'Show the points leaderboard',
     usage: 'leaderboard [count]',

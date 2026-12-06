@@ -51,38 +51,6 @@ const getppCommand: CommandDefinition = {
   }
 };
 
-const getpppCommand: CommandDefinition = {
-  name: 'getppp',
-  category: 'General',
-  description: 'Get the group profile picture',
-  groupOnly: true,
-  order: 34,
-  handler: async ({ sock, msg, sender }: CommandContext) => {
-    const url = await fetchProfilePicture(sock, sender);
-
-    if (!url) {
-      return replies.reply(
-        sock,
-        msg,
-        sender,
-        replies.invalidInput('This group does not have a profile picture available.')
-      );
-    }
-
-    const name = global.groupData?.[sender]?.name || 'Group';
-
-    try {
-      return await sock.sendMessage(
-        sender,
-        { image: { url }, caption: `*Group Picture*\n${name}` },
-        { quoted: msg }
-      );
-    } catch (err) {
-      return replies.reply(sock, msg, sender, url);
-    }
-  }
-};
-
 const vvCommand: CommandDefinition = {
   name: 'vv',
   category: 'General',
@@ -207,4 +175,4 @@ const spremCommand: CommandDefinition = {
   }
 };
 
-module.exports = [getppCommand, getpppCommand, vvCommand, vvpCommand, spremCommand];
+module.exports = [getppCommand, vvCommand, vvpCommand, spremCommand];

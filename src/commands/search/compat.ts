@@ -4,7 +4,6 @@ const weatherCmd = require('../utilityCommands/weather');
 module.exports = [
   {
     name: 'define',
-    aliases: ['dict', 'meaning'],
     category: 'Search',
     description: 'Look up a word definition',
     usage: 'define <word>',
@@ -14,7 +13,6 @@ module.exports = [
   },
   {
     name: 'weather',
-    aliases: ['forecast'],
     category: 'Search',
     description: 'Check the weather for a city',
     usage: 'weather <city>',

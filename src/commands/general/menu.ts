@@ -4,7 +4,7 @@ const { buildMenu } = require('../../utils/menuBuilder');
 
 module.exports = {
   name: 'menu',
-  aliases: ['help', 'h'],
+  aliases: ['help'],
   category: 'General',
   description: 'Show all available commands',
   usage: 'menu',

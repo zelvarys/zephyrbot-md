@@ -6,7 +6,6 @@ const userCommands = require('../userCommands');
 module.exports = [
   {
     name: 'translate',
-    aliases: ['tr'],
     category: 'Tools',
     description: 'Translate a replied message to English',
     usage: 'translate (reply to a message)',
@@ -25,7 +24,6 @@ module.exports = [
   },
   {
     name: 'qrcode',
-    aliases: ['qr'],
     category: 'Tools',
     description: 'Generate a QR code',
     usage: 'qrcode <text>',

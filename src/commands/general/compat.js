@@ -5,7 +5,6 @@ const otherCommands = require('../otherCommands');
 module.exports = [
   {
     name: 'sticker',
-    aliases: ['s'],
     category: 'General',
     description: 'Create a sticker from media',
     usage: 'sticker (reply to media)',
@@ -42,7 +41,6 @@ module.exports = [
   },
   {
     name: 'owner',
-    aliases: ['info', 'dev'],
     category: 'General',
     description: 'Show owner contact information',
     usage: 'owner',
