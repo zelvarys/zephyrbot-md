@@ -4,6 +4,7 @@ const translationEngine = require('../services/ai/translationEngine');
 const ttsEngine = require('../services/media/textToSpeechEngine');
 const botState = require('../models/botStateModel');
 const ownerChecker = require('../utils/ownerChecker');
+const replies = require('../utils/replyHelpers');
 
 const SERVICE_UNAVAILABLE = '⚠️ AI service is currently unavailable. Please try again in a few moments.';
 
@@ -15,11 +16,11 @@ async function translate(sock, msg, sender, userJid, args) {
 
   if (!quoted) {
     return sock.sendMessage(sender, {
-      text: `✧ *TRANSLATION*
-┌─⊶
-│ Reply with ${config.prefix}translate
-│ I'll translate it to English.
-└─────────────⊶`
+      text: replies.missingInput('translate', config.prefix, {
+        command: 'translate',
+        description: 'Translates the message you reply to into English.',
+        body: 'Reply to the message you want translated.'
+      })
     }, { quoted: msg });
   }
 
@@ -59,11 +60,10 @@ async function translate(sock, msg, sender, userJid, args) {
 async function tts(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
-      text: `✧ *TEXT TO SPEECH*
-┌─⊶
-│ *Usage:* ${config.prefix}tts <text>
-│ *Example:* ${config.prefix}tts ZephyrBot is Peak
-└─────────────⊶`
+      text: replies.missingInput('tts <text>', config.prefix, {
+        command: 'tts',
+        description: 'Converts text into spoken audio.'
+      })
     }, { quoted: msg });
   }
 
@@ -131,28 +131,27 @@ async function summary(sock, msg, sender, userJid, args) {
 // -------------------- chatbot --------------------
 
 async function chatbot(sock, msg, sender, userJid, args) {
+  const status = botState.isChatbotEnabled();
+  const missing = () => replies.missingInput('chatbot on/off', config.prefix, {
+    command: 'chatbot',
+    label: 'STATUS',
+    fields: { Status: status ? 'ON' : 'OFF' },
+    description: 'Replies automatically in chats.'
+  });
+
   if (args.length === 0) {
-    const status = botState.isChatbotEnabled();
-    return sock.sendMessage(sender, {
-      text: `✧ *CHATBOT MODE*
-┌─⊶
-│ *Status:* ${status ? '✅ Active' : '❌ Inactive'}
-│ *Usage:* ${config.prefix}chatbot on/off
-└─────────────⊶`
-    }, { quoted: msg });
+    return sock.sendMessage(sender, { text: missing() }, { quoted: msg });
   }
 
   const action = args[0].toLowerCase();
 
   if (action !== 'on' && action !== 'off') {
-    return sock.sendMessage(sender, {
-      text: `❌ Invalid subcommand!\n*Usage:* ${config.prefix}chatbot on/off`
-    }, { quoted: msg });
+    return sock.sendMessage(sender, { text: missing() }, { quoted: msg });
   }
 
   if (!ownerChecker.isOwner(userJid)) {
     return sock.sendMessage(sender, {
-      text: '❌ Only the bot owner can toggle chatbot mode!'
+      text: '❌ Only the bot owner can change chatbot mode.'
     }, { quoted: msg });
   }
 
@@ -184,28 +183,22 @@ async function mood(sock, msg, sender, userJid, args) {
     }, { quoted: msg });
   }
 
+  const current = botState.getMood(sender);
+  const missing = () => replies.missingInput('mood roast/chill', config.prefix, {
+    command: 'mood',
+    label: 'STATUS',
+    fields: { Mood: describeMood(current) },
+    description: 'Sets how the chatbot talks in this group.'
+  });
+
   if (!args.length) {
-    const current = botState.getMood(sender);
-    return sock.sendMessage(sender, {
-      text: `✧ *GROUP AI MOOD*
-┌─⊶
-│ *Current:* ${describeMood(current)}
-│
-│ *Options:*
-│ • roast — sharp and sarcastic
-│ • chill — laid-back and friendly
-│
-│ *Usage:* ${config.prefix}mood <roast/chill>
-└─────────────⊶`
-    }, { quoted: msg });
+    return sock.sendMessage(sender, { text: missing() }, { quoted: msg });
   }
 
   const selected = args[0].toLowerCase();
 
   if (!config.moods.includes(selected)) {
-    return sock.sendMessage(sender, {
-      text: `❌ Invalid mood! Choose one of: ${config.moods.join(', ')}`
-    }, { quoted: msg });
+    return sock.sendMessage(sender, { text: missing() }, { quoted: msg });
   }
 
   const ok = botState.setMood(sender, selected);
