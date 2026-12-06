@@ -7,8 +7,13 @@ const groupSettings = require('../../models/groupSettingsModel');
 const permissions = require('../../core/permissions');
 const moderation = require('../../services/groupModeration');
 
-function missing(ctx: CommandContext, usage: string) {
-  return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
+function missing(ctx: CommandContext, usage: string, options: any = {}) {
+  return replies.reply(
+    ctx.sock,
+    ctx.msg,
+    ctx.sender,
+    replies.missingInput(usage, config.prefix, options)
+  );
 }
 
 function failed(ctx: CommandContext, reason?: string) {
@@ -43,19 +48,28 @@ function isProtected(ctx: CommandContext, jid: string): boolean {
 function antiToggle(
   name: string,
   label: string,
-  flag: string
+  flag: string,
+  description: string
 ): CommandDefinition {
   return {
     name,
     category: 'Admin',
-    description: `Toggle ${label}`,
+    description,
     usage: `${name} <on|off>`,
     adminOnly: true,
     groupOnly: true,
     handler: async (ctx) => {
       const setting = groupHelpers.onOff(ctx.args[0]);
 
-      if (setting === null) return missing(ctx, `${name} <on|off>`);
+      if (setting === null) {
+        const current = Boolean(settings(ctx)[flag]);
+        return missing(ctx, `${name} on/off`, {
+          command: name,
+          label: 'STATUS',
+          fields: { Status: current ? 'ON' : 'OFF' },
+          description
+        });
+      }
 
       setSettings(ctx, { [flag]: setting });
 
@@ -69,19 +83,19 @@ function antiToggle(
   };
 }
 
-const antibegCommand = antiToggle('antibeg', 'Anti-begging', 'antibeg');
-const antibotCommand = antiToggle('antibot', 'Anti-bot', 'antibot');
-const antideleteCommand = antiToggle('antidelete', 'Anti-delete', 'antidelete');
-const antieditCommand = antiToggle('antiedit', 'Anti-edit', 'antiedit');
-const antigameCommand = antiToggle('antigame', 'Anti-game', 'antigame');
-const antilinkCommand = antiToggle('antilink', 'Anti-link', 'antilink');
-const antiscamCommand = antiToggle('antiscam', 'Anti-scam', 'antiscam');
-const antispamCommand = antiToggle('antispam', 'Anti-spam', 'antispam');
-const antistickerCommand = antiToggle('antisticker', 'Anti-sticker', 'antisticker');
-const antitagCommand = antiToggle('antitag', 'Anti-mass-tag', 'antitag');
-const antivideoCommand = antiToggle('antivideo', 'Anti-video', 'antivideo');
-const antivvCommand = antiToggle('antivv', 'Anti-view-once', 'antivv');
-const antivnCommand = antiToggle('antivn', 'Anti-voice-note', 'antivn');
+const antibegCommand = antiToggle('antibeg', 'Anti-begging', 'antibeg', 'Stops repeated begging messages.');
+const antibotCommand = antiToggle('antibot', 'Anti-bot', 'antibot', 'Removes messages that look like bot commands.');
+const antideleteCommand = antiToggle('antidelete', 'Anti-delete', 'antidelete', 'Restores messages that members delete.');
+const antieditCommand = antiToggle('antiedit', 'Anti-edit', 'antiedit', 'Reports messages that are edited.');
+const antigameCommand = antiToggle('antigame', 'Anti-game', 'antigame', 'Removes game commands from the group.');
+const antilinkCommand = antiToggle('antilink', 'Anti-link', 'antilink', 'Removes links sent by non-admin members.');
+const antiscamCommand = antiToggle('antiscam', 'Anti-scam', 'antiscam', 'Removes messages that look like scams.');
+const antispamCommand = antiToggle('antispam', 'Anti-spam', 'antispam', 'Removes repeated or flooding messages.');
+const antistickerCommand = antiToggle('antisticker', 'Anti-sticker', 'antisticker', 'Deletes stickers sent by non-admin members.');
+const antitagCommand = antiToggle('antitag', 'Anti-mass-tag', 'antitag', 'Removes messages that mention too many members.');
+const antivideoCommand = antiToggle('antivideo', 'Anti-video', 'antivideo', 'Removes videos sent by non-admin members.');
+const antivvCommand = antiToggle('antivv', 'Anti-view-once', 'antivv', 'Removes view-once messages.');
+const antivnCommand = antiToggle('antivn', 'Anti-voice-note', 'antivn', 'Removes voice notes sent by non-admin members.');
 
 const banwordCommand: CommandDefinition = {
   name: 'banword',
@@ -275,7 +289,7 @@ const demoteallCommand: CommandDefinition = {
 const eventsCommand: CommandDefinition = {
   name: 'events',
   category: 'Admin',
-  description: 'Toggle welcome and goodbye event messages',
+  description: 'Sends welcome and goodbye messages.',
   usage: 'events <on|off>',
   adminOnly: true,
   groupOnly: true,
@@ -283,12 +297,12 @@ const eventsCommand: CommandDefinition = {
     const setting = groupHelpers.onOff(ctx.args[0]);
 
     if (setting === null) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `Group events are currently *${settings(ctx).events === false ? 'off' : 'on'}*.`
-      );
+      return missing(ctx, 'events on/off', {
+        command: 'events',
+        label: 'STATUS',
+        fields: { Status: settings(ctx).events === false ? 'OFF' : 'ON' },
+        description: 'Sends welcome and goodbye messages.'
+      });
     }
 
     setSettings(ctx, { events: setting });
@@ -304,7 +318,7 @@ const eventsCommand: CommandDefinition = {
 const hyperCommand: CommandDefinition = {
   name: 'hyper',
   category: 'Admin',
-  description: 'Toggle all anti-features at once',
+  description: 'Turns on every anti-feature for the group.',
   usage: 'hyper <on|off>',
   adminOnly: true,
   groupOnly: true,
@@ -313,12 +327,12 @@ const hyperCommand: CommandDefinition = {
 
     if (setting === null) {
       const enabled = moderation.ANTI_FLAGS.every((flag: string) => settings(ctx)[flag] === true);
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `Hyper moderation is currently *${enabled ? 'on' : 'off'}*.`
-      );
+      return missing(ctx, 'hyper on/off', {
+        command: 'hyper',
+        label: 'STATUS',
+        fields: { Status: enabled ? 'ON' : 'OFF' },
+        description: 'Turns on every anti-feature for the group.'
+      });
     }
 
     const patch: Record<string, boolean> = { hyper: setting };
@@ -549,7 +563,7 @@ const promoteCommand: CommandDefinition = {
 const smartCommand: CommandDefinition = {
   name: 'smart',
   category: 'Admin',
-  description: 'Toggle AI replies to all group messages',
+  description: 'Lets the chatbot answer all group messages.',
   usage: 'smart <on|off>',
   adminOnly: true,
   groupOnly: true,
@@ -557,12 +571,12 @@ const smartCommand: CommandDefinition = {
     const setting = groupHelpers.onOff(ctx.args[0]);
 
     if (setting === null) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `Smart group replies are currently *${settings(ctx).smart === true ? 'on' : 'off'}*.`
-      );
+      return missing(ctx, 'smart on/off', {
+        command: 'smart',
+        label: 'STATUS',
+        fields: { Status: settings(ctx).smart === true ? 'ON' : 'OFF' },
+        description: 'Lets the chatbot answer all group messages.'
+      });
     }
 
     setSettings(ctx, { smart: setting });
