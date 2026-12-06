@@ -6,9 +6,15 @@ const botState = require('../../models/botStateModel');
 const permissions = require('../../core/permissions');
 const registry = require('../../core/commandRegistry');
 const groupHelpers = require('../../utils/groupHelpers');
+const formatter = require('../../utils/commandFormat');
 
-function missing(ctx: CommandContext, usage: string) {
-  return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
+function missing(ctx: CommandContext, usage: string, options: any = {}) {
+  return replies.reply(
+    ctx.sock,
+    ctx.msg,
+    ctx.sender,
+    replies.missingInput(usage, config.prefix, options)
+  );
 }
 
 function failed(ctx: CommandContext, reason?: string) {
@@ -30,7 +36,14 @@ const anticallCommand: CommandDefinition = {
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
 
-    if (setting === null) return missing(ctx, 'anticall <on|off>');
+    if (setting === null) {
+      return missing(ctx, 'anticall on/off', {
+        command: 'anticall',
+        label: 'STATUS',
+        fields: { Status: global.anticall ? 'ON' : 'OFF' },
+        description: 'Rejects incoming calls automatically.'
+      });
+    }
 
     botState.setAnticall(setting);
     return replies.reply(
@@ -52,7 +65,14 @@ const autoreactCommand: CommandDefinition = {
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
 
-    if (setting === null) return missing(ctx, 'autoreact <on|off>');
+    if (setting === null) {
+      return missing(ctx, 'autoreact on/off', {
+        command: 'autoreact',
+        label: 'STATUS',
+        fields: { Status: global.autoreact ? 'ON' : 'OFF' },
+        description: 'Reacts to incoming messages automatically.'
+      });
+    }
 
     botState.setAutoreact(setting);
     return replies.reply(
@@ -79,7 +99,11 @@ const cdxCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `*Command index*\n${registry.getCommandNames().length} commands loaded.\nTry ${config.prefix}cdx <command>.`
+        formatter.panel('cdx', {
+          description: 'Show details for a command.',
+          body: `${registry.getCommandNames().length} commands are available.`,
+          usage: `${config.prefix}cdx <command>`
+        })
       );
     }
 
@@ -101,14 +125,12 @@ const cdxCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      [
-        `*${config.prefix}${command.name}*`,
-        `Category: ${command.category}`,
-        `Description: ${command.description || 'No description.'}`,
-        `Usage: ${config.prefix}${command.usage}`,
-        `Access: ${access}`,
-        command.aliases.length ? `Aliases: ${command.aliases.join(', ')}` : 'Aliases: none'
-      ].join('\n')
+      formatter.panel(command.name, {
+        label: 'COMMAND',
+        fields: { Category: command.category, Access: access },
+        description: command.description || 'No description.',
+        usage: `${config.prefix}${command.usage}`
+      })
     );
   }
 };
@@ -255,41 +277,11 @@ const listcmdCommand: CommandDefinition = {
   name: 'listcmd',
   category: 'Bot',
   description: 'List custom commands',
-  usage: 'listcmd [all|<category>]',
+  usage: 'listcmd',
   order: 9,
   handler: async (ctx) => {
-    registry.loadAll();
-    const filter = (ctx.args[0] || '').toLowerCase();
-
-    if (filter === 'all') {
-      const names = registry.getCommandNames().sort();
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `*Built-in commands* (${names.length})\n${names.map((name) => `• ${config.prefix}${name}`).join('\n')}`
-      );
-    }
-
-    if (filter) {
-      const matches = registry
-        .all()
-        .filter((command: any) => command.category.toLowerCase() === filter);
-
-      if (matches.length === 0) return failed(ctx, 'No commands were found in that category.');
-
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `*${matches[0].category}* (${matches.length})\n${matches
-          .map((command: any) => `• ${config.prefix}${command.name}`)
-          .join('\n')}`
-      );
-    }
-
     const custom = botState.listCustomCommands();
-    const names = Object.keys(custom);
+    const names = Object.keys(custom).sort();
 
     if (names.length === 0) {
       return replies.reply(
@@ -360,30 +352,6 @@ const reloadCommand: CommandDefinition = {
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
-  }
-};
-
-const modCommand: CommandDefinition = {
-  name: 'mod',
-  category: 'Bot',
-  description: 'Set the bot mode',
-  usage: 'mod <public|private>',
-  ownerOnly: true,
-  order: 12,
-  handler: async (ctx) => {
-    const mode = (ctx.args[0] || '').toLowerCase();
-
-    if (mode !== 'public' && mode !== 'private') {
-      return missing(ctx, 'mod <public|private>');
-    }
-
-    botState.setMode(mode);
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✅ Bot mode is now *${mode.toUpperCase()}*.`
-    );
   }
 };
 
@@ -465,7 +433,6 @@ module.exports = [
   listcmdCommand,
   reactCommand,
   reloadCommand,
-  modCommand,
   cmdreactCommand,
   fancyCommand
 ];
