@@ -1,5 +1,7 @@
 const ownerChecker = require('../../utils/ownerChecker');
 const state = require('../../utils/stateHelpers');
+const config = require('../../config');
+const replies = require('../../utils/replyHelpers');
 
 // !delete — reply to a bot message to delete it. Owner only.
 async function handle(sock, msg, sender, userJid) {
@@ -8,7 +10,10 @@ async function handle(sock, msg, sender, userJid) {
 
   if (!repliedToId) {
     return sock.sendMessage(sender, {
-      text: "❌ Reply to the bot's message you want to delete!"
+      text: replies.missingInput('del (reply to a bot message)', config.prefix, {
+        command: 'del',
+        description: 'Delete a message sent by the bot.'
+      })
     }, { quoted: msg });
   }
 

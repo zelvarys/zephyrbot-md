@@ -1,15 +1,15 @@
 const config = require('../../config');
 const weatherClient = require('../../services/external/weatherClient');
+const replies = require('../../utils/replyHelpers');
 
 // !weather <city>
 async function handle(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
-      text: `✧ *WEATHER*
-┌─⊶
-│ *Usage:* ${config.prefix}weather <city>
-│ *Example:* ${config.prefix}weather Lagos
-└─────────────⊶`
+      text: replies.missingInput('weather <city>', config.prefix, {
+        command: 'weather',
+        description: 'Shows current weather and the forecast for a city.'
+      })
     }, { quoted: msg });
   }
 

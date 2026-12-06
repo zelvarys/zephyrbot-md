@@ -3,6 +3,7 @@ const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const mediaProcessing = require('../../services/media/mediaProcessing');
 const { formatBytes } = require('../../utils/formatHelpers');
+const replies = require('../../utils/replyHelpers');
 
 async function handle(sock, msg, sender) {
   const ctx = msg.message?.extendedTextMessage?.contextInfo;
@@ -15,12 +16,10 @@ async function handle(sock, msg, sender) {
 
   if (!hasMedia) {
     return sock.sendMessage(sender, {
-      text: `✧ *FILE COMPRESSOR*
-┌─⊶ *Usage:*
-│ Reply to any image/video with
-│ ${config.prefix}compress
-└─────────────⊶
-▸ Reduces size by 50-80%`
+      text: replies.missingInput('compress (reply to an image or video)', config.prefix, {
+        command: 'compress',
+        description: 'Shrinks an image or video by 50–80%.'
+      })
     }, { quoted: msg });
   }
 

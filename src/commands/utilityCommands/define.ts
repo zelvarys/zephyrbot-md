@@ -1,15 +1,15 @@
 const config = require('../../config');
 const dictionary = require('../../services/external/dictionaryClient');
+const replies = require('../../utils/replyHelpers');
 
 // !define <word>
 async function handle(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
-      text: `✧ *DICTIONARY*
-┌─⊶
-│ *Usage:* ${config.prefix}define <word>
-│ *Example:* ${config.prefix}define serendipity
-└─────────────⊶`
+      text: replies.missingInput('define <word>', config.prefix, {
+        command: 'define',
+        description: 'Looks up the meaning of a word.'
+      })
     }, { quoted: msg });
   }
 

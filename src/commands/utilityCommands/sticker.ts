@@ -2,6 +2,7 @@ const config = require('../../config');
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const mediaProcessing = require('../../services/media/mediaProcessing');
+const replies = require('../../utils/replyHelpers');
 
 async function handle(sock, msg, sender) {
   const ctx = msg.message?.extendedTextMessage?.contextInfo;
@@ -9,11 +10,11 @@ async function handle(sock, msg, sender) {
 
   if (!quoted) {
     return sock.sendMessage(sender, {
-      text: `✧ *STICKER MAKER*
-┌─⊶
-│ Reply to an image or video with
-│ ${config.prefix}sticker or ${config.prefix}s
-└─────────────⊶`
+      text: replies.missingInput('sticker', config.prefix, {
+        command: 'sticker',
+        description: 'Turns an image or video into a sticker.',
+        body: 'Reply to the image or video you want to convert.'
+      })
     }, { quoted: msg });
   }
 

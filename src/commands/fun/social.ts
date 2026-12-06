@@ -104,7 +104,10 @@ const shipCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('ship <name> or ship <name1> | <name2>', config.prefix)
+        replies.missingInput(
+          ['ship <name>', 'ship <name1> | <name2>'],
+          config.prefix
+        )
       );
     }
 

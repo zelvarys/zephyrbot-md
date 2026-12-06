@@ -1,15 +1,14 @@
 const config = require('../../config');
 const mediaProcessing = require('../../services/media/mediaProcessing');
+const replies = require('../../utils/replyHelpers');
 
 async function handle(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
-      text: `✧ *QR CODE GENERATOR*
-┌─⊶ *Examples:*
-│ ${config.prefix}qrcode https://google.com
-│ ${config.prefix}qrcode Hello World
-└─────────────⊶
-▸ *Usage:* ${config.prefix}qrcode <text/url>`
+      text: replies.missingInput('qrcode text/url', config.prefix, {
+        command: 'qrcode',
+        description: 'Create a QR code from text or a link.'
+      })
     }, { quoted: msg });
   }
 

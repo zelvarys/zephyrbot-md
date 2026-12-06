@@ -159,7 +159,10 @@ const urlCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('url (reply to media) or url <link>', config.prefix)
+        replies.missingInput(
+          ['url (reply to media)', 'url <link>'],
+          config.prefix
+        )
       );
     }
 
