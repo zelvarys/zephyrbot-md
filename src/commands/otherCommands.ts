@@ -1,7 +1,7 @@
 const os = require('os');
 const config = require('../config');
 const formatter = require('../utils/commandFormat');
-const { formatUptime } = require('../utils/formatHelpers');
+const { formatBytes, formatUptime } = require('../utils/formatHelpers');
 
 async function ping(sock, msg, sender) {
   const start = Date.now();
@@ -39,10 +39,30 @@ async function ping(sock, msg, sender) {
 }
 
 function collectSystemInfo() {
+  let storage = 'Unknown';
+
+  try {
+    const stats = require('fs').statfsSync(process.cwd());
+    const total = stats.bsize * stats.blocks;
+    const free = stats.bsize * stats.bfree;
+    storage = `${formatBytes(total - free)} / ${formatBytes(total)} used`;
+  } catch (err) {
+    // Storage is optional on some platforms.
+  }
+
+  const memory = `${formatBytes(os.totalmem() - os.freemem())} / ${formatBytes(os.totalmem())} used`;
+  const load = os.loadavg().map((value) => value.toFixed(2)).join(', ');
+
   return {
+    host: os.hostname(),
     platform: os.platform(),
     arch: os.arch(),
     type: os.type(),
+    cpuCores: os.cpus()?.length || 'Unknown',
+    memory,
+    storage,
+    load,
+    hostUptimeSeconds: Math.floor(os.uptime()),
     nodeVersion: process.version,
     v8Version: process.versions.v8,
     processUptimeSeconds: Math.floor(process.uptime())
@@ -64,12 +84,18 @@ async function stats(sock, sender) {
 
   const body = [
     '*SYSTEM*',
+    `*Host:* ${sys.host}`,
     `*Platform:* ${sys.platform} ${sys.arch}`,
     `*OS:* ${sys.type}`,
+    `*CPU:* ${sys.cpuCores} cores`,
+    `*Memory:* ${sys.memory}`,
+    `*Storage:* ${sys.storage}`,
+    `*Load:* ${sys.load}`,
+    `*Host Uptime:* ${formatUptime(sys.hostUptimeSeconds * 1000)}`,
     `*Node.js:* ${sys.nodeVersion}`,
     `*V8 Engine:* ${sys.v8Version}`,
     '*Environment:* Termux',
-    `*Process Uptime:* ${sys.processUptimeSeconds}s`,
+    `*Process Uptime:* ${formatUptime(sys.processUptimeSeconds * 1000)}`,
     '',
     '*ACTIVITY*',
     `*Messages:* ${s.messagesReceived}`,
@@ -80,7 +106,8 @@ async function stats(sock, sender) {
     '',
     '*STATUS*',
     `*Status:* ${bot.isConnected ? 'Connected ✅' : 'Disconnected ❌'}`,
-    `*Online Since:* ${bot.onlineSince ? new Date(bot.onlineSince).toLocaleTimeString() : 'Offline'}`
+    `*Online Since:* ${bot.onlineSince ? new Date(bot.onlineSince).toLocaleTimeString() : 'Offline'}`,
+    `*PID:* ${process.pid}`
   ].join('\n');
 
   await sock.sendMessage(sender, {
