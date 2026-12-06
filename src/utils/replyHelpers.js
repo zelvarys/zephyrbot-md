@@ -1,15 +1,41 @@
 // Central user-facing replies. Keep failures short, friendly, and free of
 // provider names, stack traces, and raw API errors.
 
+const formatter = require('./commandFormat');
+
 const UNAVAILABLE = "I couldn't process that right now. Please try again later.";
 
 function unavailable() {
   return UNAVAILABLE;
 }
 
-function missingInput(usage, prefix = '/') {
-  if (!usage) return 'I need a little more information to do that.';
-  return `I need a little more information. Try ${prefix}${usage}`;
+function commandDescription(command) {
+  try {
+    const registry = require('../core/commandRegistry');
+    return registry.get(command)?.description || '';
+  } catch (err) {
+    return '';
+  }
+}
+
+function missingInput(usage, prefix = '/', options = {}) {
+  const values = (Array.isArray(usage) ? usage : [usage])
+    .map((item) => String(item || '').trim())
+    .filter(Boolean);
+  const first = values[0] || '';
+  const command = options.command || first.split(/\s+/)[0].replace(/^[!/]/, '') || 'command';
+  const usageLine = values.map((item) => `${prefix}${item}`);
+
+  return formatter.panel(command, {
+    label: options.label || 'USAGE',
+    fields: options.fields || {},
+    body: options.body || '',
+    description:
+      options.description ||
+      commandDescription(command) ||
+      'Use this command with one of the forms below.',
+    usage: usageLine
+  });
 }
 
 function invalidInput(reason) {

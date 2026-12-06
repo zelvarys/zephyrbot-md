@@ -54,13 +54,89 @@ function inferLabel(text) {
 function format(command, text, label) {
   const value = normalizeLegacy(text);
   if (!value || value.startsWith('❒══')) return value;
-  return `${title(command, label || inferLabel(value))}\n${value}`;
+  return `${title(command, label || inferLabel(value))}\n\n${value}`;
+}
+
+const LITERAL_USAGE_OPTIONS = new Set([
+  'on', 'off', 'enable', 'disable', 'enabled', 'disabled', 'true', 'false',
+  'public', 'private', 'add', 'remove', 'del', 'delete', 'list', 'start',
+  'end', 'bot', 'clear', 'reset', 'show', 'set', 'kick', 'warn', 'mute',
+  'unmute', 'promote', 'demote', 'approve', 'reject', 'accept', 'decline',
+  'open', 'close', 'lock', 'unlock', 'yes', 'no', 'encode', 'decode',
+  'all', 'max', 'stop', 'play', 'pause', 'next', 'prev', 'roast', 'chill'
+]);
+
+function formatUsageOption(option) {
+  const value = String(option || '').trim();
+  if (!value) return '';
+  if (LITERAL_USAGE_OPTIONS.has(value.toLowerCase())) return value;
+  if (/^\d+[a-zA-Z]+$/.test(value)) return value;
+  return `<${value}>`;
+}
+
+function expandAngle(text) {
+  const match = text.match(/<([^<>]*)>/);
+
+  if (!match || !match[1].includes('|')) {
+    return [text];
+  }
+
+  const index = text.indexOf(match[0]);
+  const head = text.slice(0, index);
+  const tail = text.slice(index + match[0].length);
+
+  return match[1]
+    .split('|')
+    .map((option) => option.trim())
+    .filter(Boolean)
+    .flatMap((option) => expandAngle(`${head}${formatUsageOption(option)}${tail}`));
+}
+
+function expandUsage(text) {
+  const optional = text.match(/\[([^\[\]]*)\]/);
+
+  if (optional) {
+    const index = text.indexOf(optional[0]);
+    const head = text.slice(0, index);
+    const tail = text.slice(index + optional[0].length);
+    const inner = optional[1].trim();
+
+    return [
+      ...expandUsage(`${head}${tail}`),
+      ...expandUsage(`${head}<${inner}>${tail}`)
+    ];
+  }
+
+  return expandAngle(text);
 }
 
 function usageLines(usage) {
   if (!usage) return [];
   const values = Array.isArray(usage) ? usage : [usage];
-  return values.map((line) => String(line).trim()).filter(Boolean);
+  const lines = [];
+
+  for (const value of values) {
+    for (const expanded of expandUsage(String(value).trim())) {
+      const tokens = expanded.split(/\s+/).filter(Boolean);
+      const index = tokens.findIndex((token) => /^[a-zA-Z]+\/[a-zA-Z]+$/.test(token));
+      const variants = index === -1
+        ? [tokens]
+        : tokens[index]
+            .split('/')
+            .map((option) => [
+              ...tokens.slice(0, index),
+              formatUsageOption(option),
+              ...tokens.slice(index + 1)
+            ]);
+
+      for (const variant of variants) {
+        const line = variant.join(' ').trim();
+        if (line && !lines.includes(line)) lines.push(line);
+      }
+    }
+  }
+
+  return lines;
 }
 
 function panel(command, options = {}) {
@@ -72,27 +148,30 @@ function panel(command, options = {}) {
     usage = ''
   } = options;
 
-  const lines = [title(command, label)];
+  const content = [];
 
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined || value === null || value === '') continue;
-    lines.push(`*${key}:* ${value}`);
+    content.push(`*${key}:* ${value}`);
   }
 
   if (description) {
-    lines.push('', String(description).trim());
+    if (content.length) content.push('');
+    content.push(String(description).trim());
   }
 
   if (body) {
-    lines.push('', String(body).trim());
+    if (content.length) content.push('');
+    content.push(String(body).trim());
   }
 
   const usageBlock = usageLines(usage);
   if (usageBlock.length) {
-    lines.push('', '*Usage:*', ...usageBlock);
+    if (content.length) content.push('');
+    content.push('*Usage:*', ...usageBlock);
   }
 
-  return normalizeLegacy(lines.join('\n'));
+  return normalizeLegacy([title(command, label), '', ...content].join('\n'));
 }
 
 function wrapSocket(sock, command) {
