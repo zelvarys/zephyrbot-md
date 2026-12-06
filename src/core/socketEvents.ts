@@ -1,6 +1,5 @@
 const { Boom } = require('@hapi/boom');
 const { DisconnectReason } = require('@whiskeysockets/baileys');
-const readline = require('readline');
 const config = require('../config');
 const messageRouter = require('../routing/messageRouter');
 const state = require('../utils/stateHelpers');
@@ -110,7 +109,7 @@ async function handleConnectionUpdate(sock, bot, update) {
     const registered = sock.authState.creds.registered;
     console.log(`🔗 Socket connecting (registered: ${registered})`);
 
-    if (!registered && !bot.pairingRequested) {
+    if (!registered && !bot.pairingRequested && !bot.pairingFailed) {
       await requestPairing(sock, bot);
     }
     return;
@@ -173,6 +172,11 @@ function handleConnectionClose(sock, bot, lastDisconnect) {
 
   const alreadyRegistered = sock.authState.creds.registered;
 
+  if (!alreadyRegistered && bot.pairingFailed) {
+    console.log('❌ Pairing failed. Not retrying automatically; fix auth and restart the bot.');
+    return;
+  }
+
   if (!alreadyRegistered && bot.pairingCodeShown) {
     console.log('🔄 Reconnecting (waiting for pairing code)...');
     setTimeout(() => bot.connect(), 3000);
@@ -216,22 +220,12 @@ async function requestPairing(sock, bot) {
     bot.pairingCodeShown = true;
   } catch (err) {
     console.error('❌ Pairing request failed:', (err as Error).message);
-    bot.pairingRequested = false;
+    bot.pairingFailed = true;
   }
 }
 
 function askPhoneNumber() {
-  return new Promise((resolve) => {
-    const rl = readline.createInterface({
-      input: process.stdin,
-      output: process.stdout
-    });
-
-    rl.question('Enter phone number (digits only, with country code):\n', (answer) => {
-      rl.close();
-      resolve(answer.replace(/\D/g, ''));
-    });
-  });
+  return Promise.resolve(String(config.botNumber || '').replace(/\D/g, ''));
 }
 
 async function sendOnlineNotification(sock) {
