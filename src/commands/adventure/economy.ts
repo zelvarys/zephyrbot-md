@@ -1021,7 +1021,7 @@ const rankCommand: CommandDefinition = {
   usage: 'rank',
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
-    const rank = userModel.getUserRank(ctx.userJid);
+    const rank = economy.getRank(ctx.userJid);
 
     return replies.reply(
       ctx.sock,

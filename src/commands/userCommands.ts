@@ -1,8 +1,10 @@
 const config = require('../config');
 const userModel = require('../models/userModel');
+const economy = require('../models/economyModel');
 const cryptoClient = require('../services/external/cryptoClient');
 const jid = require('../utils/jidHelpers');
 const { getTierName, getLevelProgress } = require('../utils/formatHelpers');
+const replies = require('../utils/replyHelpers');
 
 // -------------------- profile --------------------
 
@@ -11,9 +13,11 @@ async function profile(sock, msg, sender, userJid) {
   const targetJid = mentioned && mentioned.length ? mentioned[0] : userJid;
 
   const user = userModel.getUser(targetJid);
-  const rank = userModel.getUserRank(targetJid);
+  const balance = economy.get(targetJid);
+  const rank = economy.getRank(targetJid);
   const tier = getTierName(user.level);
   const { progress, nextLevelXp, bar } = getLevelProgress(user.xp);
+  const netWorth = balance.wallet + balance.bank;
 
   const text = `✧ *USER PROFILE*
 ╒═══════════════════╕
@@ -21,10 +25,16 @@ async function profile(sock, msg, sender, userJid) {
 ┌─⊶ *BASIC INFO*
 │ *Name:* ${user.username}
 │ *Tier:* ${tier}
-│ *Global Rank:* #${rank}
+│ *Economy Rank:* #${rank}
 │ *Level:* ${user.level} (${progress}% to next)
 │
 │ ${bar}
+└─────────────⊶
+
+┌─⊶ *ECONOMY*
+│ *Wallet:* ${economy.formatAmount(balance.wallet)}
+│ *Bank:* ${economy.formatAmount(balance.bank)}
+│ *Net Worth:* ${economy.formatAmount(netWorth)}
 └─────────────⊶
 
 ┌─⊶ *STATISTICS*
@@ -50,9 +60,9 @@ async function leaderboard(sock, msg, sender, args) {
   let limit = args[0] ? parseInt(args[0]) : 10;
   if (limit > 100) limit = 100;
 
-  const users = userModel.getLeaderboard(limit);
+  const users = economy.getLeaderboard(limit);
 
-  let text = `✧ *LEADERBOARD*
+  let text = `✧ *ECONOMY LEADERBOARD*
 ╒═══════════════════╕
 
 `;
@@ -64,9 +74,7 @@ async function leaderboard(sock, msg, sender, args) {
     else if (index === 2) prefix = '🥉';
     else prefix = `#${index + 1}.`;
 
-    const tier = getTierName(user.level);
-
-    text += `${prefix} ${user.username}\n   Level ${user.level} • ${user.points} points • ${tier}`;
+    text += `${prefix} ${user.username}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
 
     if (index < users.length - 1) {
       text += '\n─────────────────\n';
@@ -85,7 +93,10 @@ async function leaderboard(sock, msg, sender, args) {
 async function register(sock, msg, sender, userJid, args) {
   if (args.length === 0) {
     return sock.sendMessage(sender, {
-      text: `❌ Please provide a username!\n*Usage:* ${config.prefix}register [username]`
+      text: replies.missingInput('register <username>', config.prefix, {
+        command: 'register',
+        description: 'Creates your profile username.'
+      })
     }, { quoted: msg });
   }
 
@@ -125,7 +136,11 @@ async function register(sock, msg, sender, userJid, args) {
 async function crypto(sock, msg, sender, userJid, args) {
   if (args.length === 0) {
     return sock.sendMessage(sender, {
-      text: `✧ *CRYPTO PRICES*\n\n*Usage:* ${config.prefix}crypto <coin>\n*Supported:* ${config.supportedCryptos.join(', ')}`
+      text: replies.missingInput('crypto <coin>', config.prefix, {
+        command: 'crypto',
+        fields: { Supported: config.supportedCryptos.join(', ') },
+        description: 'Shows the current price of a cryptocurrency.'
+      })
     }, { quoted: msg });
   }
 
@@ -179,11 +194,10 @@ ${changeEmoji} *24h Change:* ${change}%
 async function feedback(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
-      text: `✧ *FEEDBACK SYSTEM*
-┌─⊶
-│ *Usage:* ${config.prefix}feedback <message>
-│ Send suggestions or bug reports
-└─────────────⊶`
+      text: replies.missingInput('feedback <message>', config.prefix, {
+        command: 'feedback',
+        description: 'Sends a suggestion or bug report to the owner.'
+      })
     }, { quoted: msg });
   }
 

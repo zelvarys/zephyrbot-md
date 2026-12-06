@@ -150,6 +150,35 @@ function total(jid) {
   return user.wallet + user.bank;
 }
 
+
+function balanceOf(data) {
+  const wallet = typeof data.wallet === 'number' ? data.wallet : 100;
+  const bank = typeof data.bank === 'number' ? data.bank : 0;
+  return wallet + bank;
+}
+
+function getLeaderboard(limit = 10) {
+  return Object.entries(global.userData || {})
+    .map(([jid, data]) => ({
+      jid,
+      username: data.username || jid.split('@')[0],
+      wallet: typeof data.wallet === 'number' ? data.wallet : 100,
+      bank: typeof data.bank === 'number' ? data.bank : 0,
+      level: Number(data.level) || 1,
+      netWorth: balanceOf(data)
+    }))
+    .sort((a, b) => b.netWorth - a.netWorth)
+    .slice(0, limit);
+}
+
+function getRank(jid) {
+  const sorted = Object.entries(global.userData || {})
+    .sort((a, b) => balanceOf(b[1]) - balanceOf(a[1]));
+
+  const index = sorted.findIndex(([id]) => id === jid);
+  return index >= 0 ? index + 1 : sorted.length + 1;
+}
+
 function parseAmount(value, user, allowAll = true) {
   const text = String(value || '').toLowerCase().trim();
 
@@ -192,6 +221,8 @@ module.exports = {
   clearCooldown,
   formatAmount,
   total,
+  getLeaderboard,
+  getRank,
   parseAmount,
   formatDuration
 };
