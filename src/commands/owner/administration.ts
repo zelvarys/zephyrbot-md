@@ -20,8 +20,13 @@ const deleteCmd = require('../utilityCommands/delete');
 const execPromise = util.promisify(exec);
 const execFilePromise = util.promisify(execFile);
 
-function missing(ctx: CommandContext, usage: string) {
-  return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
+function missing(ctx: CommandContext, usage: string, options: any = {}) {
+  return replies.reply(
+    ctx.sock,
+    ctx.msg,
+    ctx.sender,
+    replies.missingInput(usage, config.prefix, options)
+  );
 }
 
 function failed(ctx: CommandContext, reason?: string) {
@@ -47,19 +52,27 @@ function flagToggle(
   name: string,
   label: string,
   flag: string,
-  order: number
+  order: number,
+  description: string
 ): CommandDefinition {
   return {
     name,
     category: 'Owner',
-    description: `Toggle ${label}`,
+    description,
     usage: `${name} <on|off>`,
     ownerOnly: true,
     order,
     handler: async (ctx) => {
       const setting = groupHelpers.onOff(ctx.args[0]);
 
-      if (setting === null) return missing(ctx, `${name} <on|off>`);
+      if (setting === null) {
+        return missing(ctx, `${name} on/off`, {
+          command: name,
+          label: 'STATUS',
+          fields: { Status: botState.getFlag(flag) ? 'ON' : 'OFF' },
+          description
+        });
+      }
 
       botState.setFlag(flag, setting);
       return replies.reply(
@@ -133,11 +146,11 @@ const allgroupsCommand: CommandDefinition = {
   }
 };
 
-const alwaysonlineCommand = flagToggle('alwaysonline', 'Always online', 'alwaysonline', 3);
-const autoreadCommand = flagToggle('autoread', 'Auto-read', 'autoread', 4);
-const autorecordingCommand = flagToggle('autorecording', 'Auto-recording', 'autorecording', 5);
-const autostatusCommand = flagToggle('autostatus', 'Auto-view statuses', 'autostatus', 6);
-const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 7);
+const alwaysonlineCommand = flagToggle('alwaysonline', 'Always online', 'alwaysonline', 3, 'Keeps the bot marked online.');
+const autoreadCommand = flagToggle('autoread', 'Auto-read', 'autoread', 4, 'Marks incoming messages as read.');
+const autorecordingCommand = flagToggle('autorecording', 'Auto-recording', 'autorecording', 5, 'Shows the recording indicator while replying.');
+const autostatusCommand = flagToggle('autostatus', 'Auto-view statuses', 'autostatus', 6, 'Views new status updates.');
+const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 7, 'Shows the typing indicator while replying.');
 
 const banCommand: CommandDefinition = {
   name: 'ban',
@@ -242,40 +255,6 @@ const blocklistCommand: CommandDefinition = {
   }
 };
 
-const botCommand: CommandDefinition = {
-  name: 'bot',
-  category: 'Owner',
-  description: 'Show bot information',
-  usage: 'bot',
-  ownerOnly: true,
-  order: 11,
-  handler: async (ctx) => {
-    registry.loadAll();
-
-    const uptime = process.uptime();
-    const days = Math.floor(uptime / 86400);
-    const hours = Math.floor((uptime % 86400) / 3600);
-    const minutes = Math.floor((uptime % 3600) / 60);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      [
-        `*${config.botName}*`,
-        `Version: ${config.botVersion}`,
-        `Host: ${os.hostname()}`,
-        `Mode: ${String(global.botMode).toUpperCase()}`,
-        `Prefix: ${config.prefix}`,
-        `Commands: ${registry.getCommandNames().length}`,
-        `Groups: ${Object.keys(global.groupData || {}).length}`,
-        `Uptime: ${days}d ${hours}h ${minutes}m`,
-        `Node: ${process.version}`
-      ].join('\n')
-    );
-  }
-};
-
 const callinkCommand: CommandDefinition = {
   name: 'callink',
   category: 'Owner',
@@ -304,14 +283,21 @@ const callinkCommand: CommandDefinition = {
 const chatbotdmCommand: CommandDefinition = {
   name: 'chatbotdm',
   category: 'Owner',
-  description: 'Toggle chatbot replies in private chats',
+  description: 'Replies to private chats automatically.',
   usage: 'chatbotdm <on|off>',
   ownerOnly: true,
   order: 14,
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
 
-    if (setting === null) return missing(ctx, 'chatbotdm <on|off>');
+    if (setting === null) {
+      return missing(ctx, 'chatbotdm on/off', {
+        command: 'chatbotdm',
+        label: 'STATUS',
+        fields: { Status: botState.isChatbotDmEnabled() ? 'ON' : 'OFF' },
+        description: 'Replies to private chats automatically.'
+      });
+    }
 
     botState.setChatbotDm(setting);
 
@@ -371,12 +357,7 @@ const forwardCommand: CommandDefinition = {
     const info = groupHelpers.contextInfo(ctx.msg);
 
     if (!quoted || !info?.stanzaId) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.invalidInput('Reply to the message you want to forward.')
-      );
+      return missing(ctx, 'forward <number|@user> (reply to a message)');
     }
 
     try {
@@ -502,7 +483,23 @@ const metasecureCommand: CommandDefinition = {
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
 
-    if (setting === null) return missing(ctx, 'metasecure <on|off>');
+    if (setting === null) {
+      let locked = 'UNKNOWN';
+
+      try {
+        const metadata = await ctx.sock.groupMetadata(ctx.sender);
+        locked = metadata?.restrict ? 'ON' : 'OFF';
+      } catch (err) {
+        // Keep status unknown if metadata is unavailable.
+      }
+
+      return missing(ctx, 'metasecure on/off', {
+        command: 'metasecure',
+        label: 'STATUS',
+        fields: { Status: locked },
+        description: 'Locks group info so only admins can edit it.'
+      });
+    }
 
     try {
       await ctx.sock.groupSettingUpdate(ctx.sender, setting ? 'locked' : 'unlocked');
@@ -671,7 +668,7 @@ const reportCommand: CommandDefinition = {
   }
 };
 
-async function saveMedia(ctx: CommandContext, folder: string): Promise<any> {
+async function saveMedia(ctx: CommandContext, folder: string, command: string): Promise<any> {
   const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
   if (!media) {
@@ -679,7 +676,9 @@ async function saveMedia(ctx: CommandContext, folder: string): Promise<any> {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      replies.invalidInput('Reply to a media message to save it.')
+      replies.missingInput(command, config.prefix, {
+        body: 'Reply to the media you want to save.'
+      })
     );
   }
 
@@ -703,21 +702,21 @@ async function saveMedia(ctx: CommandContext, folder: string): Promise<any> {
 const saveCommand: CommandDefinition = {
   name: 'save',
   category: 'Owner',
-  description: 'Save replied media to disk',
+  description: 'Save replied media',
   usage: 'save (reply to media)',
   ownerOnly: true,
   order: 28,
-  handler: (ctx) => saveMedia(ctx, 'saved')
+  handler: (ctx) => saveMedia(ctx, 'saved', 'save')
 };
 
 const savestatusCommand: CommandDefinition = {
   name: 'savestatus',
   category: 'Owner',
-  description: 'Save replied status media to disk',
+  description: 'Save replied status media',
   usage: 'savestatus (reply to media)',
   ownerOnly: true,
   order: 29,
-  handler: (ctx) => saveMedia(ctx, 'status')
+  handler: (ctx) => saveMedia(ctx, 'status', 'savestatus')
 };
 
 const selectCommand: CommandDefinition = {
@@ -839,12 +838,23 @@ const setmenuimageCommand: CommandDefinition = {
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
-    if (!media || media.type !== 'image') {
+    if (!media) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.invalidInput('Reply to an image to use as the menu image.')
+        replies.missingInput('setmenuimage', config.prefix, {
+          body: 'Reply to the image you want to use.'
+        })
+      );
+    }
+
+    if (media.type !== 'image') {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('That is not an image.')
       );
     }
 
@@ -869,12 +879,23 @@ const setppCommand: CommandDefinition = {
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
-    if (!media || media.type !== 'image') {
+    if (!media) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.invalidInput('Reply to an image to use as the profile picture.')
+        replies.missingInput('setpp', config.prefix, {
+          body: 'Reply to the image you want to use.'
+        })
+      );
+    }
+
+    if (media.type !== 'image') {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('That is not an image.')
       );
     }
 
@@ -1046,7 +1067,6 @@ module.exports = [
   unbanCommand,
   blockCommand,
   blocklistCommand,
-  botCommand,
   callinkCommand,
   chatbotdmCommand,
   delppCommand,

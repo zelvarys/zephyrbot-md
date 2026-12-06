@@ -55,63 +55,15 @@ async function broadcastToAllGroups(sock, message) {
   return { success, failed, total: groups.length };
 }
 
-// -------------------- groups --------------------
-
-async function groups(sock, msg, sender) {
-  const groupMap = global.groupData || {};
-  const groupKeys = Object.keys(groupMap);
-
-  if (groupKeys.length === 0) {
-    return sock.sendMessage(sender, {
-      text: '❌ The bot is not in any groups.'
-    }, { quoted: msg });
-  }
-
-  const entries: string[] = [];
-  let totalMembers = 0;
-
-  for (let i = 0; i < groupKeys.length; i++) {
-    const group = groupMap[groupKeys[i]];
-    const memberCount = group.participants ? group.participants.length : 0;
-    totalMembers += memberCount;
-
-    entries.push(
-      `*${i + 1}. ${group.name || 'Unknown Group'}*\n` +
-      `*Members:* ${memberCount}\n` +
-      `*Active:* ${formatRelative(new Date(group.lastActivity))}`
-    );
-  }
-
-  await sock.sendMessage(sender, {
-    text: formatter.panel('groups', {
-      label: 'LIST',
-      fields: {
-        'Total Groups': groupKeys.length,
-        'Total Members': totalMembers
-      },
-      body: entries.join('\n\n')
-    })
-  }, { quoted: msg });
-}
-
-function formatRelative(date) {
-  const diffMin = Math.floor((Date.now() - date.getTime()) / (1000 * 60));
-
-  if (diffMin < 1) return 'Just now';
-  if (diffMin < 60) return `${diffMin} mins ago`;
-  if (diffMin < 1440) return `${Math.floor(diffMin / 60)} hours ago`;
-  return `${Math.floor(diffMin / 1440)} days ago`;
-}
-
 // -------------------- mode --------------------
 
 async function mode(sock, msg, sender, userJid, args) {
   if (!args.length) {
     return sock.sendMessage(sender, {
       text: formatter.panel('mode', {
-        fields: { Current: botState.getMode().toUpperCase() },
+        fields: { Status: botState.getMode().toUpperCase() },
         description: 'Control who can use the bot.',
-        usage: `${config.prefix}mode <public/private>`
+        usage: [`${config.prefix}mode public`, `${config.prefix}mode private`]
       })
     }, { quoted: msg });
   }
@@ -120,7 +72,12 @@ async function mode(sock, msg, sender, userJid, args) {
 
   if (newMode !== 'public' && newMode !== 'private') {
     return sock.sendMessage(sender, {
-      text: '❌ Invalid mode! Use "public" or "private"'
+      text: formatter.panel('mode', {
+        label: 'STATUS',
+        fields: { Status: botState.getMode().toUpperCase() },
+        description: 'Control who can use the bot.',
+        usage: [`${config.prefix}mode public`, `${config.prefix}mode private`]
+      })
     }, { quoted: msg });
   }
 
@@ -157,7 +114,6 @@ async function restart(sock, msg, sender) {
 
 module.exports = {
   broadcast,
-  groups,
   mode,
   restart
 };
