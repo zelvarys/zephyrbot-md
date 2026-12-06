@@ -370,10 +370,19 @@ const xmlCommand: CommandDefinition = {
   name: 'xml',
   category: 'Document',
   description: 'Convert JSON to XML or format XML text',
-  usage: 'xml <json|xml> (or reply to a file)',
+  usage: 'xml <text>',
   handler: async (ctx) => {
     const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'xml <json|xml> (or reply to a file)');
+    if (!text) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.missingInput('xml <text>', config.prefix, {
+          body: 'Send JSON or XML text, or reply to a file.'
+        })
+      );
+    }
 
     try {
       let output = text;
@@ -514,29 +523,23 @@ const diaryCommand: CommandDefinition = {
   }
 };
 
-const docCommand: CommandDefinition = {
-  name: 'doc',
-  category: 'Document',
-  description: 'Create a Word-compatible .doc file',
-  usage: 'doc <text> (or reply to a text file)',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'doc <text> (or reply to a text file)');
-
-    const html = `<!doctype html><html><head><meta charset="utf-8"></head><body><pre>${documents.escapeXml(text)}</pre></body></html>`;
-
-    return sendDocument(ctx, Buffer.from(html), 'document.doc', 'doc');
-  }
-};
-
 const excelCommand: CommandDefinition = {
   name: 'excel',
   category: 'Document',
   description: 'Create an Excel spreadsheet',
-  usage: 'excel <csv|json> (or reply to a file)',
+  usage: 'excel <text>',
   handler: async (ctx) => {
     const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'excel <csv|json> (or reply to a file)');
+    if (!text) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.missingInput('excel <text>', config.prefix, {
+          body: 'Send CSV or JSON rows, or reply to a file.'
+        })
+      );
+    }
 
     try {
       const rows = parseRows(text);
@@ -588,12 +591,23 @@ const scanCommand: CommandDefinition = {
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
-    if (!media || media.type !== 'image') {
+    if (!media) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.invalidInput('Reply to an image to scan.')
+        replies.missingInput('scan', config.prefix, {
+          body: 'Reply to the image you want to scan.'
+        })
+      );
+    }
+
+    if (media.type !== 'image') {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('That is not an image.')
       );
     }
 
@@ -640,10 +654,19 @@ const tableCommand: CommandDefinition = {
   name: 'table',
   category: 'Document',
   description: 'Create a table image from rows',
-  usage: 'table <csv|json> (or reply to a file)',
+  usage: 'table <text>',
   handler: async (ctx) => {
     const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'table <csv|json> (or reply to a file)');
+    if (!text) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.missingInput('table <text>', config.prefix, {
+          body: 'Send CSV or JSON rows, or reply to a file.'
+        })
+      );
+    }
 
     try {
       const rows = parseRows(text);
@@ -701,7 +724,6 @@ module.exports = [
   compyCommand,
   csvCommand,
   diaryCommand,
-  docCommand,
   excelCommand,
   htmlCommand,
   html2imgCommand,
