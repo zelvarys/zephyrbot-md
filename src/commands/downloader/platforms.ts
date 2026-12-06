@@ -5,7 +5,6 @@ const replies = require('../../utils/replyHelpers');
 const ytdlp = require('../../services/media/ytdlpRunner');
 const musicDownloader = require('../../services/media/musicDownloader');
 const { getJson, getText } = require('../../services/external/httpClient');
-const mediaCommands = require('../mediaCommands');
 
 function formatDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return 'Unknown';
@@ -76,21 +75,6 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
     { quoted: ctx.msg }
   );
 }
-
-const ytmp4Command: CommandDefinition = {
-  name: 'ytmp4',
-  category: 'Downloader',
-  description: 'Download a YouTube video',
-  usage: 'ytmp4 <url>',
-  order: 10,
-  handler: async (ctx) => {
-    const url = readUrl(ctx, 'ytmp4 <url>');
-    if (!url) return missing(ctx, 'ytmp4 <url>');
-
-    const result = await ytdlp.downloadVideo(url);
-    return sendResult(ctx, result, 'YouTube Video');
-  }
-};
 
 const yturldCommand: CommandDefinition = {
   name: 'yturld',
@@ -287,59 +271,102 @@ const gitcloneCommand: CommandDefinition = {
   }
 };
 
+const APKPURE_HEADERS = {
+  'user-agent': 'APKPure/3.20.77 (Linux; Android 13)',
+  'Ual-Access-Businessid': 'projecta',
+  'Ual-Access-ProjectA': '{"device_info":{"os_ver":"33"}}'
+};
+
+function collectApkApps(value: any, apps: any[] = []): any[] {
+  if (!value || typeof value !== 'object') return apps;
+
+  if (value.package_name && value.title) {
+    apps.push(value);
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) collectApkApps(item, apps);
+  } else {
+    for (const item of Object.values(value)) collectApkApps(item, apps);
+  }
+
+  return apps;
+}
+
 const apkCommand: CommandDefinition = {
   name: 'apk',
   category: 'Downloader',
-  description: 'Download an open-source APK from F-Droid',
-  usage: 'apk <app name|package>',
+  description: 'Download an Android app',
+  usage: 'apk <app name|package name>',
   order: 20,
   handler: async (ctx) => {
     const query = (ctx.fullText || '').trim();
 
-    if (!query) return missing(ctx, 'apk <app name|package>');
+    if (!query) return missing(ctx, 'apk <app name|package name>');
 
-    let packageName = query;
+    let packageName = query.includes('.') ? query : '';
+    let appTitle = query;
 
-    if (!/^[a-zA-Z0-9._]+$/.test(query) || !query.includes('.')) {
-      const search = await getText(
-        `https://search.f-droid.org/?q=${encodeURIComponent(query)}&lang=en`
+    if (!packageName) {
+      const search = await getJson(
+        `https://tapi.pureapk.com/v3/search_query_new?key=${encodeURIComponent(query)}&hl=en-US&page=1&search_type=active_search`,
+        { headers: APKPURE_HEADERS, timeout: 15000 }
       );
 
-      if (!search.success || !search.data) {
-        return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
-      }
-
-      const matches = [...String(search.data).matchAll(/\/en\/packages\/([a-zA-Z0-9._]+)/g)]
-        .map((match) => match[1]);
-      const unique = [...new Set(matches)];
+      const apps = collectApkApps(search.success ? search.data : null);
+      const unique = apps.filter(
+        (app, index, list) => list.findIndex((item) => item.package_name === app.package_name) === index
+      );
 
       if (unique.length === 0) {
         return replies.reply(
           ctx.sock,
           ctx.msg,
           ctx.sender,
-          replies.invalidInput('I could not find that app on F-Droid.')
+          replies.invalidInput('I could not find that app.')
         );
       }
 
-      packageName = unique[0];
+      packageName = unique[0].package_name;
+      appTitle = unique[0].title || packageName;
     }
 
-    const info = await getJson(`https://f-droid.org/api/v1/packages/${packageName}`);
+    const versions = await getJson(
+      `https://tapi.pureapk.com/v3/get_app_his_version?package_name=${encodeURIComponent(packageName)}&hl=en`,
+      { headers: APKPURE_HEADERS, timeout: 15000 }
+    );
 
-    if (!info.success || !info.data?.packages?.length) {
+    const list = versions.success ? (versions.data as any)?.version_list : null;
+
+    if (!Array.isArray(list) || list.length === 0) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.invalidInput('I could not find that package on F-Droid.')
+        replies.invalidInput('I could not find that package.')
       );
     }
 
-    const data = info.data as any;
-    const suggested = data.suggestedVersionCode;
-    const version =
-      data.packages.find((entry: any) => entry.versionCode === suggested) || data.packages[0];
+    const latestCode = list.find((entry: any) => entry.asset?.url)?.version_code;
+    const variants = list.filter(
+      (entry: any) => entry.version_code === latestCode && entry.asset?.url
+    );
+
+    const chosen =
+      variants.find((entry: any) => String(entry.asset.type).toUpperCase() === 'APK') ||
+      variants.find((entry: any) => String(entry.asset.type).toUpperCase() === 'XAPK') ||
+      variants[0];
+
+    const declaredSize = Number(chosen.asset.size || 0);
+
+    if (declaredSize > 200 * 1024 * 1024) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('That package is too large to send.')
+      );
+    }
 
     const fetchFn = (globalThis as any).fetch;
 
@@ -347,10 +374,15 @@ const apkCommand: CommandDefinition = {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 120000);
+
     try {
-      const response = await fetchFn(
-        `https://f-droid.org/repo/${packageName}_${version.versionCode}.apk`
-      );
+      const response = await fetchFn(chosen.asset.url, {
+        headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 13)' },
+        redirect: 'follow',
+        signal: controller.signal
+      });
 
       if (!response.ok) {
         return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
@@ -358,27 +390,35 @@ const apkCommand: CommandDefinition = {
 
       const buffer = Buffer.from(await response.arrayBuffer());
 
-      if (buffer.length > 100 * 1024 * 1024) {
+      if (buffer.length > 200 * 1024 * 1024) {
         return replies.reply(
           ctx.sock,
           ctx.msg,
           ctx.sender,
-          replies.invalidInput('That APK is too large.')
+          replies.invalidInput('That package is too large to send.')
         );
       }
+
+      const type = String(chosen.asset.type || 'APK').toLowerCase();
+      const safeTitle = String(chosen.title || appTitle || packageName).replace(/[^\w\s.-]/g, '').trim() || packageName;
 
       return await ctx.sock.sendMessage(
         ctx.sender,
         {
           document: buffer,
-          mimetype: 'application/vnd.android.package-archive',
-          fileName: `${packageName}_${version.versionName}.apk`,
-          caption: `*${packageName}*\nVersion: ${version.versionName}\nSize: ${formatBytes(buffer.length)}`
+          mimetype:
+            type === 'xapk'
+              ? 'application/xapk-package-archive'
+              : 'application/vnd.android.package-archive',
+          fileName: `${safeTitle}_${chosen.version_name}.${type}`,
+          caption: `*${chosen.title || appTitle}*\nPackage: ${packageName}\nVersion: ${chosen.version_name}\nType: ${type.toUpperCase()}\nSize: ${formatBytes(buffer.length)}`
         },
         { quoted: ctx.msg }
       );
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
+    } finally {
+      clearTimeout(timer);
     }
   }
 };
@@ -389,20 +429,66 @@ const playCommand: CommandDefinition = {
   description: 'Download a song by name or URL',
   usage: 'play <name|url>',
   order: 21,
-  handler: ({ sock, msg, sender, userJid, fullText }) =>
-    mediaCommands.song(sock, msg, sender, userJid, fullText)
+  handler: async (ctx) => {
+    const query = (ctx.fullText || '').trim();
+
+    if (!query) return missing(ctx, 'play <name|url>');
+
+    try {
+      const result = await musicDownloader.downloadMusic(query);
+
+      if (!result.success || !result.buffer) {
+        return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
+      }
+
+      const fileName = `${String(result.title || 'audio').replace(/[^\w\s]/gi, '').trim() || 'audio'}.mp3`;
+
+      return ctx.sock.sendMessage(
+        ctx.sender,
+        { audio: result.buffer, mimetype: 'audio/mpeg', fileName, ptt: false },
+        { quoted: ctx.msg }
+      );
+    } catch (err) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('I could not download that song.')
+      );
+    }
+  }
 };
 
 const redditCommand = genericCommand('reddit', 'Download from Reddit', 22);
+
+const tiktokCommand: CommandDefinition = {
+  name: 'tiktok',
+  category: 'Downloader',
+  description: 'Download from TikTok',
+  usage: 'tiktok <url>',
+  order: 23,
+  handler: async (ctx) => {
+    const url = readUrl(ctx, 'tiktok <url>');
+    if (!url) return missing(ctx, 'tiktok <url>');
+
+    const result = await ytdlp.downloadMedia(url);
+    return sendResult(ctx, result, 'TikTok Video');
+  }
+};
 
 const fbCommand: CommandDefinition = {
   name: 'fb',
   category: 'Downloader',
   description: 'Download from Facebook',
   usage: 'fb <url>',
-  order: 23,
-  handler: ({ sock, msg, sender, userJid, fullText }) =>
-    mediaCommands.facebook(sock, msg, sender, userJid, fullText)
+  order: 24,
+  handler: async (ctx) => {
+    const url = readUrl(ctx, 'fb <url>');
+    if (!url) return missing(ctx, 'fb <url>');
+
+    const result = await ytdlp.downloadMedia(url);
+    return sendResult(ctx, result, 'Facebook Video');
+  }
 };
 
 const ytCommand: CommandDefinition = {
@@ -410,13 +496,17 @@ const ytCommand: CommandDefinition = {
   category: 'Downloader',
   description: 'Download from YouTube',
   usage: 'yt <url>',
-  order: 24,
-  handler: ({ sock, msg, sender, userJid, fullText }) =>
-    mediaCommands.youtube(sock, msg, sender, userJid, fullText)
+  order: 25,
+  handler: async (ctx) => {
+    const url = readUrl(ctx, 'yt <url>');
+    if (!url) return missing(ctx, 'yt <url>');
+
+    const result = await ytdlp.downloadVideo(url);
+    return sendResult(ctx, result, 'YouTube Video');
+  }
 };
 
 module.exports = [
-  ytmp4Command,
   yturldCommand,
   soundcloudCommand,
   twitterCommand,
@@ -428,6 +518,7 @@ module.exports = [
   gitcloneCommand,
   apkCommand,
   playCommand,
+  tiktokCommand,
   redditCommand,
   fbCommand,
   ytCommand
