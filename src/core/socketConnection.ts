@@ -1,7 +1,7 @@
 const {
   default: makeWASocket,
   useMultiFileAuthState,
-  fetchLatestWaWebVersion,
+  fetchLatestBaileysVersion,
   makeCacheableSignalKeyStore,
   downloadMediaMessage,
   Browsers
@@ -13,7 +13,7 @@ const pino = require('pino');
 
 async function createSocket() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth_info');
-  const { version } = await fetchLatestWaWebVersion({ timeout: 15000 });
+  const { version } = await fetchLatestBaileysVersion();
 
   const sock = makeWASocket({
     version,

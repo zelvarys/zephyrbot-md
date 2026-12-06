@@ -18,7 +18,6 @@ class WhatsAppBot {
   stats: any;
   pairingRequested: boolean;
   pairingCodeShown: boolean;
-  pairingFailed: boolean;
   phoneNumber: any;
   reconnectAttempts: number;
   dataLoaded: boolean;
@@ -33,7 +32,6 @@ class WhatsAppBot {
 
     this.pairingRequested = false;
     this.pairingCodeShown = false;
-    this.pairingFailed = false;
     this.phoneNumber = null;
     this.reconnectAttempts = 0;
 
