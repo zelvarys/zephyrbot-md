@@ -57,13 +57,12 @@ function startEye(chatJid, bot, userJid) {
 
   if (userJid) userModel.recordParticipation(userJid);
 
-  return `✧ *EYE TEST*
-Find the odd emoji in the grid:
+  return `Find the odd emoji in the grid:
 
 ${buildGrid(base, odd, oddRow, oddCol)}
 
-▸ Reply with row,column (example: 3,4).
-▸ You have 3 attempts.`;
+• Reply with row,column (example: 3,4).
+• You have 3 attempts.`;
 }
 
 function processEye(chatJid, userJid, rawGuess) {

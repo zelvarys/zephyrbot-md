@@ -53,9 +53,9 @@ function buildLobbyText(lobby) {
     ? '  (no players yet)'
     : lobby.players.map((p, i) => `  ${i + 1}. @${jid.jidToIdentifier(p)}`).join('\n');
 
-  return `✧ *${info.name} — LOBBY OPEN*
+  return `*LOBBY OPEN*
 
-▸ ${info.description}
+• ${info.description}
 
 Players: ${lobby.players.length}/${lobby.maxPlayers}
 Minimum to start: ${lobby.minPlayers}
@@ -63,10 +63,10 @@ Closes in: ${secondsLeft}s
 
 ${list}
 
-▸ Reply *join* to enter
-▸ Reply *leave* to exit
-▸ Host: reply *start* to begin early
-▸ Host: reply *cancel* to abort`;
+• Reply *join* to enter
+• Reply *leave* to exit
+• Host: reply *start* to begin early
+• Host: reply *cancel* to abort`;
 }
 
 async function postLobby(sock, sender, lobby) {
@@ -82,14 +82,13 @@ async function postLobby(sock, sender, lobby) {
 }
 
 async function postJoinUpdate(sock, sender, lobby) {
-  const info = GAME_INFO[lobby.gameType] || { name: lobby.gameType };
   const secondsLeft = Math.max(0, Math.ceil((lobby.deadline - Date.now()) / 1000));
 
   const list = lobby.players.length === 0
     ? '  (no players yet)'
     : lobby.players.map((p, i) => `  ${i + 1}. @${jid.jidToIdentifier(p)}`).join('\n');
 
-  const text = `✧ *${info.name} — LOBBY*
+  const text = `*LOBBY*
 Players: ${lobby.players.length}/${lobby.maxPlayers}
 Minimum to start: ${lobby.minPlayers}
 Closes in: ${secondsLeft}s
@@ -106,16 +105,15 @@ ${list}`;
 }
 
 async function postLeaveUpdate(sock, sender, lobby, leaverJid) {
-  const info = GAME_INFO[lobby.gameType] || { name: lobby.gameType };
   const secondsLeft = Math.max(0, Math.ceil((lobby.deadline - Date.now()) / 1000));
 
   const list = lobby.players.length === 0
     ? '  (no players yet)'
     : lobby.players.map((p, i) => `  ${i + 1}. @${jid.jidToIdentifier(p)}`).join('\n');
 
-  const text = `👋 @${jid.jidToIdentifier(leaverJid)} left.
+  const text = `@${jid.jidToIdentifier(leaverJid)} left.
 
-✧ *${info.name} — LOBBY*
+*LOBBY*
 Players: ${lobby.players.length}/${lobby.maxPlayers}
 Minimum to start: ${lobby.minPlayers}
 Closes in: ${secondsLeft}s

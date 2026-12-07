@@ -73,14 +73,12 @@ function startGame(orderedPlayers) {
   }
 
   return {
-    text: `✧ *BOMBSHELL — START*
-
-The bomb passes to the first player.
+    text: `The bomb passes to the first player.
 
 Word rule: starts with *${first}* and ends with *${second}*
 You have 20 seconds on your turn.
 
-▸ @${state.currentPlayer.split('@')[0]}, reply with a word!`,
+• @${state.currentPlayer.split('@')[0]}, reply with a word!`,
     mentions: [state.currentPlayer],
     state
   };
@@ -115,7 +113,7 @@ function handleTurn(game, userJid, text) {
     text: `✅ *${word}* accepted.
 
 Next: starts with *${nextFirst}* and ends with *${nextSecond}*
-▸ @${game.currentPlayer.split('@')[0]}, your turn! (20s)`,
+• @${game.currentPlayer.split('@')[0]}, your turn! (20s)`,
     mentions: [game.currentPlayer],
     gameOver: null
   };
@@ -138,7 +136,7 @@ function eliminateCurrent(game, reason) {
       text: `💥 @${loser.split('@')[0]} is out (${reason})!
 
 🏆 *@${winner.split('@')[0]} WINS BOMBSHELL!*
-▸ +60 points`,
+• +60 points`,
       mentions: [loser, winner],
       gameOver: { winners: [winner], losers: game.eliminated }
     };
@@ -163,7 +161,7 @@ function eliminateCurrent(game, reason) {
     text: `💥 @${loser.split('@')[0]} is out (${reason})!
 
 Next: starts with *${nextFirst}* and ends with *${nextSecond}*
-▸ @${game.currentPlayer.split('@')[0]}, your turn! (20s)`,
+• @${game.currentPlayer.split('@')[0]}, your turn! (20s)`,
     mentions: [loser, game.currentPlayer],
     gameOver: null
   };

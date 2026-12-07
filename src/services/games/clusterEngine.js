@@ -106,9 +106,7 @@ function startGame(orderedPlayers) {
     userModel.recordParticipation(player);
   }
 
-  const text = `✧ *CLUSTER — START*
-
-One player at a time. 20 seconds to answer.
+  const text = `One player at a time. 20 seconds to answer.
 Reply with any valid English word ${describeChallenge(state.challenge)}.
 
 🔥 @${state.currentPlayer.split('@')[0]} is on the spot!`;
@@ -137,7 +135,7 @@ function handleTurn(game, userJid, text) {
       text: `✅ *${answer}* accepted.
 
 🏆 *@${winner.split('@')[0]} WINS CLUSTER!*
-▸ +60 points`,
+• +60 points`,
       mentions: [winner],
       gameOver: { winners: [winner], losers: game.eliminated }
     };
@@ -171,7 +169,7 @@ function eliminatePlayer(game, reason) {
       text: `💥 @${loser.split('@')[0]} is out (${reason})!
 
 🏆 *@${winner.split('@')[0]} WINS CLUSTER!*
-▸ +60 points`,
+• +60 points`,
       mentions: [loser, winner],
       gameOver: { winners: [winner], losers: game.eliminated }
     };

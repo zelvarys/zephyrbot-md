@@ -1,3 +1,4 @@
+const config = require('../../config');
 const { load } = require('../../utils/contentLoader');
 const gameRules = require('../../utils/gameRules');
 const userModel = require('../../models/userModel');
@@ -39,12 +40,10 @@ function startAnagram(chatJid, bot, userJid) {
 
   recordParticipation(userJid);
 
-  return `✧ *ANAGRAM*
-┌─⊶
-│ Unscramble: *${wordData.scrambled}*
-│ Hint: ${wordData.hint}
-└─────────────⊶
-▸ Reply with the word. You have 3 attempts.`;
+  return `*Unscramble:* ${wordData.scrambled}
+*Hint:* ${wordData.hint}
+
+• Reply with the word. You have 3 attempts.`;
 }
 
 function processAnagram(chatJid, userJid, rawGuess) {
@@ -64,7 +63,7 @@ function processAnagram(chatJid, userJid, rawGuess) {
     gameStatsModel.increment('anagram', 30);
 
     return {
-      result: `🎉 *CORRECT* +30 points!\nThe word was *${game.word}*\n\n▸ Play again: /anagram`,
+      result: `🎉 *CORRECT* +30 points!\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}anagram`,
       won: true,
       gameOver: true
     };
@@ -75,7 +74,7 @@ function processAnagram(chatJid, userJid, rawGuess) {
   if (game.attempts >= game.maxAttempts) {
     global.activeGames.delete(chatJid);
     return {
-      result: `❌ *Game Over!*\nThe word was *${game.word}*\n\n▸ Play again: /anagram`,
+      result: `❌ *Game Over!*\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}anagram`,
       won: false,
       gameOver: true
     };
@@ -148,13 +147,12 @@ function startWordle(chatJid, bot, userJid) {
 
   recordParticipation(userJid);
 
-  return `✧ *WORDLE*
-Guess the 5-letter word in 6 tries.
+  return `Guess the 5-letter word in 6 tries.
 🟩 right letter, right spot
 🟨 right letter, wrong spot
 ⬛ letter not in the word
 
-▸ Reply with a 5-letter word.`;
+• Reply with a 5-letter word.`;
 }
 
 function processWordle(chatJid, userJid, rawGuess) {
@@ -200,7 +198,7 @@ function processWordle(chatJid, userJid, rawGuess) {
     gameStatsModel.increment('wordle', 10);
 
     return {
-      result: `❌ *Game Over*\n${board}\n\nThe word was *${game.word.toUpperCase()}*\n▸ Play again: /wordle`,
+      result: `❌ *Game Over*\n${board}\n\nThe word was *${game.word.toUpperCase()}*\n• Play again: ${config.prefix}wordle`,
       won: false,
       gameOver: true
     };
@@ -237,11 +235,10 @@ function startWordChain(chatJid, bot, userJid) {
 
   recordParticipation(userJid);
 
-  return `✧ *WORD CHAIN*
-Start: *${starter.toUpperCase()}*
+  return `Start: *${starter.toUpperCase()}*
 
-▸ Reply with a word starting with *${starter.slice(-1).toUpperCase()}*.
-▸ Each valid word earns 5 points.`;
+• Reply with a word starting with *${starter.slice(-1).toUpperCase()}*.
+• Each valid word earns 5 points.`;
 }
 
 function processWordChain(chatJid, userJid, rawGuess) {

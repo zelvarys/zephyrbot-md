@@ -22,7 +22,7 @@ function buildDisplay(game) {
 
   const remaining = game.maxWrong - game.wrongLetters.length;
 
-  return `✧ *HANGMAN* — ${game.category}
+  return `*Category:* ${game.category}
 
 ${visible}
 
@@ -58,7 +58,7 @@ function start(chatJid, userJid) {
   if (userJid) userModel.recordParticipation(userJid);
 
   const game = global.activeGames.get(chatJid);
-  return { text: `${buildDisplay(game)}\n\n▸ Reply with a single letter to guess.` };
+  return { text: `${buildDisplay(game)}\n\n• Reply with a single letter to guess.` };
 }
 
 function processGuess(chatJid, userJid, rawGuess) {
@@ -112,7 +112,7 @@ function processGuess(chatJid, userJid, rawGuess) {
     gameStatsModel.increment('hangman', POINTS_PER_CORRECT_LETTER * game.participants.length);
 
     return {
-      result: `🎉 *SOLVED!*\nThe word was *${game.word}*\n\n▸ Play again: !hangman`,
+      result: `🎉 *SOLVED!*\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}hangman`,
       won: true,
       gameOver: true,
       mention: game.isGroup ? game.participants : null
@@ -131,7 +131,7 @@ function processGuess(chatJid, userJid, rawGuess) {
     gameStatsModel.increment('hangman', POINTS_ON_LOSS * game.participants.length);
 
     return {
-      result: `💀 *GAME OVER*\nThe word was *${game.word}*\n\n▸ +${POINTS_ON_LOSS} points to every participant`,
+      result: `💀 *GAME OVER*\nThe word was *${game.word}*\n\n• +${POINTS_ON_LOSS} points to every participant`,
       won: false,
       gameOver: true,
       mention: game.isGroup ? game.participants : null

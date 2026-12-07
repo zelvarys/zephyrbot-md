@@ -17,11 +17,11 @@ async function start(sock, msg, sender, userJid, args) {
 
   const opponent = mentioned[0];
 
-  // Mentioning the bot in a duo game is not allowed. Use !ttt bot for
+  // Mentioning the bot in a duo game is not allowed. Use bot mode for
   // that, so the distinction stays clear for the user.
   if (mentions.isBotMentioned(msg, '')) {
     return sock.sendMessage(sender, {
-      text: '❌ Use !ttt bot to play against me, not !ttt start.'
+      text: `❌ Use ${config.prefix}ttt bot to play against me, not ${config.prefix}ttt start.`
     }, { quoted: msg });
   }
 
@@ -90,7 +90,7 @@ async function makeMove(sock, sender, userJid, msg, args) {
   const found = engine.getGame(sender, userJid);
   if (!found) {
     return sock.sendMessage(sender, {
-      text: '❌ No active game found!\nStart one with !ttt start @friend'
+      text: `❌ No active game found!\nStart one with ${config.prefix}ttt start @friend`
     }, { quoted: msg });
   }
 

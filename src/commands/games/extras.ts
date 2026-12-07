@@ -135,7 +135,7 @@ const wyrCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✧ *WOULD YOU RATHER*\n\n${question}\n\n▸ Reply with your choice.`
+      `${question}\n\n• Reply with your choice.`
     );
   }
 };

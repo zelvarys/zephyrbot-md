@@ -78,7 +78,7 @@ Player O: @${opponent.split('@')[0]}
 ${board}
 
 🎲 *@${starter.split('@')[0]} (${starterSymbol}) goes first!*
-▸ Reply to this message with 1-9`,
+• Reply to this message with 1-9`,
     mentions: [userJid, opponent],
     gameId
   };
@@ -173,14 +173,14 @@ function processMove(chatJid, userJid, position, gameId, game) {
 
   if (game.currentPlayer === 'bot') {
     return {
-      text: `❌️⭕️ *YOUR MOVE*\n\n${boardText}\n\n▸ *Bot's turn...*`,
+      text: `❌️⭕️ *YOUR MOVE*\n\n${boardText}\n\n• *Bot's turn...*`,
       botTurn: true,
       gameOver: false
     };
   }
 
   return {
-    text: `❌️⭕️ *NEXT MOVE*\n\n${boardText}\n\n▸ *${nextName}'s turn!*\n▸ Reply with 1-9`,
+    text: `❌️⭕️ *NEXT MOVE*\n\n${boardText}\n\n• *${nextName}'s turn!*\n• Reply with 1-9`,
     mentions: [game.currentPlayer],
     gameOver: false
   };
@@ -245,7 +245,7 @@ function processBotMove(gameId, game) {
 
   game.currentPlayer = game.player1;
   return {
-    text: `❌️⭕️ *BOT MOVED*\n\n${boardText}\n\n▸ *Your turn!*\n▸ Reply with 1-9`,
+    text: `❌️⭕️ *BOT MOVED*\n\n${boardText}\n\n• *Your turn!*\n• Reply with 1-9`,
     gameOver: false
   };
 }
