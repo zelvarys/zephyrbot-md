@@ -258,7 +258,7 @@ async function handleMessageUpdate(sock, update) {
       }
 
       await sock.sendMessage(groupJid, {
-        text: `🗑️ Anti-delete: a message from @${normalize(cached.sender)} was removed.`,
+        text: `Anti-delete: a message from @${normalize(cached.sender)} was removed.`,
         mentions: [cached.sender]
       });
     } catch (err) {
@@ -279,7 +279,7 @@ async function handleMessageUpdate(sock, update) {
     try {
       await sock.sendMessage(groupJid, {
         text: [
-          '✏️ Anti-edit: a message was changed.',
+          'Anti-edit: a message was changed.',
           `Before: ${before || '[media]'}`,
           `After: ${after || '[media]'}`
         ].join('\n'),

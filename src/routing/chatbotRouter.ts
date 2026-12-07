@@ -5,7 +5,7 @@ const groupSettings = require('../models/groupSettingsModel');
 
 // Reply sent when a group member tags the bot without any other content.
 // A short acknowledgement beats a full AI round-trip for a bare mention.
-const FIXED_TAG_REPLY = 'Hey, how can I help you? 👀';
+const FIXED_TAG_REPLY = 'Hey, how can I help you?';
 
 async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyToBot, isTagged, stats) {
   if (!botState.isChatbotEnabled()) return;

@@ -227,7 +227,7 @@ async function sendOnlineNotification(sock) {
   if (!config.ownerNumber) return;
   const ownerJid = config.ownerNumber.replace(/\D/g, '') + '@s.whatsapp.net';
   await sock.sendMessage(ownerJid, {
-    text: `🎭 ${config.botName} is now ONLINE!`
+    text: `${config.botName} is now ONLINE!`
   });
 }
 
