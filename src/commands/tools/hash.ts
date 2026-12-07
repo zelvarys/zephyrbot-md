@@ -11,7 +11,7 @@ const hashCommand: CommandDefinition = {
   name: 'hash',
   category: 'Tools',
   description: 'Hash text with a common algorithm',
-  usage: 'hash [md5|sha1|sha256|sha512] <text>',
+  usage: 'hash sha256 <text>',
   order: 14,
   handler: async ({ sock, msg, sender, args, fullText }: CommandContext) => {
     let algorithm = 'sha256';
@@ -27,7 +27,7 @@ const hashCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('hash [md5|sha1|sha256|sha512] <text>', config.prefix)
+        replies.missingInput('hash sha256 <text>', config.prefix)
       );
     }
 
@@ -37,12 +37,7 @@ const hashCommand: CommandDefinition = {
 
     const digest = crypto.createHash(algorithm).update(text, 'utf8').digest('hex');
 
-    return replies.reply(
-      sock,
-      msg,
-      sender,
-      `*${algorithm.toUpperCase()}*\n\`\`\`${digest}\`\`\``
-    );
+    return replies.rawReply(sock, msg, sender, digest);
   }
 };
 

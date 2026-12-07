@@ -41,12 +41,7 @@ const passwordCommand: CommandDefinition = {
     const simple = (args[1] || '').toLowerCase() === 'simple';
     const password = buildPassword(length, simple);
 
-    return replies.reply(
-      sock,
-      msg,
-      sender,
-      `*Generated Password*\n\`\`\`${password}\`\`\`\nLength: ${length}${simple ? ' (letters and numbers)' : ''}`
-    );
+    return replies.rawReply(sock, msg, sender, password);
   }
 };
 

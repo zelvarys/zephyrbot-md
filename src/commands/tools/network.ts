@@ -79,7 +79,7 @@ const ipCommand: CommandDefinition = {
       lines.push(`*Coordinates:* ${data.latitude}, ${data.longitude}`);
     }
 
-    return replies.reply(sock, msg, sender, `*IP LOOKUP*\n${lines.join('\n')}`);
+    return replies.reply(sock, msg, sender, lines.join('\n'));
   }
 };
 
@@ -116,7 +116,7 @@ const locationCommand: CommandDefinition = {
       `*Map:* ${mapUrl}`
     ];
 
-    return replies.reply(sock, msg, sender, `*LOCATION*\n${lines.join('\n')}`);
+    return replies.reply(sock, msg, sender, lines.join('\n'));
   }
 };
 
@@ -162,7 +162,6 @@ const elementCommand: CommandDefinition = {
     const lines = [
       `*Name:* ${cell(row, nameIndex)}`,
       `*Symbol:* ${cell(row, symbolIndex)}`,
-      `*Atomic Number:* ${cell(row, numberIndex)}`,
       `*Atomic Weight:* ${cell(row, findColumn(table.columns, 'AtomicWeight'))}`,
       `*Category:* ${cell(row, findColumn(table.columns, 'GroupBlock'))}`,
       `*Standard State:* ${cell(row, findColumn(table.columns, 'StandardState'))}`,
@@ -174,7 +173,7 @@ const elementCommand: CommandDefinition = {
       `*Discovered:* ${cell(row, findColumn(table.columns, 'YearDiscovered'))}`
     ];
 
-    return replies.reply(sock, msg, sender, `*ELEMENT*\n${lines.join('\n')}`);
+    return replies.reply(sock, msg, sender, lines.join('\n'));
   }
 };
 

@@ -39,6 +39,10 @@ function send(ctx: CommandContext, text: string) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
 }
 
+function sendRaw(ctx: CommandContext, text: string) {
+  return ctx.sock.sendMessage(ctx.sender, { text, raw: true }, { quoted: ctx.msg });
+}
+
 function encodeBase64(text: string): string {
   return Buffer.from(text, 'utf8').toString('base64');
 }
@@ -95,7 +99,7 @@ const base64Command: CommandDefinition = {
 
     try {
       const result = mode === 'encode' ? encodeBase64(text) : decodeBase64(text);
-      return send(ctx, `*Base64 (${mode})*\n\`\`\`${result}\`\`\``);
+      return sendRaw(ctx, result);
     } catch (err) {
       return send(ctx, replies.invalidInput('That does not look like valid base64 text.'));
     }
@@ -106,18 +110,18 @@ const encodeCommand: CommandDefinition = {
   name: 'encode',
   category: 'Tools',
   description: 'Encode text as base64, hex, binary, or URL',
-  usage: 'encode <base64|hex|binary|url> <text>',
+  usage: 'encode hex <text>',
   order: 11,
   handler: async (ctx) => {
     const format = (ctx.args[0] || '').toLowerCase();
     const formats = ['base64', 'hex', 'binary', 'url'];
 
     if (!formats.includes(format)) {
-      return usage(ctx, 'encode', '<base64|hex|binary|url> <text>');
+      return usage(ctx, 'encode', 'hex <text>');
     }
 
     const text = readText(ctx, 1);
-    if (!text) return usage(ctx, 'encode', '<base64|hex|binary|url> <text>');
+    if (!text) return usage(ctx, 'encode', 'hex <text>');
     if (text.length > 2000) return send(ctx, replies.invalidInput('Please keep it under 2000 characters.'));
 
     let result: string;
@@ -134,7 +138,7 @@ const encodeCommand: CommandDefinition = {
         .join(' ');
     }
 
-    return send(ctx, `*Encoded (${format})*\n\`\`\`${result}\`\`\``);
+    return sendRaw(ctx, result);
   }
 };
 
@@ -155,7 +159,7 @@ const morseCommand: CommandDefinition = {
     if (text.length > 2000) return send(ctx, replies.invalidInput('Please keep it under 2000 characters.'));
 
     const result = mode === 'encode' ? encodeMorse(text) : decodeMorse(text);
-    return send(ctx, `*Morse (${mode})*\n\`\`\`${result}\`\`\``);
+    return sendRaw(ctx, result);
   }
 };
 
