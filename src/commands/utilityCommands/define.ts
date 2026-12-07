@@ -2,7 +2,7 @@ const config = require('../../config');
 const dictionary = require('../../services/external/dictionaryClient');
 const replies = require('../../utils/replyHelpers');
 
-// !define <word>
+// define <word>
 async function handle(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
@@ -31,7 +31,7 @@ async function handle(sock, msg, sender, userJid, fullText) {
     return `*${capitalize(entry.partOfSpeech)}*\n${defs}`;
   });
 
-  const text = `✧ *${result.word.toUpperCase()}*
+  const text = `*Word:* ${result.word}
 
 ${blocks.join('\n\n')}`;
 

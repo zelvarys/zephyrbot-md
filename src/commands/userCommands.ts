@@ -19,37 +19,31 @@ async function profile(sock, msg, sender, userJid) {
   const { progress, nextLevelXp, bar } = getLevelProgress(user.xp);
   const netWorth = balance.wallet + balance.bank;
 
-  const text = `✧ *USER PROFILE*
-╒═══════════════════╕
+  const text = `*BASIC INFO*
 
-┌─⊶ *BASIC INFO*
-│ *Name:* ${user.username}
-│ *Tier:* ${tier}
-│ *Economy Rank:* #${rank}
-│ *Level:* ${user.level} (${progress}% to next)
-│
-│ ${bar}
-└─────────────⊶
+*Name:* ${user.username}
+*Tier:* ${tier}
+*Economy Rank:* #${rank}
+*Level:* ${user.level} (${progress}% to next)
+${bar}
 
-┌─⊶ *ECONOMY*
-│ *Wallet:* ${economy.formatAmount(balance.wallet)}
-│ *Bank:* ${economy.formatAmount(balance.bank)}
-│ *Net Worth:* ${economy.formatAmount(netWorth)}
-└─────────────⊶
+*ECONOMY*
 
-┌─⊶ *STATISTICS*
-│ *Games Played:* ${user.gamesPlayed}
-│ *Games Won:* ${user.gamesWon}
-│ *Win Rate:* ${user.gamesPlayed > 0 ? Math.round((user.gamesWon / user.gamesPlayed) * 100) : 0}%
-└─────────────⊶
+*Wallet:* ${economy.formatAmount(balance.wallet)}
+*Bank:* ${economy.formatAmount(balance.bank)}
+*Net Worth:* ${economy.formatAmount(netWorth)}
 
-┌─⊶ *PROGRESS*
-│ *XP:* ${user.xp}
-│ *Next Level:* ${nextLevelXp} XP needed
-│ *Joined:* ${new Date(user.joinDate).toLocaleDateString()}
-└─────────────⊶
+*STATISTICS*
 
-╘═══════════════════╛`;
+*Games Played:* ${user.gamesPlayed}
+*Games Won:* ${user.gamesWon}
+*Win Rate:* ${user.gamesPlayed > 0 ? Math.round((user.gamesWon / user.gamesPlayed) * 100) : 0}%
+
+*PROGRESS*
+
+*XP:* ${user.xp}
+*Next Level:* ${nextLevelXp} XP needed
+*Joined:* ${new Date(user.joinDate).toLocaleDateString()}`;
 
   await sock.sendMessage(sender, { text }, { quoted: msg });
 }
@@ -62,28 +56,19 @@ async function leaderboard(sock, msg, sender, args) {
 
   const users = economy.getLeaderboard(limit);
 
-  let text = `✧ *ECONOMY LEADERBOARD*
-╒═══════════════════╕
-
-`;
+  let text = '';
 
   users.forEach((user, index) => {
-    let prefix = '';
-    if (index === 0) prefix = '🥇';
-    else if (index === 1) prefix = '🥈';
-    else if (index === 2) prefix = '🥉';
-    else prefix = `#${index + 1}.`;
-
-    text += `${prefix} ${user.username}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
+    text += `#${index + 1}. ${user.username}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
 
     if (index < users.length - 1) {
-      text += '\n─────────────────\n';
+      text += '\n\n';
     } else {
       text += '\n';
     }
   });
 
-  text += `\n╘═══════════════════╛\n▸ *Total Players:* ${userModel.getAllCount()}`;
+  text += `\n*Total Players:* ${userModel.getAllCount()}`;
 
   await sock.sendMessage(sender, { text }, { quoted: msg });
 }
@@ -169,22 +154,17 @@ async function crypto(sock, msg, sender, userJid, args) {
   const priceUSD = usd.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
   const priceNGN = ngn.toLocaleString('en-US', { style: 'currency', currency: 'NGN' });
   const change = changeRaw.toFixed(2);
-  const changeEmoji = changeRaw >= 0 ? '📈' : '📉';
 
-  const text = `✧ *${coin.toUpperCase()} PRICE*
-╒═══════════════════╕
+  const text = `*Coin:* ${coin.toUpperCase()}
 
-*Prices:*
-💵 *USD:* ${priceUSD}
-🇳🇬 *NGN:* ${priceNGN}
-${changeEmoji} *24h Change:* ${change}%
+*USD:* ${priceUSD}
+*NGN:* ${priceNGN}
+*24h Change:* ${change}%
 
 *Market Info:*
-🏦 *Rank:* #${data.market_cap_rank || 'N/A'}
-⏰ *Updated:* ${new Date().toLocaleTimeString()}
 
-╘═══════════════════╛
-▸ _Data from CoinGecko API_`;
+*Rank:* #${data.market_cap_rank || 'N/A'}
+*Updated:* ${new Date().toLocaleTimeString()}`;
 
   await sock.sendMessage(sender, { text }, { quoted: msg });
 }
@@ -215,16 +195,12 @@ async function feedback(sock, msg, sender, userJid, fullText) {
   if (config.ownerNumber) {
     const ownerJid = jid.phoneToUserJid(config.ownerNumber);
 
-    const payload = `✧ *NEW FEEDBACK RECEIVED*
+    const payload = `*Name:* ${userName}
+*User ID:* ${userJid}
+*Chat Type:* ${jid.isGroupJid(sender) ? 'Group' : 'Private'}
+*Time:* ${new Date().toLocaleString()}
 
-┌─⊶ *USER INFO*
-│ *Name:* ${userName}
-│ *User ID:* ${userJid}
-│ *Chat Type:* ${jid.isGroupJid(sender) ? 'Group' : 'Private'}
-│ *Time:* ${new Date().toLocaleString()}
-└─────────────⊶
-
-✧ *MESSAGE*
+*Message:*
 ${feedbackText}`;
 
     try {

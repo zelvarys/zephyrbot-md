@@ -3,7 +3,7 @@ const state = require('../../utils/stateHelpers');
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 
-// !delete — reply to a bot message to delete it. Owner only.
+// delete - reply to a bot message to delete it. Owner only.
 async function handle(sock, msg, sender, userJid) {
   const ctx = msg.message?.extendedTextMessage?.contextInfo;
   const repliedToId = ctx?.stanzaId;

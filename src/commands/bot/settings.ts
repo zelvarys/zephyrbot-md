@@ -288,7 +288,7 @@ const listcmdCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        'There are no custom commands.\nUse /menu to see built-in commands.'
+        `There are no custom commands.\nUse ${config.prefix}menu to see built-in commands.`
       );
     }
 

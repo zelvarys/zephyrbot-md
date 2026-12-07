@@ -8,24 +8,22 @@ async function ping(sock, msg, sender) {
 
   try {
     const sent = await sock.sendMessage(sender, {
-      text: `🏓 *Pong!* ${config.botName} ${config.botVersion}`
+      text: `*Pong!* ${config.botName} ${config.botVersion}`
     }, { quoted: msg });
 
     const responseTime = Date.now() - start;
 
     let status = 'Excellent';
-    let emoji = '⚡';
-    if (responseTime > 1000) { status = 'Slow'; emoji = '🐢'; }
-    else if (responseTime > 500) { status = 'Moderate'; emoji = '⚠️'; }
-    else if (responseTime > 200) { status = 'Good'; emoji = '✅'; }
+    if (responseTime > 1000) status = 'Slow';
+    else if (responseTime > 500) status = 'Moderate';
+    else if (responseTime > 200) status = 'Good';
 
     await sock.sendMessage(sender, {
       text: formatter.panel('ping', {
         fields: {
           Ping: `${responseTime}ms`,
-          Status: `${emoji} ${status}`
-        },
-        description: 'Measures how quickly the bot responds.'
+          Status: status
+        }
       })
     }, { quoted: msg });
 

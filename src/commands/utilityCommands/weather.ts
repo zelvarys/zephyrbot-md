@@ -2,7 +2,7 @@ const config = require('../../config');
 const weatherClient = require('../../services/external/weatherClient');
 const replies = require('../../utils/replyHelpers');
 
-// !weather <city>
+// weather <city>
 async function handle(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
@@ -18,31 +18,25 @@ async function handle(sock, msg, sender, userJid, fullText) {
   const result = await weatherClient.getWeather(city);
 
   if (!result.success) {
-    return sock.sendMessage(sender, { text: `❌ ${result.error}` }, { quoted: msg });
+    return sock.sendMessage(sender, { text: `Error: ${result.error}` }, { quoted: msg });
   }
 
   const { place, country, current, forecast } = result.data;
 
   const location = country ? `${place}, ${country}` : place;
 
-  const forecastLines = forecast.map((day, i) => {
-    const label = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : weekday(day.date);
+  const forecastLines = forecast.slice(1, 3).map((day, i) => {
+    const label = i === 0 ? 'Tomorrow' : weekday(day.date);
     return `*${label}:* ${day.minTemp}°–${day.maxTemp}°C • ${day.description}`;
   });
 
-  const text = `✧ *WEATHER — ${location}*
-╒═══════════════════╕
+  const text = `*Location:* ${location}
 
-┌─⊶ *NOW*
-│ 🌡️ *Temp:* ${current.temperature}°C
-│ 🌤️ *Sky:* ${current.description}
-│ 💨 *Wind:* ${current.windspeed} km/h
-└─────────────⊶
+*Temperature:* ${current.temperature}°C
+*Condition:* ${current.description}
+*Wind Speed:* ${current.windspeed} km/h
 
-✧ *FORECAST*
-${forecastLines.join('\n')}
-
-╘═══════════════════╛`;
+${forecastLines.join('\n')}`;
 
   await sock.sendMessage(sender, { text }, { quoted: msg });
 }
