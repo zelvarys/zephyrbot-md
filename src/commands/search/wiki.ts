@@ -12,7 +12,6 @@ interface WikiSummary {
   extract?: string;
   description?: string;
   thumbnail?: { source?: string };
-  content_urls?: { desktop?: { page?: string } };
   type?: string;
 }
 
@@ -44,21 +43,17 @@ async function findTitle(query: string): Promise<string | null> {
   return data.query?.search?.[0]?.title || null;
 }
 
-function buildCaption(summary: WikiSummary): string {
-  const title = summary.title || summary.displaytitle || 'Wikipedia';
+function buildCaption(summary: WikiSummary, query: string): string {
+  const title = summary.title || summary.displaytitle || query;
   const extract = (summary.extract || '').trim();
   const short = extract.length > 900 ? `${extract.slice(0, 900).trim()}...` : extract;
-  const url = summary.content_urls?.desktop?.page;
-
-  const lines = [`*${title}*`, short];
-  if (url) lines.push(url);
-  return lines.filter(Boolean).join('\n\n');
+  return `*${title}*\n\n${short}`.trim();
 }
 
 const wikiCommand: CommandDefinition = {
   name: 'wiki',
   category: 'Search',
-  description: 'Search Wikipedia for a topic',
+  description: 'Search for a topic on wikipedia',
   usage: 'wiki <query>',
   order: 10,
   handler: async ({ sock, msg, sender, fullText }: CommandContext) => {
@@ -76,10 +71,10 @@ const wikiCommand: CommandDefinition = {
     }
 
     if (!summary) {
-      return replies.reply(sock, msg, sender, replies.invalidInput('I could not find that on Wikipedia.'));
+      return replies.reply(sock, msg, sender, replies.invalidInput('I could not find that topic.'));
     }
 
-    const caption = buildCaption(summary);
+    const caption = buildCaption(summary, query);
     const image = summary.thumbnail?.source;
 
     if (image) {

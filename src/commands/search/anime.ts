@@ -13,7 +13,6 @@ interface KitsuAnime {
     endDate?: string;
     status?: string;
     episodeCount?: number;
-    slug?: string;
     posterImage?: { medium?: string; large?: string };
   };
 }
@@ -53,26 +52,24 @@ const animeCommand: CommandDefinition = {
     }
 
     const title = attributes.canonicalTitle || query;
-    const synopsis = (attributes.synopsis || '').trim();
+    const synopsis = (attributes.synopsis || '')
+      .replace(/\s*\(source:\s*crunchyroll\)\s*/gi, ' ')
+      .trim();
     const short = synopsis.length > 800 ? `${synopsis.slice(0, 800).trim()}...` : synopsis;
     const episodes = attributes.episodeCount ? String(attributes.episodeCount) : 'N/A';
     const rating = attributes.averageRating ? `${attributes.averageRating}%` : 'N/A';
     const status = attributes.status || 'N/A';
     const start = attributes.startDate || 'N/A';
     const end = attributes.endDate || 'N/A';
-    const url = attributes.slug ? `https://kitsu.io/anime/${attributes.slug}` : '';
 
-    const caption = [
-      `*${title}*`,
-      short,
-      `*Episodes:* ${episodes}`,
+    const header = [`*${title}*`, short].filter(Boolean).join('\n');
+    const details = [
+      `*Total Episodes:* ${episodes}`,
       `*Rating:* ${rating}`,
       `*Status:* ${status}`,
-      `*Aired:* ${start} to ${end}`,
-      url
-    ]
-      .filter(Boolean)
-      .join('\n');
+      `*Aired:* ${start} to ${end}`
+    ].join('\n');
+    const caption = `${header}\n\n${details}`;
 
     const image = attributes.posterImage?.large || attributes.posterImage?.medium;
 
