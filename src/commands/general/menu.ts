@@ -15,17 +15,17 @@ module.exports = {
     try {
       if (fs.existsSync(config.botImagePath)) {
         const image = fs.readFileSync(config.botImagePath);
-        await sock.sendMessage(sender, {
+        return await sock.sendMessage(sender, {
           image,
           mimetype: 'image/jpeg',
-          caption: `✰ *${config.botName} MD* ✰`
+          caption: text
         }, { quoted: msg });
       }
     } catch (err) {
-      // The image is optional; the menu text is still sent below.
+      // Fall back to the text menu if the image cannot be sent.
     }
 
-    await sock.sendMessage(sender, { text }, { quoted: msg });
+    return sock.sendMessage(sender, { text }, { quoted: msg });
   }
 };
 
