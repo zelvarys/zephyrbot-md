@@ -2,6 +2,7 @@
 // provider names, stack traces, and raw API errors.
 
 const formatter = require('./commandFormat');
+const config = require('../config');
 
 const UNAVAILABLE = "I couldn't process that right now. Please try again later.";
 
@@ -18,7 +19,7 @@ function commandDescription(command) {
   }
 }
 
-function missingInput(usage, prefix = '/', options = {}) {
+function missingInput(usage, prefix = config.prefix, options = {}) {
   const values = (Array.isArray(usage) ? usage : [usage])
     .map((item) => String(item || '').trim())
     .filter(Boolean);
@@ -59,12 +60,16 @@ function adminOnly() {
   return 'That command is only available to group admins.';
 }
 
-function unknownCommand(prefix = '/') {
+function unknownCommand(prefix = config.prefix) {
   return `I don't know that command. Type ${prefix}menu to see what I can do.`;
 }
 
 async function reply(sock, msg, sender, text) {
   return sock.sendMessage(sender, { text }, { quoted: msg });
+}
+
+async function rawReply(sock, msg, sender, text) {
+  return sock.sendMessage(sender, { text, raw: true }, { quoted: msg });
 }
 
 module.exports = {
@@ -77,5 +82,6 @@ module.exports = {
   ownerOnly,
   adminOnly,
   unknownCommand,
-  reply
+  reply,
+  rawReply
 };

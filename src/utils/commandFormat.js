@@ -9,6 +9,81 @@ function title(command, label) {
   return `${HEADER_START}${name}${suffix}${HEADER_END}`;
 }
 
+const ASCII_REPLACEMENTS = [
+  [/⚠️?/g, '[WARN]'],
+  [/❌/g, '[ERROR]'],
+  [/✅/g, '[OK]'],
+  [/🗑️?/g, '[DELETED]'],
+  [/✏️?/g, '[EDITED]'],
+  [/🔇/g, '[MUTED]'],
+  [/🔊/g, '[UNMUTED]'],
+  [/📌/g, '[PINNED]'],
+  [/☑️?/g, '[OK]'],
+  [/👍/g, '[OK]'],
+  [/🛑/g, '[STOP]'],
+  [/🎉/g, ''],
+  [/💀/g, ''],
+  [/💥/g, ''],
+  [/🏆/g, ''],
+  [/🔥/g, ''],
+  [/👋/g, ''],
+  [/🚪/g, ''],
+  [/📊/g, ''],
+  [/🔄/g, ''],
+  [/📔/g, ''],
+  [/🤝/g, ''],
+  [/👀/g, ''],
+  [/🎲/g, ''],
+  [/📉/g, ''],
+  [/📈/g, ''],
+  [/💰/g, ''],
+  [/🏦/g, ''],
+  [/🎁/g, ''],
+  [/🎯/g, ''],
+  [/💼/g, ''],
+  [/🥲/g, ''],
+  [/🙏/g, ''],
+  [/💸/g, ''],
+  [/🎡/g, ''],
+  [/🃏/g, ''],
+  [/🤖/g, ''],
+  [/👑/g, '[ADMIN]'],
+  [/🔒/g, '[LOCKED]'],
+  [/🔓/g, '[UNLOCKED]'],
+  [/💞/g, ''],
+  [/⚔️?/g, ''],
+  [/🏰/g, ''],
+  [/🎣/g, ''],
+  [/🏹/g, ''],
+  [/⛏️?/g, ''],
+  [/🗺️?/g, ''],
+  [/🍖/g, ''],
+  [/🏅/g, ''],
+  [/✨/g, ''],
+  [/💖/g, ''],
+  [/😎/g, ''],
+  [/🎭/g, '']
+];
+
+function toAscii(input) {
+  let text = String(input ?? '');
+  const gameEmojis = [];
+
+  text = text.replace(/❌️?⭕️?/g, (match) => {
+    const token = `\u0000${gameEmojis.length}\u0000`;
+    gameEmojis.push(match);
+    return token;
+  });
+
+  for (const [pattern, replacement] of ASCII_REPLACEMENTS) {
+    text = text.replace(pattern, replacement);
+  }
+
+  text = text.replace(/\u0000(\d+)\u0000/g, (_, index) => gameEmojis[Number(index)]);
+
+  return text;
+}
+
 function normalizeLegacy(input) {
   let text = String(input ?? '');
 
@@ -37,6 +112,7 @@ function normalizeLegacy(input) {
   text = text.replace(/^╚═+❒\s*$/gm, '');
   text = text.replace(/▸/g, '•');
   text = text.replace(/\n{3,}/g, '\n\n');
+  text = toAscii(text);
 
   return text.trim();
 }
@@ -45,9 +121,9 @@ function inferLabel(text) {
   const value = String(text || '').trim();
 
   if (!value) return '';
-  if (value.startsWith('❌')) return 'ERROR';
+  if (value.startsWith('[ERROR]') || value.startsWith('❌')) return 'ERROR';
   if (/^(I couldn't|I can't|You don't|Only |That command|Please |Use )/i.test(value)) return 'ERROR';
-  if (/^(✅|🔇|🔊|📌|🎉|👍|☑️)/u.test(value)) return 'DONE';
+  if (/^(\[OK\]|\[WARN\]|\[MUTED\]|\[UNMUTED\]|\[PINNED\]|✅|🔇|🔊|📌|🎉|👍|☑️)/u.test(value)) return 'DONE';
   return 'RESULT';
 }
 
@@ -180,6 +256,11 @@ function wrapSocket(sock, command) {
   const sendMessage = async (jid, content, options) => {
     if (!content || typeof content !== 'object' || Array.isArray(content)) {
       return original(jid, content, options);
+    }
+
+    if (content.raw === true) {
+      const { raw, ...rest } = content;
+      return original(jid, rest, options);
     }
 
     if (typeof content.text === 'string') {
