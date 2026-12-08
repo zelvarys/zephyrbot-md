@@ -419,7 +419,7 @@ const muteCommand: CommandDefinition = {
   handler: async (ctx) => {
     try {
       await ctx.sock.groupSettingUpdate(ctx.sender, 'announcement');
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '🔇 Group muted. Only admins can send messages.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'Group muted. Only admins can send messages.');
     } catch (err) {
       return failed(ctx, 'I could not mute the group.');
     }
@@ -436,7 +436,7 @@ const unmuteCommand: CommandDefinition = {
   handler: async (ctx) => {
     try {
       await ctx.sock.groupSettingUpdate(ctx.sender, 'not_announcement');
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '🔊 Group unmuted. All members can send messages.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'Group unmuted. All members can send messages.');
     } catch (err) {
       return failed(ctx, 'I could not unmute the group.');
     }
@@ -484,7 +484,7 @@ const muteuserCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🔇 Muted ${groupHelpers.participantLabel({ id: target })}. Their messages will be deleted.`
+      `Muted ${groupHelpers.participantLabel({ id: target })}. Their messages will be deleted.`
     );
   }
 };
@@ -530,7 +530,7 @@ const unmuteuserCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🔊 Unmuted ${groupHelpers.participantLabel({ id: target })}.`
+      `Unmuted ${groupHelpers.participantLabel({ id: target })}.`
     );
   }
 };

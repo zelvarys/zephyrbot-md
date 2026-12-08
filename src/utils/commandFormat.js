@@ -10,17 +10,13 @@ function title(command, label) {
 }
 
 const ASCII_REPLACEMENTS = [
-  [/⚠️?/g, '[WARN]'],
-  [/❌/g, '[ERROR]'],
-  [/✅/g, '[OK]'],
-  [/🗑️?/g, '[DELETED]'],
-  [/✏️?/g, '[EDITED]'],
-  [/🔇/g, '[MUTED]'],
-  [/🔊/g, '[UNMUTED]'],
-  [/📌/g, '[PINNED]'],
-  [/☑️?/g, '[OK]'],
-  [/👍/g, '[OK]'],
-  [/🛑/g, '[STOP]'],
+  [/⚠️?/g, '!'],
+  [/❌/g, '✗'],
+  [/✅/g, '✓'],
+  [/✏️?/g, '✎'],
+  [/☑️?/g, '✓'],
+  [/👍/g, '✓'],
+  [/🛑/g, '■'],
   [/🎉/g, ''],
   [/💀/g, ''],
   [/💥/g, ''],
@@ -47,9 +43,9 @@ const ASCII_REPLACEMENTS = [
   [/🎡/g, ''],
   [/🃏/g, ''],
   [/🤖/g, ''],
-  [/👑/g, '[ADMIN]'],
-  [/🔒/g, '[LOCKED]'],
-  [/🔓/g, '[UNLOCKED]'],
+  [/👑/g, '♛'],
+  [/🔒/g, '⊘'],
+  [/🔓/g, '○'],
   [/💞/g, ''],
   [/⚔️?/g, ''],
   [/🏰/g, ''],
@@ -121,9 +117,8 @@ function inferLabel(text) {
   const value = String(text || '').trim();
 
   if (!value) return '';
-  if (value.startsWith('[ERROR]') || value.startsWith('❌')) return 'ERROR';
+  if (['✗', '❌'].some((marker) => value.startsWith(marker))) return 'ERROR';
   if (/^(I couldn't|I can't|You don't|Only |That command|Please |Use )/i.test(value)) return 'ERROR';
-  if (/^(\[OK\]|\[WARN\]|\[MUTED\]|\[UNMUTED\]|\[PINNED\]|✅|🔇|🔊|📌|🎉|👍|☑️)/u.test(value)) return 'DONE';
   return 'RESULT';
 }
 

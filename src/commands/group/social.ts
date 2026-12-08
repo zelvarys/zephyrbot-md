@@ -133,7 +133,7 @@ const pinCommand: CommandDefinition = {
         }
       });
 
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '📌 Message pinned.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'Message pinned.');
     } catch (err) {
       return failed(ctx, 'I could not pin that message.');
     }

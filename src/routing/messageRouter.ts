@@ -43,7 +43,7 @@ async function routeMessage(sock, bot, msg, stats) {
     if (!allowed) {
       if (text && text.startsWith(config.prefix)) {
         await sock.sendMessage(sender, {
-          text: '[ERROR] Bot is in Private mode!'
+          text: '✗ Bot is in Private mode!'
         }, { quoted: msg });
       }
       return;
