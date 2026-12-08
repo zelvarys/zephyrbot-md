@@ -18,6 +18,7 @@ class WhatsAppBot {
   stats: any;
   pairingRequested: boolean;
   pairingCodeShown: boolean;
+  pairingTimer: any;
   phoneNumber: any;
   reconnectAttempts: number;
   dataLoaded: boolean;
@@ -32,6 +33,7 @@ class WhatsAppBot {
 
     this.pairingRequested = false;
     this.pairingCodeShown = false;
+    this.pairingTimer = null;
     this.phoneNumber = null;
     this.reconnectAttempts = 0;
 
@@ -88,6 +90,14 @@ class WhatsAppBot {
   }
 
   async connect() {
+    if (this.pairingTimer) {
+      clearTimeout(this.pairingTimer);
+      this.pairingTimer = null;
+    }
+
+    this.pairingRequested = false;
+    this.pairingCodeShown = false;
+
     const { sock, saveCreds } = await socketConnection.createSocket();
 
     this.sock = sock;

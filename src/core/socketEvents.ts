@@ -8,6 +8,10 @@ const botState = require('../models/botStateModel');
 const groupHelpers = require('../utils/groupHelpers');
 const groupModeration = require('../services/groupModeration');
 
+const PAIRING_CODE_TTL_MS = 55000;
+const PAIRING_RETRY_MS = 5000;
+const PAIRING_READY_DELAY_MS = 5000;
+
 // Wires all socket-level events.
 
 function attach(sock, bot, saveCreds) {
@@ -102,16 +106,24 @@ async function handleGroupParticipantsUpdate(sock, bot, update) {
   }
 }
 
+function clearPairingTimer(bot) {
+  if (bot.pairingTimer) {
+    clearTimeout(bot.pairingTimer);
+    bot.pairingTimer = null;
+  }
+}
+
 async function handleConnectionUpdate(sock, bot, update) {
-  const { connection, lastDisconnect } = update;
+  if (bot.sock !== sock) return;
+
+  const { connection, lastDisconnect, qr } = update;
 
   if (connection === 'connecting') {
-    const registered = sock.authState.creds.registered;
-    console.log(`🔗 Socket connecting (registered: ${registered})`);
+    console.log(`🔗 Socket connecting (registered: ${sock.authState.creds.registered})`);
+  }
 
-    if (!registered && !bot.pairingRequested) {
-      await requestPairing(sock, bot);
-    }
+  if (qr && !sock.authState.creds.registered && !bot.pairingRequested) {
+    await requestPairing(sock, bot);
     return;
   }
 
@@ -126,6 +138,7 @@ async function handleConnectionUpdate(sock, bot, update) {
 }
 
 function onConnectionOpen(sock, bot) {
+  clearPairingTimer(bot);
   bot.isConnected = true;
   bot.onlineSince = Date.now();
   bot.botUserId = sock.user?.id;
@@ -154,11 +167,23 @@ function onConnectionOpen(sock, bot) {
 }
 
 function handleConnectionClose(sock, bot, lastDisconnect) {
+  if (bot.sock !== sock) return;
+
+  clearPairingTimer(bot);
+
   const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
   const isLoggedOut = statusCode === DisconnectReason.loggedOut;
   const isRestartRequired = statusCode === DisconnectReason.restartRequired;
+  const isConnectionReplaced = statusCode === DisconnectReason.connectionReplaced;
+  const label = isRestartRequired
+    ? 'restart required'
+    : isLoggedOut
+      ? 'logged out'
+      : isConnectionReplaced
+        ? 'connection replaced'
+        : 'other';
 
-  console.log(`🔌 Closed. Status: ${statusCode} (${isRestartRequired ? 'restart required' : isLoggedOut ? 'logged out' : 'other'})`);
+  console.log(`🔌 Closed. Status: ${statusCode} (${label})`);
 
   if (isLoggedOut) {
     console.log('❌ Logged out. Delete ./auth_info and restart to re-pair.');
@@ -169,12 +194,20 @@ function handleConnectionClose(sock, bot, lastDisconnect) {
   bot.isConnected = false;
   bot.onlineSince = null;
   bot.botUserId = null;
+  bot.pairingRequested = false;
+  bot.pairingCodeShown = false;
 
   const alreadyRegistered = sock.authState.creds.registered;
 
-  if (!alreadyRegistered && bot.pairingCodeShown) {
-    console.log('🔄 Reconnecting (waiting for pairing code)...');
+  if (!alreadyRegistered) {
+    console.log('🔄 Reconnecting to request a new pairing code...');
     setTimeout(() => bot.connect(), 3000);
+    return;
+  }
+
+  if (isConnectionReplaced) {
+    console.log('⚠️ Another process or WhatsApp session replaced this connection.');
+    setTimeout(() => bot.connect(), 10000);
     return;
   }
 
@@ -188,8 +221,9 @@ function handleConnectionClose(sock, bot, lastDisconnect) {
 }
 
 async function requestPairing(sock, bot) {
-  if (bot.pairingRequested) return;
+  if (bot.pairingRequested || bot.sock !== sock) return;
   bot.pairingRequested = true;
+  clearPairingTimer(bot);
 
   try {
     if (!bot.phoneNumber) {
@@ -200,8 +234,16 @@ async function requestPairing(sock, bot) {
       }
     }
 
+    console.log(`⏳ Waiting for the pairing socket to be ready...`);
+    await new Promise((resolve) => setTimeout(resolve, PAIRING_READY_DELAY_MS));
+
+    if (bot.sock !== sock || sock.authState.creds.registered) return;
+
     console.log(`⏳ Requesting pairing code for ${bot.phoneNumber}...`);
+
     const code = await sock.requestPairingCode(bot.phoneNumber);
+    if (bot.sock !== sock) return;
+
     const formatted = code?.match(/.{1,4}/g)?.join('-') || code;
 
     console.log('\n════════════════════════════════');
@@ -210,12 +252,34 @@ async function requestPairing(sock, bot) {
     console.log('1. Open WhatsApp on your phone');
     console.log('2. Settings → Linked Devices → Link a Device');
     console.log('3. Tap "Link with phone number instead"');
-    console.log('4. Enter the code above\n');
+    console.log('4. Enter the code above');
+    console.log('The code expires in 55 seconds.\n');
 
     bot.pairingCodeShown = true;
+    bot.pairingTimer = setTimeout(() => {
+      bot.pairingTimer = null;
+      if (bot.sock !== sock || sock.authState.creds.registered) return;
+
+      console.log('\n⌛ Pairing code expired. Requesting a new code...');
+      bot.pairingRequested = false;
+      bot.pairingCodeShown = false;
+      requestPairing(sock, bot);
+    }, PAIRING_CODE_TTL_MS);
   } catch (err) {
-    console.error('❌ Pairing request failed:', (err as Error).message);
+    if (bot.sock !== sock) return;
+
+    console.error('❌ Pairing request failed:', (err as Error).message || err);
     bot.pairingRequested = false;
+    bot.pairingCodeShown = false;
+
+    const ws = sock.ws;
+    if (ws && !ws.isClosed && !ws.isClosing) {
+      console.log(`🔄 Retrying pairing in ${PAIRING_RETRY_MS / 1000}s...`);
+      bot.pairingTimer = setTimeout(() => {
+        bot.pairingTimer = null;
+        requestPairing(sock, bot);
+      }, PAIRING_RETRY_MS);
+    }
   }
 }
 
