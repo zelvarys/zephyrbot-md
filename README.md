@@ -102,24 +102,27 @@ The bot rotates through Gemini keys on rate limits or errors.
 npm start
 ```
 
-On first start, the bot prompts for a phone number and prints an 8-digit pairing
-code. Enter it in WhatsApp under **Linked Devices > Link with phone number**.
+On first start, or whenever `auth_info` does not contain a registered session,
+the bot reads `BOT_NUMBER` from `.env` and prints an 8-digit pairing code. Enter
+it in WhatsApp under **Linked Devices > Link with phone number**. The code
+expires quickly; the bot requests a fresh one if it is not used.
+
+Run only one instance at a time. Starting PM2 and `npm start` together makes
+both processes fight over the same `auth_info` session and causes connection
+`440` / `Bad MAC` errors.
 
 ## Run with PM2
 
 ```bash
 npm install -g pm2
-npm run build
-pm2 start dist/index.js --name zephyrbot-md
-pm2 save
+npm run pm2:start
 pm2 logs zephyrbot-md
 ```
 
-To run the source directly:
-
-```bash
-pm2 start index.ts --name zephyrbot-md --node-args="-r ts-node/register/transpile-only"
-```
+Use `npm run pm2:restart` after a restart. It falls back to `pm2 start` when
+the app is no longer in PM2's list. Do not run `npm start` while PM2 is
+running. On Termux, keep the wake lock enabled and disable battery
+optimization for Termux so Android does not kill PM2.
 
 ## Project structure
 
