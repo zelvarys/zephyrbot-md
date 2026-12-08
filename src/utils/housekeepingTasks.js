@@ -5,6 +5,7 @@ const chatbotConversation = require('../services/ai/chatbotConversation');
 const lobbyState = require('../utils/lobbyState');
 const state = require('../utils/stateHelpers');
 const config = require('../config');
+const { releaseInstanceLock } = require('../core/instanceLock');
 
 let intervals = [];
 
@@ -132,6 +133,7 @@ function handleShutdown(signal) {
   }
 
   clearIntervals();
+  releaseInstanceLock();
 
   setTimeout(() => process.exit(0), 500);
 }

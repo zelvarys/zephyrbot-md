@@ -12,6 +12,7 @@ auth_info/
 
 # Runtime state
 data/*.json
+data/*.lock
 !data/.gitkeep
 
 # Transient files

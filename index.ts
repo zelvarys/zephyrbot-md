@@ -1,10 +1,13 @@
 const WhatsAppBot = require('./src/core/whatsappBot');
 const globalState = require('./src/core/globalState');
 const housekeeping = require('./src/utils/housekeepingTasks');
+const { acquireInstanceLock } = require('./src/core/instanceLock');
 
 // Initialize all global containers first — everything downstream
 // expects them to already exist.
 globalState.initialize();
+
+if (!acquireInstanceLock()) process.exit(0);
 
 const bot = new WhatsAppBot();
 bot.start();
