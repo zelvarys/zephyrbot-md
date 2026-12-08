@@ -417,7 +417,7 @@ const fancyCommand: CommandDefinition = {
 
     if (!text) return missing(ctx, 'fancy <text>');
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, toFancy(text));
+    return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, toFancy(text));
   }
 };
 
