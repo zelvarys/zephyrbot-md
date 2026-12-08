@@ -288,11 +288,24 @@ function askPhoneNumber() {
 }
 
 async function sendOnlineNotification(sock) {
-  if (!config.ownerNumber) return;
-  const ownerJid = config.ownerNumber.replace(/\D/g, '') + '@s.whatsapp.net';
-  await sock.sendMessage(ownerJid, {
-    text: `${config.botName} is now ONLINE!`
-  });
+  const targets = [];
+
+  if (config.ownerLid) {
+    const lid = String(config.ownerLid).split('@')[0].split(':')[0];
+    targets.push(`${lid}@lid`);
+  }
+
+  if (config.ownerNumber) {
+    const number = String(config.ownerNumber).replace(/\D/g, '');
+    targets.push(`${number}@s.whatsapp.net`);
+  }
+
+  for (const ownerJid of targets) {
+    const sent = await sock.sendMessage(ownerJid, {
+      text: `${config.botName} is now ONLINE!`
+    });
+    if (sent) return;
+  }
 }
 
 async function handleMessagesUpsert(sock, bot, { messages }) {
