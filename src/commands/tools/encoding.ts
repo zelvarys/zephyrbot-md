@@ -110,18 +110,18 @@ const encodeCommand: CommandDefinition = {
   name: 'encode',
   category: 'Tools',
   description: 'Encode text as base64, hex, binary, or URL',
-  usage: 'encode hex <text>',
+  usage: 'encode <base64|hex|binary|url> <text>',
   order: 11,
   handler: async (ctx) => {
     const format = (ctx.args[0] || '').toLowerCase();
     const formats = ['base64', 'hex', 'binary', 'url'];
 
     if (!formats.includes(format)) {
-      return usage(ctx, 'encode', 'hex <text>');
+      return usage(ctx, 'encode', '<base64|hex|binary|url> <text>');
     }
 
     const text = readText(ctx, 1);
-    if (!text) return usage(ctx, 'encode', 'hex <text>');
+    if (!text) return usage(ctx, 'encode', '<base64|hex|binary|url> <text>');
     if (text.length > 2000) return send(ctx, replies.invalidInput('Please keep it under 2000 characters.'));
 
     let result: string;

@@ -23,13 +23,21 @@ const passwordCommand: CommandDefinition = {
   name: 'password',
   category: 'Tools',
   description: 'Generate a random password',
-  usage: 'password [length] [simple]',
+  usage: 'password <length>',
   order: 15,
   handler: async ({ sock, msg, sender, args }: CommandContext) => {
-    let length = parseInt(args[0], 10);
-    if (!Number.isFinite(length)) length = 16;
+    if (!args[0]) {
+      return replies.reply(
+        sock,
+        msg,
+        sender,
+        replies.missingInput('password <length>', config.prefix)
+      );
+    }
 
-    if (length < 8 || length > 64) {
+    const length = parseInt(args[0], 10);
+
+    if (!Number.isFinite(length) || length < 8 || length > 64) {
       return replies.reply(
         sock,
         msg,
