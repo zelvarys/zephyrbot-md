@@ -13,9 +13,10 @@
     "setup": "npm install",
     "clean": "rm -rf node_modules package-lock.json",
     "reinstall": "rm -rf node_modules package-lock.json && npm install",
-    "pm2": "pm2 start ecosystem.config.js && pm2 save && pm2 log zephyrbot-md",
-    "pm2:start": "pm2 start ecosystem.config.js && pm2 save",
-    "pm2:restart": "pm2 restart zephyrbot-md || pm2 start ecosystem.config.js"
+    "pm2": "node \"$(npm root -g)/pm2/bin/pm2\" start ecosystem.config.js && node \"$(npm root -g)/pm2/bin/pm2\" save && node \"$(npm root -g)/pm2/bin/pm2\" log zephyrbot-md",
+    "pm2:start": "node \"$(npm root -g)/pm2/bin/pm2\" start ecosystem.config.js && node \"$(npm root -g)/pm2/bin/pm2\" save",
+    "pm2:restart": "node \"$(npm root -g)/pm2/bin/pm2\" restart zephyrbot-md || node \"$(npm root -g)/pm2/bin/pm2\" start ecosystem.config.js",
+    "pm2:logs": "node \"$(npm root -g)/pm2/bin/pm2\" logs zephyrbot-md"
   },
   "dependencies": {
     "@google/generative-ai": "^0.1.3",

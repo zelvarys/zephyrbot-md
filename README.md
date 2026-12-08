@@ -116,13 +116,14 @@ both processes fight over the same `auth_info` session and causes connection
 ```bash
 npm install -g pm2
 npm run pm2:start
-pm2 logs zephyrbot-md
+npm run pm2:logs
 ```
 
 Use `npm run pm2:restart` after a restart. It falls back to `pm2 start` when
-the app is no longer in PM2's list. Do not run `npm start` while PM2 is
-running. On Termux, keep the wake lock enabled and disable battery
-optimization for Termux so Android does not kill PM2.
+the app is no longer in PM2's list. The npm scripts invoke PM2 through Node so
+they still work when Termux cannot execute the global `pm2` shebang. Do not run
+`npm start` while PM2 is running. On Termux, keep the wake lock enabled and
+disable battery optimization for Termux so Android does not kill PM2.
 
 ## Project structure
 
