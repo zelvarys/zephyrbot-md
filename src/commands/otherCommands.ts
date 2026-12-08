@@ -3,31 +3,59 @@ const config = require('../config');
 const formatter = require('../utils/commandFormat');
 const { formatBytes, formatUptime } = require('../utils/formatHelpers');
 
+function measurePing(sock) {
+  return new Promise<number | null>((resolve) => {
+    if (
+      !sock ||
+      typeof sock.query !== 'function' ||
+      typeof sock.generateMessageTag !== 'function'
+    ) {
+      resolve(null);
+      return;
+    }
+
+    const start = Date.now();
+    const timer = setTimeout(() => resolve(null), 3000);
+
+    sock.query({
+      tag: 'iq',
+      attrs: {
+        id: sock.generateMessageTag(),
+        to: '@s.whatsapp.net',
+        type: 'get',
+        xmlns: 'w:p'
+      },
+      content: [{ tag: 'ping', attrs: {} }]
+    }).then(() => {
+      clearTimeout(timer);
+      resolve(Date.now() - start);
+    }).catch(() => {
+      clearTimeout(timer);
+      resolve(null);
+    });
+  });
+}
+
 async function ping(sock, msg, sender) {
-  const start = Date.now();
-
   try {
-    const sent = await sock.sendMessage(sender, {
-      text: `*Pong!* ${config.botName} ${config.botVersion}`
-    }, { quoted: msg });
+    const responseTime = await measurePing(sock);
 
-    const responseTime = Date.now() - start;
-
-    let status = 'Excellent';
-    if (responseTime > 1000) status = 'Slow';
-    else if (responseTime > 500) status = 'Moderate';
-    else if (responseTime > 200) status = 'Good';
+    let status = 'Unknown';
+    if (responseTime !== null) {
+      status = 'Excellent';
+      if (responseTime > 1000) status = 'Slow';
+      else if (responseTime > 500) status = 'Moderate';
+      else if (responseTime > 200) status = 'Good';
+    }
 
     await sock.sendMessage(sender, {
       text: formatter.panel('ping', {
         fields: {
-          Ping: `${responseTime}ms`,
+          Ping: responseTime === null ? 'N/A' : `${responseTime}ms`,
           Status: status
         }
       })
     }, { quoted: msg });
-
-    try { await sock.sendMessage(sender, { delete: sent.key }); } catch {}
   } catch (err) {
     console.error('Ping command error:', (err as Error).message);
     await sock.sendMessage(sender, {
