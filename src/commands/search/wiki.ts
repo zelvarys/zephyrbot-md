@@ -74,18 +74,7 @@ const wikiCommand: CommandDefinition = {
       return replies.reply(sock, msg, sender, replies.invalidInput('I could not find that topic.'));
     }
 
-    const caption = buildCaption(summary, query);
-    const image = summary.thumbnail?.source;
-
-    if (image) {
-      try {
-        return await sock.sendMessage(sender, { image: { url: image }, caption }, { quoted: msg });
-      } catch (err) {
-        // Fall back to text if the image cannot be downloaded.
-      }
-    }
-
-    return replies.reply(sock, msg, sender, caption);
+    return replies.reply(sock, msg, sender, buildCaption(summary, query));
   }
 };
 
