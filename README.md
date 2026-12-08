@@ -8,8 +8,7 @@ document generation, media editing, group moderation, and everyday utilities.
 
 ## Features
 
-- **AI:** chatbot replies, translation, text-to-speech, summaries, and group
-  moods.
+- **AI:** chatbot replies, translation, summaries, and group moods.
 - **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.
@@ -28,8 +27,8 @@ document generation, media editing, group moderation, and everyday utilities.
 - **Owner and bot controls:** mode, sudo, permits, bans, blocks, broadcast,
   variables, custom commands, reactions, reload, shell, update, and shutdown.
 - **General, search, and tools:** notes, AFK, profile pictures, quotes, URL
-  tools, encoding, hashing, passwords, translation, weather, wiki, dictionary,
-  anime search, QR codes, and stickers.
+  tools, encoding, decoding, hashing, passwords, translation, text-to-speech, weather,
+  dictionary, anime search, QR codes, and stickers.
 
 ## Requirements
 
@@ -150,7 +149,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**278 commands** across the categories below.
+**271 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
@@ -164,7 +163,6 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Games | 15 |
 | General | 19 |
 | Group | 33 |
-| Media | 7 |
 | Media Editor | 17 |
 | Owner | 40 |
 | Search | 4 |
