@@ -27,7 +27,7 @@ async function handle(sock, msg, sender, userJid, fullText) {
 
   const forecastLines = forecast.slice(1, 3).map((day, i) => {
     const label = i === 0 ? 'Tomorrow' : weekday(day.date);
-    return `*${label}:* ${day.minTemp}°–${day.maxTemp}°C • ${day.description}`;
+    return `*${label}:* ${day.minTemp}° - ${day.maxTemp}°C • ${day.description}`;
   });
 
   const text = `*Location:* ${location}
