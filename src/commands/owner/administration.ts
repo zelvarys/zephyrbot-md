@@ -11,6 +11,7 @@ const replies = require('../../utils/replyHelpers');
 const botState = require('../../models/botStateModel');
 const groupHelpers = require('../../utils/groupHelpers');
 const registry = require('../../core/commandRegistry');
+const reactions = require('../../utils/messageReactions');
 const aiUsage = require('../../services/ai/aiUsage');
 const { downloadQuotedMedia, extensionForMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
@@ -817,13 +818,18 @@ const setemojiCommand: CommandDefinition = {
 
     if (!registry.get(name)) return failed(ctx, 'I could not find that command.');
 
-    botState.setCommandReaction(name, emoji);
+    const reaction = reactions.normalizeReaction(emoji);
+    if (!reaction) {
+      return failed(ctx, `Use only: ${reactions.ALLOWED_REACTIONS.join(' ')}`);
+    }
+
+    botState.setCommandReaction(name, reaction);
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ ${config.prefix}${name} now reacts with ${emoji}.`
+      `✅ ${config.prefix}${name} now reacts with ${reaction}.`
     );
   }
 };

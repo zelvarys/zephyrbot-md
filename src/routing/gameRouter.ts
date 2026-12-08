@@ -56,9 +56,9 @@ async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessag
 
   if (REACTIVE_GAMES.includes(game.type)) {
     if (result.won) {
-      await reactions.applyReaction(sock, sender, msg.key, '✅');
+      await reactions.applyReaction(sock, sender, msg.key, '✅️');
     } else if (!result.gameOver) {
-      await reactions.applyReaction(sock, sender, msg.key, '❌');
+      await reactions.applyReaction(sock, sender, msg.key, '❌️');
     }
   }
 

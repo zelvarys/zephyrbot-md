@@ -7,6 +7,7 @@ const permissions = require('../../core/permissions');
 const registry = require('../../core/commandRegistry');
 const groupHelpers = require('../../utils/groupHelpers');
 const formatter = require('../../utils/commandFormat');
+const reactions = require('../../utils/messageReactions');
 
 function missing(ctx: CommandContext, usage: string, options: any = {}) {
   return replies.reply(
@@ -371,13 +372,18 @@ const cmdreactCommand: CommandDefinition = {
 
     if (!registry.get(name)) return failed(ctx, 'I could not find that command.');
 
-    botState.setCommandReaction(name, emoji);
+    const reaction = reactions.normalizeReaction(emoji);
+    if (!reaction) {
+      return failed(ctx, `Use only: ${reactions.ALLOWED_REACTIONS.join(' ')}`);
+    }
+
+    botState.setCommandReaction(name, reaction);
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ ${config.prefix}${name} now reacts with ${emoji}.`
+      `✅ ${config.prefix}${name} now reacts with ${reaction}.`
     );
   }
 };

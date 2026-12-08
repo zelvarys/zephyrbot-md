@@ -98,7 +98,7 @@ async function routeMessage(sock, bot, msg, stats) {
 
   if (text) {
     if (global.autoreact) {
-      const choices = ['❤️', '👍', '🔥', '✨', '😂', '💯', '🙌', '😎'];
+      const choices = ['💭', '💬', '🔍', '✅️'];
       const emoji = choices[Math.floor(Math.random() * choices.length)];
       await reactions.applyReaction(sock, sender, msg.key, emoji);
     }

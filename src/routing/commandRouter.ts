@@ -73,7 +73,7 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
   } catch (err) {
     console.error(`Command "${command.name}" failed:`, (err as Error).message);
 
-    await reactions.applyReaction(sock, sender, msg.key, '❌');
+    await reactions.applyReaction(sock, sender, msg.key, '❌️');
     reactionApplied = false;
 
     await formatter.send(sock, msg, sender, command.name, replies.unavailable(), 'ERROR');
