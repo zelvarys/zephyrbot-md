@@ -313,6 +313,11 @@ const reactCommand: CommandDefinition = {
 
     if (!emoji) return missing(ctx, 'react <emoji> (reply to a message)');
 
+    const reaction = reactions.normalizeReaction(emoji);
+    if (!reaction) {
+      return failed(ctx, `Use only: ${reactions.ALLOWED_REACTIONS.join(' ')}`);
+    }
+
     const info = groupHelpers.contextInfo(ctx.msg);
     const key = info?.stanzaId
       ? {
@@ -324,7 +329,7 @@ const reactCommand: CommandDefinition = {
       : ctx.msg.key;
 
     try {
-      await ctx.sock.sendMessage(ctx.sender, { react: { text: emoji, key } });
+      await ctx.sock.sendMessage(ctx.sender, { react: { text: reaction, key } });
     } catch (err) {
       return failed(ctx, 'I could not react to that message.');
     }
