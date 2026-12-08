@@ -39,6 +39,15 @@ module.exports = [
     order: 4,
     handler: ({ sock, msg, sender, userJid, args }) =>
       userCommands.crypto(sock, msg, sender, userJid, args)
+  },
+  {
+    name: 'tts',
+    category: 'Tools',
+    description: 'Convert text to a voice note',
+    usage: 'tts <text>',
+    order: 5,
+    handler: ({ sock, msg, sender, userJid, fullText }) =>
+      ai.tts(sock, msg, sender, userJid, fullText)
   }
 ];
 
