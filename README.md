@@ -39,14 +39,6 @@ document generation, media editing, group moderation, and everyday utilities.
 - `rsvg-convert` is optional but recommended for chart, table, and
   HTML-to-image commands
 
-On Termux:
-
-```bash
-pkg update && pkg upgrade
-pkg install nodejs git ffmpeg python deno librsvg
-pip install -U "yt-dlp[default]"
-```
-
 ## Install
 
 ```bash
@@ -58,26 +50,15 @@ cp .env.example .env
 
 Edit `.env` with your own owner number, bot name, prefix, and Gemini key.
 
-## TypeScript and JavaScript
+## Development
 
-The source is intentionally hybrid: currently **76 TypeScript files and 51
-JavaScript files** (about 60% TS / 40% JS). Newer command modules are
-TypeScript; many older models, services, and utilities remain JavaScript.
-Registry compatibility adapters (`compat.*`) are split between JavaScript and
-TypeScript. They wrap current flat command modules and are not old-version
-code. `index.ts` is the entry point.
-
-- `npm start` runs the source through `ts-node`.
-- `npm run typecheck` checks TypeScript and leaves JavaScript unchecked.
+- `npm start` runs the source directly.
+- `npm run typecheck` validates the codebase.
 - `npm run smoke` loads the command registry, validates every command, and
   checks shipped content JSON for completeness and consistency.
-- `npm run build` compiles both `.ts` and `.js` to `dist/` and copies
-  `content/` and `assets/`.
+- `npm run build` compiles the project to `dist/` and copies `content/` and
+  `assets/`.
 - `npm run start:dist` runs the compiled build.
-
-`tsconfig.json` enables `allowJs` and disables `checkJs`. TypeScript is pinned
-to 5.x because TypeScript 7 uses platform-native binaries that do not support
-Android/Termux.
 
 ## Configuration
 
@@ -120,9 +101,8 @@ npm run pm2:logs
 
 Use `npm run pm2:restart` after a restart. It falls back to `pm2 start` when
 the app is no longer in PM2's list. The npm scripts invoke PM2 through Node so
-they still work when Termux cannot execute the global `pm2` shebang. Do not run
-`npm start` while PM2 is running. On Termux, keep the wake lock enabled and
-disable battery optimization for Termux so Android does not kill PM2.
+they work even when the global `pm2` shebang cannot execute. Do not run
+`npm start` while PM2 is running.
 
 ## Project structure
 
@@ -135,7 +115,7 @@ src/
   services/         AI, media, games, documents, external APIs
   models/           JSON persistence
   utils/            Shared helpers
-  types/            Shared TypeScript types
+  types/            Shared types
   config/           Environment, constants, menu order
 content/            Static game, fun, and economy content
 data/               Runtime state, gitignored
