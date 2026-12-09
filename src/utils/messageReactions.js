@@ -3,29 +3,16 @@ const config = require('../config');
 // Applies and removes emoji reactions on messages.
 // Reactions are cosmetic — failures are swallowed.
 
-const ALLOWED_REACTIONS = ['💭', '💬', '⚠️', '❌️', '✅️', '🔍', '⏳️'];
-const REACTION_ALIASES = {
-  '💭': '💭',
-  '💬': '💬',
-  '⚠': '⚠️',
-  '⚠️': '⚠️',
-  '❌': '❌️',
-  '❌️': '❌️',
-  '✅': '✅️',
-  '✅️': '✅️',
-  '🔍': '🔍',
-  '⏳': '⏳️',
-  '⏳️': '⏳️'
-};
+const ALLOWED_REACTIONS = ['⚠️', '❌️', '✅️', '🔍', '⏳️'];
 
 function normalizeReaction(emoji) {
   const value = String(emoji ?? '').trim();
   if (!value) return null;
-  return REACTION_ALIASES[value] || null;
+  return ALLOWED_REACTIONS.includes(value) ? value : null;
 }
 
 async function applyReaction(sock, chatId, messageKey, emoji) {
-  const reaction = normalizeReaction(emoji);
+  const reaction = String(emoji ?? '').trim();
   if (!reaction) return;
 
   try {
