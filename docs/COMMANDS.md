@@ -359,9 +359,9 @@ available from `owner`.
 ## Tools
 
 - [x] encode
-- [x] decode
 - [x] compress
 - [x] crypto
+- [x] decode
 - [x] tts
 - [x] clearchat
 - [x] element

@@ -84,7 +84,7 @@ const MENU_ORDER = {
   'antiscam': 7,
   'autotyping': 7,
   'daily': 7,
-  'decode': 2,
+  'decode': 4,
   'hash': 8,
   'ice': 7,
   'proverb': 7,
@@ -269,9 +269,9 @@ const MENU_ORDER = {
   'cluster': 19,
   'register': 3,
   'feedback': 17,
-  'compress': 3,
+  'compress': 2,
   'qrcode': 12,
-  'crypto': 4,
+  'crypto': 3,
 };
 
 module.exports = MENU_ORDER;
