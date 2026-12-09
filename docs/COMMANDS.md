@@ -358,17 +358,16 @@ available from `owner`.
 
 ## Tools
 
-- [x] base64
+- [x] encode
+- [x] decode
 - [x] compress
 - [x] crypto
+- [x] tts
 - [x] clearchat
-- [x] location
-- [x] ip
 - [x] element
-- [x] encode
 - [x] hash
+- [x] location
 - [x] password
+- [x] morse
 - [x] qrcode
 - [x] translate
-- [x] morse
-- [x] urlencode

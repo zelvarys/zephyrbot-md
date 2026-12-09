@@ -129,7 +129,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**271 commands** across the categories below.
+**270 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
@@ -146,7 +146,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Media Editor | 17 |
 | Owner | 40 |
 | Search | 4 |
-| Tools | 14 |
+| Tools | 13 |
 
 ## Data and persistence
 

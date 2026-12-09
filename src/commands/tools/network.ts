@@ -5,21 +5,6 @@ const replies = require('../../utils/replyHelpers');
 const { getJson } = require('../../services/external/httpClient');
 const weatherClient = require('../../services/external/weatherClient');
 
-interface IpData {
-  ip?: string;
-  city?: string;
-  region?: string;
-  country_name?: string;
-  country_code?: string;
-  org?: string;
-  isp?: string;
-  timezone?: string;
-  latitude?: number;
-  longitude?: number;
-  error?: boolean;
-  reason?: string;
-}
-
 let periodicTableCache: { columns: string[]; rows: any[][] } | null = null;
 
 async function loadPeriodicTable(): Promise<{ columns: string[]; rows: any[][] } | null> {
@@ -46,42 +31,6 @@ function cell(row: any[], index: number): string {
   const value = String(row[index] ?? '').trim();
   return value || 'N/A';
 }
-
-const ipCommand: CommandDefinition = {
-  name: 'ip',
-  category: 'Tools',
-  description: 'Look up IP address information',
-  usage: 'ip [address]',
-  order: 16,
-  handler: async ({ sock, msg, sender, fullText }: CommandContext) => {
-    const query = (fullText || '').trim();
-    const url = query
-      ? `https://ipapi.co/${encodeURIComponent(query)}/json/`
-      : 'https://ipapi.co/json/';
-
-    const response = await getJson(url);
-
-    if (!response.success || !response.data || response.data.error) {
-      return replies.reply(sock, msg, sender, replies.unavailable());
-    }
-
-    const data = response.data as IpData;
-    const lines = [
-      `*IP:* ${data.ip || 'N/A'}`,
-      `*City:* ${data.city || 'N/A'}`,
-      `*Region:* ${data.region || 'N/A'}`,
-      `*Country:* ${data.country_name || 'N/A'} (${data.country_code || 'N/A'})`,
-      `*Network:* ${data.org || data.isp || 'N/A'}`,
-      `*Timezone:* ${data.timezone || 'N/A'}`
-    ];
-
-    if (typeof data.latitude === 'number' && typeof data.longitude === 'number') {
-      lines.push(`*Coordinates:* ${data.latitude}, ${data.longitude}`);
-    }
-
-    return replies.reply(sock, msg, sender, lines.join('\n'));
-  }
-};
 
 const locationCommand: CommandDefinition = {
   name: 'location',
@@ -177,4 +126,4 @@ const elementCommand: CommandDefinition = {
   }
 };
 
-module.exports = [ipCommand, locationCommand, elementCommand];
+module.exports = [locationCommand, elementCommand];
