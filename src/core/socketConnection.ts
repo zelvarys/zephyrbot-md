@@ -27,6 +27,7 @@ async function createSocket() {
     markOnlineOnConnect: false,
     generateHighQualityLinkPreview: false,
     syncFullHistory: false,
+    enableAutoSessionRecreation: true,
 
     // Required on Baileys 6.7.20+: without this callback, all history
     // sync types get rejected, which breaks LID mapping and inbound
