@@ -308,48 +308,73 @@ async function sendOnlineNotification(sock) {
   }
 }
 
-async function handleMessagesUpsert(sock, bot, { messages }) {
-  const msg = messages[0];
+const processedMessageIds = new Set<string>();
+const MAX_PROCESSED_MESSAGE_IDS = 1000;
+
+function rememberProcessedMessageId(id: string) {
+  processedMessageIds.add(id);
+
+  if (processedMessageIds.size > MAX_PROCESSED_MESSAGE_IDS) {
+    const oldest = processedMessageIds.values().next().value;
+    if (oldest) processedMessageIds.delete(oldest);
+  }
+}
+
+async function handleMessagesUpsert(sock, bot, payload) {
+  const messages = payload?.messages || [];
+  const type = payload?.type;
+
+  if (messages.length === 0) return;
+
+  let processed = 0;
+  let skipped = 0;
+
+  for (const msg of messages) {
+    if (!msg?.message || !msg.key || msg.key.fromMe) {
+      skipped++;
+      continue;
+    }
+
+    if (msg.key.remoteJid === 'status@broadcast') {
+      if (botState.getFlag('autostatus') && typeof sock.readMessages === 'function') {
+        try {
+          await sock.readMessages([msg.key]);
+        } catch (err) {
+          // Status viewing is best-effort.
+        }
+      }
+      continue;
+    }
+
+    if (!messageSentWhileOnline(msg, bot, type)) {
+      skipped++;
+      continue;
+    }
+
+    if (msg.key.id && processedMessageIds.has(msg.key.id)) {
+      skipped++;
+      continue;
+    }
+
+    if (msg.key.id) rememberProcessedMessageId(msg.key.id);
+
+    bot.stats.messagesReceived++;
+
+    groupModeration.remember(msg);
+
+    try {
+      await messageRouter.routeMessage(sock, bot, msg, bot.stats);
+      processed++;
+    } catch (err) {
+      console.error('Message processing error:', (err as Error).message);
+    }
+  }
 
   if (process.env.DEBUG === 'true') {
     console.log(
-      `📩 upsert count=${messages.length} id=${msg?.key?.id} ` +
-      `fromMe=${msg?.key?.fromMe} jid=${msg?.key?.remoteJid} ` +
-      `type=${msg?.message ? Object.keys(msg.message)[0] : 'none'}`
+      `📩 upsert type=${type || 'unknown'} count=${messages.length} ` +
+      `processed=${processed} skipped=${skipped}`
     );
-  }
-
-  if (!msg.message || msg.key.fromMe) return;
-
-  if (msg.key.remoteJid === 'status@broadcast') {
-    if (botState.getFlag('autostatus') && typeof sock.readMessages === 'function') {
-      try {
-        await sock.readMessages([msg.key]);
-      } catch (err) {
-        // Status viewing is best-effort.
-      }
-    }
-    return;
-  }
-
-  if (!messageSentWhileOnline(msg, bot)) {
-    if (process.env.DEBUG === 'true') {
-      console.log(
-        `⏭️ skipping message older than onlineSince: ` +
-        `ts=${msg.messageTimestamp} onlineSince=${bot.onlineSince}`
-      );
-    }
-    return;
-  }
-
-  bot.stats.messagesReceived++;
-
-  groupModeration.remember(msg);
-
-  try {
-    await messageRouter.routeMessage(sock, bot, msg, bot.stats);
-  } catch (err) {
-    console.error('Message processing error:', (err as Error).message);
   }
 }
 
@@ -376,7 +401,9 @@ function messageTimestampMs(value) {
   return Number.isFinite(numeric) ? numeric * 1000 : null;
 }
 
-function messageSentWhileOnline(msg, bot) {
+function messageSentWhileOnline(msg, bot, upsertType) {
+  if (upsertType === 'notify') return true;
+
   const timestamp = messageTimestampMs(msg.messageTimestamp);
   if (!timestamp || !bot.onlineSince) return true;
   return timestamp >= bot.onlineSince - 10000;
