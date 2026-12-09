@@ -11,6 +11,15 @@ const afkCommand: CommandDefinition = {
   usage: 'afk [reason] or afk off',
   order: 44,
   handler: async ({ sock, msg, sender, userJid, args }: CommandContext) => {
+    if (args.length === 0) {
+      return replies.reply(
+        sock,
+        msg,
+        sender,
+        replies.missingInput(['afk [reason]', 'afk off'], config.prefix)
+      );
+    }
+
     const mode = (args[0] || '').toLowerCase();
 
     if (mode === 'off' || mode === 'stop' || mode === 'clear') {
