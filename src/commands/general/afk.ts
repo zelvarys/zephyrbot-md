@@ -8,7 +8,7 @@ const afkCommand: CommandDefinition = {
   name: 'afk',
   category: 'General',
   description: 'Set or clear your away status',
-  usage: 'afk [reason] or afk off',
+  usage: 'afk on <reason> or afk off',
   order: 44,
   handler: async ({ sock, msg, sender, userJid, args }: CommandContext) => {
     if (args.length === 0) {
@@ -16,7 +16,7 @@ const afkCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput(['afk [reason]', 'afk off'], config.prefix)
+        replies.missingInput(['afk on <reason>', 'afk off'], config.prefix)
       );
     }
 
@@ -33,7 +33,17 @@ const afkCommand: CommandDefinition = {
       );
     }
 
-    const reason = args.join(' ').trim() || 'Away';
+    const reason = (mode === 'on' ? args.slice(1) : args).join(' ').trim();
+
+    if (!reason) {
+      return replies.reply(
+        sock,
+        msg,
+        sender,
+        replies.missingInput(['afk on <reason>', 'afk off'], config.prefix)
+      );
+    }
+
     afk.set(userJid, reason, sender);
 
     return replies.reply(
