@@ -40,19 +40,19 @@ async function ping(sock, msg, sender) {
   try {
     const responseTime = await measurePing(sock);
 
-    let status = 'Unknown';
+    let rating = 'Unknown';
     if (responseTime !== null) {
-      status = 'Excellent';
-      if (responseTime > 1000) status = 'Slow';
-      else if (responseTime > 500) status = 'Moderate';
-      else if (responseTime > 200) status = 'Good';
+      rating = 'Excellent';
+      if (responseTime > 1000) rating = 'Slow';
+      else if (responseTime > 500) rating = 'Moderate';
+      else if (responseTime > 200) rating = 'Good';
     }
 
     await sock.sendMessage(sender, {
       text: formatter.panel('ping', {
         fields: {
           Ping: responseTime === null ? 'N/A' : `${responseTime}ms`,
-          Status: status
+          Rating: rating
         }
       })
     }, { quoted: msg });

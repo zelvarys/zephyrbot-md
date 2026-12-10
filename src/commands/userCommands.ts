@@ -124,7 +124,7 @@ async function crypto(sock, msg, sender, userJid, args) {
       text: replies.missingInput('crypto <coin>', config.prefix, {
         command: 'crypto',
         fields: { Supported: config.supportedCryptos.join(', ') },
-        description: 'Shows the current price of a cryptocurrency.'
+        description: 'Shows the current price of a crypto coin.'
       })
     }, { quoted: msg });
   }
