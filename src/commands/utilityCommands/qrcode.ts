@@ -1,11 +1,12 @@
 const config = require('../../config');
 const mediaProcessing = require('../../services/media/mediaProcessing');
+const formatter = require('../../utils/commandFormat');
 const replies = require('../../utils/replyHelpers');
 
 async function handle(sock, msg, sender, userJid, fullText) {
   if (!fullText) {
     return sock.sendMessage(sender, {
-      text: replies.missingInput('qrcode text/url', config.prefix, {
+      text: replies.missingInput(['qrcode <text>', 'qrcode <url>'], config.prefix, {
         command: 'qrcode',
         description: 'Create a QR code from text or a link.'
       })
@@ -15,9 +16,12 @@ async function handle(sock, msg, sender, userJid, fullText) {
   try {
     const qrBuffer = await mediaProcessing.generateQrCode(fullText);
 
+    const caption = `*Content:* ${fullText.substring(0, 100)}${fullText.length > 100 ? '...' : ''}`;
+
     await sock.sendMessage(sender, {
       image: qrBuffer,
-      caption: `*Content:* ${fullText.substring(0, 100)}${fullText.length > 100 ? '...' : ''}`
+      caption: formatter.normalizeLegacy(caption),
+      raw: true
     }, { quoted: msg });
   } catch (err) {
     console.error('QRCode command error:', (err as Error).message);

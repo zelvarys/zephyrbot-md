@@ -26,7 +26,7 @@ module.exports = [
     name: 'qrcode',
     category: 'Tools',
     description: 'Generate a QR code',
-    usage: 'qrcode <text>',
+    usage: 'qrcode <text> or qrcode <url>',
     order: 3,
     handler: ({ sock, msg, sender, userJid, fullText }) =>
       qrcodeCmd.handle(sock, msg, sender, userJid, fullText)
