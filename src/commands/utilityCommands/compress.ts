@@ -2,6 +2,7 @@ const config = require('../../config');
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const mediaProcessing = require('../../services/media/mediaProcessing');
+const formatter = require('../../utils/commandFormat');
 const { formatBytes } = require('../../utils/formatHelpers');
 const replies = require('../../utils/replyHelpers');
 
@@ -68,7 +69,8 @@ async function handle(sock, msg, sender) {
 
     await sock.sendMessage(sender, {
       [isImage ? 'image' : 'video']: compressedBuffer,
-      caption
+      caption: formatter.normalizeLegacy(caption),
+      raw: true
     }, { quoted: msg });
   } catch (err) {
     console.error('Compress command error:', (err as Error).message);
