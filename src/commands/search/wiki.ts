@@ -74,7 +74,7 @@ const wikiCommand: CommandDefinition = {
       return replies.reply(sock, msg, sender, replies.invalidInput('I could not find that topic.'));
     }
 
-    return replies.reply(sock, msg, sender, buildCaption(summary, query));
+    return replies.rawReply(sock, msg, sender, buildCaption(summary, query));
   }
 };
 

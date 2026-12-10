@@ -1,6 +1,7 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const config = require('../../config');
+const formatter = require('../../utils/commandFormat');
 const replies = require('../../utils/replyHelpers');
 const { getJson } = require('../../services/external/httpClient');
 
@@ -57,7 +58,10 @@ const animeCommand: CommandDefinition = {
       .trim();
     const short = synopsis.length > 800 ? `${synopsis.slice(0, 800).trim()}...` : synopsis;
     const episodes = attributes.episodeCount ? String(attributes.episodeCount) : 'N/A';
-    const rating = attributes.averageRating ? `${attributes.averageRating}%` : 'N/A';
+    const ratingValue = Number.parseFloat(attributes.averageRating || '');
+    const rating = Number.isFinite(ratingValue)
+      ? `${(ratingValue / 10).toFixed(1).replace(/\.0$/, '')}/10`
+      : 'N/A';
     const status = attributes.status || 'N/A';
     const start = attributes.startDate || 'N/A';
     const end = attributes.endDate || 'N/A';
@@ -75,13 +79,17 @@ const animeCommand: CommandDefinition = {
 
     if (image) {
       try {
-        return await sock.sendMessage(sender, { image: { url: image }, caption }, { quoted: msg });
+        return await sock.sendMessage(sender, {
+          image: { url: image },
+          caption: formatter.normalizeLegacy(caption),
+          raw: true
+        }, { quoted: msg });
       } catch (err) {
         // Fall back to text if the image cannot be downloaded.
       }
     }
 
-    return replies.reply(sock, msg, sender, caption);
+    return replies.rawReply(sock, msg, sender, caption);
   }
 };
 

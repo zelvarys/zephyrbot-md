@@ -18,7 +18,9 @@ async function handle(sock, msg, sender, userJid, fullText) {
   const result = await weatherClient.getWeather(city);
 
   if (!result.success) {
-    return sock.sendMessage(sender, { text: `Error: ${result.error}` }, { quoted: msg });
+    return sock.sendMessage(sender, {
+      text: replies.invalidInput(result.error)
+    }, { quoted: msg });
   }
 
   const { place, country, current, forecast } = result.data;
@@ -38,7 +40,7 @@ async function handle(sock, msg, sender, userJid, fullText) {
 
 ${forecastLines.join('\n')}`;
 
-  await sock.sendMessage(sender, { text }, { quoted: msg });
+  return replies.rawReply(sock, msg, sender, text);
 }
 
 function weekday(dateStr) {

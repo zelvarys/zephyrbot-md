@@ -35,7 +35,7 @@ async function handle(sock, msg, sender, userJid, fullText) {
 
 ${blocks.join('\n\n')}`;
 
-  await sock.sendMessage(sender, { text }, { quoted: msg });
+  return replies.rawReply(sock, msg, sender, text);
 }
 
 function capitalize(s) {
