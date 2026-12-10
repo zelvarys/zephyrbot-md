@@ -3,10 +3,9 @@ const config = require('../config');
 const HEADER_START = '❒══〔 ✰ *';
 const HEADER_END = '* ✰ 〕══❒';
 
-function title(command, label) {
+function title(command) {
   const name = command ? `${config.prefix}${command}` : `${config.botName} MD`;
-  const suffix = label ? ` ${String(label).toUpperCase()}` : '';
-  return `${HEADER_START}${name}${suffix}${HEADER_END}`;
+  return `${HEADER_START}${name}${HEADER_END}`;
 }
 
 const ASCII_REPLACEMENTS = [
@@ -125,7 +124,8 @@ function inferLabel(text) {
 function format(command, text, label) {
   const value = normalizeLegacy(text);
   if (!value || value.startsWith('❒══')) return value;
-  return `${title(command, label || inferLabel(value))}\n\n${value}`;
+  if (label === 'ERROR' || inferLabel(value) === 'ERROR') return value;
+  return `${title(command)}\n\n${value}`;
 }
 
 const LITERAL_USAGE_OPTIONS = new Set([
@@ -213,7 +213,6 @@ function usageLines(usage) {
 
 function panel(command, options = {}) {
   const {
-    label = 'STATUS',
     fields = {},
     description = '',
     body = '',
@@ -243,7 +242,7 @@ function panel(command, options = {}) {
     content.push('*Usage:*', ...usageBlock);
   }
 
-  return normalizeLegacy([title(command, label), '', ...content].join('\n'));
+  return normalizeLegacy([title(command), '', ...content].join('\n'));
 }
 
 function wrapSocket(sock, command) {
