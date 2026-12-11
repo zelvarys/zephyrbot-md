@@ -41,12 +41,11 @@ async function sendTagged(ctx: CommandContext, text: string, hideTags: boolean) 
     .join(hideTags ? ' ' : '\n');
 
   const body = hideTags ? text : `*${text}*\n\n${labels}`;
+  const content: Record<string, any> = { text: body, mentions: jids };
 
-  return ctx.sock.sendMessage(
-    ctx.sender,
-    { text: body, mentions: jids },
-    { quoted: ctx.msg }
-  );
+  if (hideTags) content.raw = true;
+
+  return ctx.sock.sendMessage(ctx.sender, content, { quoted: ctx.msg });
 }
 
 const tagallCommand: CommandDefinition = {
@@ -68,7 +67,7 @@ const hidetagCommand: CommandDefinition = {
   adminOnly: true,
   groupOnly: true,
   order: 32,
-  handler: (ctx) => sendTagged(ctx, (ctx.fullText || '').trim() || 'Attention everyone!', true)
+  handler: (ctx) => sendTagged(ctx, (ctx.fullText || '').trim(), true)
 };
 
 const tagadminCommand: CommandDefinition = {
@@ -153,21 +152,39 @@ function updateWelcomeOrGoodbye(
   const setting = groupHelpers.onOff(raw);
 
   if (setting === false) {
+    if (current.enabled === false) {
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✓ ${key} messages are already off.`
+      );
+    }
+
     groupSettings.update(ctx.sender, {
       [key]: { enabled: false, text: current.text || '' }
     });
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ ${key} messages turned off.`);
+    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ ${key} messages turned off.`);
   }
 
   if (setting === true) {
+    if (current.enabled === true) {
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✓ ${key} messages are already on.`
+      );
+    }
+
     groupSettings.update(ctx.sender, {
       [key]: { enabled: true, text: current.text || '' }
     });
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ ${key} messages turned on.\nUse {user}, {group}, and {count} as placeholders.`
+      `✓ ${key} messages turned on.\nUse {user}, {group}, and {count} as placeholders.`
     );
   }
 
@@ -188,7 +205,7 @@ function updateWelcomeOrGoodbye(
     ctx.sock,
     ctx.msg,
     ctx.sender,
-    `✅ ${key} message saved.\nPlaceholders: {user}, {group}, {count}`
+    `✓ ${key} message saved.\nPlaceholders: {user}, {group}, {count}`
   );
 }
 
@@ -304,7 +321,7 @@ const pairCommand: CommandDefinition = {
   name: 'pair',
   category: 'Group',
   description: 'Pair two group members',
-  usage: 'pair [@user] [@user]',
+  usage: 'pair [@mention] [@mention]',
   groupOnly: true,
   order: 39,
   handler: async (ctx) => {
