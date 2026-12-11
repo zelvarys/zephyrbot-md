@@ -34,7 +34,6 @@ Legend:
 - [x] mute
 - [x] muteuser
 - [x] promote
-- [x] smart
 - [x] unmute
 - [x] unmuteuser
 - [x] warn
@@ -47,7 +46,7 @@ messages from the in-memory cache, and `antiedit` reports edited messages.
 `antibot` removes messages that look like unknown bot commands. `banword` and
 `bancountry` support `add`, `remove`, `list`, `on`, and `off`. `muteuser`
 deletes messages from the selected member. `warn` removes a member at three
-warnings. `smart` lets the chatbot answer all text messages in that group.
+warnings.
 `kickall` and `demoteall` require `confirm` and are owner-only.
 
 ## AI
@@ -76,9 +75,9 @@ daily AI quota as the other AI commands.
 - [x] listvar
 - [x] listcmd
 
-Custom commands are created with `/setcmd` and can use `{args}`, `{user}`,
-`{command}`, and `{prefix}` placeholders. Variables are managed with
-`setvar`, `getvar`, `listvar`, and `delvar`.
+Existing custom commands can be listed with `/listcmd` and removed with
+`/delcmd`. Variables can be inspected with `/getvar`, `/listvar`, and
+`/delvar`.
 
 ## Document
 
@@ -302,52 +301,41 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 
 ## Owner
 
-- [x] aibadge
 - [x] allgroups
+- [x] groups
 - [x] alwaysonline
 - [x] autoread
 - [x] autorecording
 - [x] autostatus
 - [x] autotyping
 - [x] ban
-- [x] block
-- [x] blocklist
+- [x] banlist
 - [x] broadcast
 - [x] callink
 - [x] chatbotdm
 - [x] delpp
 - [x] del
-- [x] forward
 - [x] getprivacy
-- [x] install
-- [x] mention
 - [x] metasecure
 - [x] mode
+- [x] ownerstatus
 - [x] p-status
 - [x] permit
 - [x] poststory
-- [x] report
 - [x] restart
-- [x] save
-- [x] savestatus
 - [x] select
-- [x] setcmd
 - [x] setemoji
-- [x] setmenuimage
 - [x] setpp
-- [x] setvar
 - [x] shell
 - [x] shutdown
 - [x] stats
 - [x] unban
-- [x] uninstall
 - [x] update
 
-Owner toggles are persisted in `data/bot_settings.json`. `install` and
-`uninstall` call npm, `update` runs `git pull --ff-only`, and `shell` runs the
-provided command on the host. `poststory`, `save`, and `savestatus` require a
-replied media message. `del` deletes a replied bot message. Owner details are
-available from `owner`.
+Owner toggles are persisted in `data/bot_settings.json`. `update` runs
+`git pull --ff-only`, and `shell` runs the provided command on the host.
+`poststory` requires a replied media message. `del` deletes a replied bot
+message. Owner details are available from `owner`.
 
 ## Search
 

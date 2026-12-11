@@ -24,8 +24,8 @@ document generation, media editing, group moderation, and everyday utilities.
   FFmpeg.
 - **Group and admin:** welcome/goodbye, anti-feature toggles, warnings, mutes,
   banned words and countries, moderation, member management, and group tools.
-- **Owner and bot controls:** mode, sudo, permits, bans, blocks, broadcast,
-  variables, custom commands, reactions, reload, shell, update, and shutdown.
+- **Owner and bot controls:** mode, sudo, permits, bans, broadcast, reactions,
+  reload, shell, update, and shutdown.
 - **General, search, and tools:** notes, AFK, profile pictures, quotes, URL
   tools, encoding, decoding, hashing, passwords, translation, text-to-speech, weather,
   dictionary, anime search, QR codes, and stickers.
@@ -129,11 +129,11 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**270 commands** across the categories below.
+**259 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
-| Admin | 30 |
+| Admin | 29 |
 | AI | 5 |
 | Bot | 13 |
 | Document | 20 |
@@ -144,7 +144,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | General | 19 |
 | Group | 33 |
 | Media Editor | 17 |
-| Owner | 40 |
+| Owner | 30 |
 | Search | 4 |
 | Tools | 13 |
 

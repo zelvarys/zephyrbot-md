@@ -12,7 +12,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - Phase 3: complete.
 - Phase 4: complete.
 - Phase 5: complete.
-- Command coverage: 278 commands registered.
+- Command coverage: 259 commands registered.
 
 ## Goals
 
@@ -39,7 +39,7 @@ full planned menu, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- 278 registered commands across 15 menu categories.
+- 259 registered commands across 15 menu categories.
 - Source is a deliberate hybrid: newer feature modules are TypeScript, while
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
@@ -97,8 +97,8 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 - Group management: add/approve, create, descriptions, pictures, invite, join,
   lock/unlock, tags, online/offline lists, welcome/goodbye, transcribe, vcf,
   approvals, scan URL.
-- Owner and bot controls: sudo, permit, ban, block, broadcast, toggles, privacy,
-  variables, custom commands, shell, restart, shutdown, update.
+- Owner and bot controls: sudo, permit, ban, banlist, broadcast, toggles, privacy,
+  variables, shell, restart, shutdown, update.
 
 Destructive commands are owner-only and require confirmation.
 
