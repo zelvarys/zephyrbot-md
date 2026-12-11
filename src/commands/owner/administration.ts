@@ -1,8 +1,5 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
 const { exec, execFile } = require('child_process');
 const util = require('util');
 
@@ -12,16 +9,14 @@ const botState = require('../../models/botStateModel');
 const groupHelpers = require('../../utils/groupHelpers');
 const registry = require('../../core/commandRegistry');
 const reactions = require('../../utils/messageReactions');
-const aiUsage = require('../../services/ai/aiUsage');
-const { downloadQuotedMedia, extensionForMedia } = require('../../services/media/downloadHelpers');
+const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
-const { getQuotedMessage } = require('../../utils/messageHelpers');
 const deleteCmd = require('../utilityCommands/delete');
 
 const execPromise = util.promisify(exec);
 const execFilePromise = util.promisify(execFile);
 
-function missing(ctx: CommandContext, usage: string, options: any = {}) {
+function missing(ctx: CommandContext, usage: string | string[], options: any = {}) {
   return replies.reply(
     ctx.sock,
     ctx.msg,
@@ -44,10 +39,6 @@ function truncate(text: string, limit = 3500): string {
   return `${value.slice(0, limit)}\n…output truncated.`;
 }
 
-function ownerJid(): string {
-  const digits = String(config.ownerNumber || '').replace(/\D/g, '');
-  return digits ? `${digits}@s.whatsapp.net` : '';
-}
 
 function flagToggle(
   name: string,
@@ -75,42 +66,25 @@ function flagToggle(
         });
       }
 
+      if (botState.getFlag(flag) === setting) {
+        return replies.plainReply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          `✓ ${label} is already *${setting ? 'on' : 'off'}*.`
+        );
+      }
+
       botState.setFlag(flag, setting);
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ ${label} is now *${setting ? 'on' : 'off'}*.`
+        `✓ ${label} is now *${setting ? 'on' : 'off'}*.`
       );
     }
   };
 }
-
-const aibadgeCommand: CommandDefinition = {
-  name: 'aibadge',
-  category: 'Owner',
-  description: 'Show AI usage and provider status',
-  usage: 'aibadge',
-  ownerOnly: true,
-  order: 1,
-  handler: async (ctx) => {
-    const remaining = aiUsage.remaining(ctx.userJid);
-    const keys = Array.isArray(config.geminiApiKeys) ? config.geminiApiKeys.length : 0;
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      [
-        '*AI badge*',
-        `Daily limit: ${config.dailyAiLimit}`,
-        `Remaining today: ${remaining}`,
-        `API keys: ${keys}`,
-        `Status: ${keys > 0 ? 'Ready' : 'No keys configured'}`
-      ].join('\n')
-    );
-  }
-};
 
 const allgroupsCommand: CommandDefinition = {
   name: 'allgroups',
@@ -136,7 +110,7 @@ const allgroupsCommand: CommandDefinition = {
         return `${index + 1}. *${group?.subject || group?.name || 'Unknown'}*\n${jid} (${count} members)`;
       });
 
-      let text = `*All groups* (${entries.length})\n\n${rows.join('\n\n')}`;
+      let text = `*Total groups:* ${entries.length}\n\n${rows.join('\n\n')}`;
 
       if (entries.length > 80) text += `\n\n…and ${entries.length - 80} more.`;
 
@@ -147,22 +121,86 @@ const allgroupsCommand: CommandDefinition = {
   }
 };
 
+const groupsCommand: CommandDefinition = {
+  name: 'groups',
+  category: 'Owner',
+  description: 'List groups that have been active since the bot came online',
+  usage: 'groups',
+  ownerOnly: true,
+  order: 2,
+  handler: async (ctx) => {
+    const onlineSince = Number(ctx.bot?.onlineSince || 0);
+    const entries = Object.entries(global.groupData || {}).filter(([, group]: [string, any]) => {
+      const lastActivity = group?.lastActivity
+        ? new Date(group.lastActivity).getTime()
+        : 0;
+      return lastActivity >= onlineSince;
+    });
+
+    if (entries.length === 0) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        'No groups have been active since the bot came online.'
+      );
+    }
+
+    const rows = entries.slice(0, 80).map(([jid, group]: [string, any], index) => {
+      const count = Array.isArray(group?.participants) ? group.participants.length : 0;
+      return `${index + 1}. *${group?.subject || group?.name || 'Unknown'}*\n${jid} (${count} members)`;
+    });
+
+    let text = `*Active groups*: ${entries.length}\n\n${rows.join('\n\n')}`;
+
+    if (entries.length > 80) text += `\n\n…and ${entries.length - 80} more.`;
+
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
+  }
+};
+
+const ownerstatusCommand: CommandDefinition = {
+  name: 'ownerstatus',
+  category: 'Owner',
+  description: 'Show all owner toggle statuses',
+  usage: 'ownerstatus',
+  ownerOnly: true,
+  order: 1,
+  handler: async (ctx) => {
+    const toggles: [string, boolean][] = [
+      ['chatbotdm', botState.isChatbotDmEnabled()],
+      ['chatbot', botState.isChatbotEnabled()],
+      ['alwaysonline', botState.getFlag('alwaysonline')],
+      ['autoread', botState.getFlag('autoread')],
+      ['autorecording', botState.getFlag('autorecording')],
+      ['autostatus', botState.getFlag('autostatus')],
+      ['autotyping', botState.getFlag('autotyping')],
+      ['anticall', Boolean(global.anticall)],
+      ['autoreact', Boolean(global.autoreact)]
+    ];
+
+    const rows = toggles.map(([name, enabled]) => `• *${name}:* ${enabled ? 'ON' : 'OFF'}`);
+
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, rows.join('\n'));
+  }
+};
+
 const alwaysonlineCommand = flagToggle('alwaysonline', 'Always online', 'alwaysonline', 3, 'Keeps the bot marked online.');
 const autoreadCommand = flagToggle('autoread', 'Auto-read', 'autoread', 4, 'Marks incoming messages as read.');
-const autorecordingCommand = flagToggle('autorecording', 'Auto-recording', 'autorecording', 5, 'Shows the recording indicator while replying.');
+const autorecordingCommand = flagToggle('autorecording', 'Auto-recording', 'autorecording', 5, 'Keeps the recording indicator active.');
 const autostatusCommand = flagToggle('autostatus', 'Auto-view statuses', 'autostatus', 6, 'Views new status updates.');
-const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 7, 'Shows the typing indicator while replying.');
+const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 7, 'Keeps the typing indicator active.');
 
 const banCommand: CommandDefinition = {
   name: 'ban',
   category: 'Owner',
   description: 'Ban a user from using the bot',
-  usage: 'ban <number|@user>',
+  usage: ['ban <number>', 'ban @mention'],
   ownerOnly: true,
   order: 8,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'ban <number|@user>');
+    if (!target) return missing(ctx, ['ban <number>', 'ban @mention']);
 
     const added = botState.banUser(target);
 
@@ -172,7 +210,7 @@ const banCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Banned +${groupHelpers.jidToNumber(target)}.`
+      `✓ Banned +${groupHelpers.jidToNumber(target)}.`
     );
   }
 };
@@ -181,12 +219,12 @@ const unbanCommand: CommandDefinition = {
   name: 'unban',
   category: 'Owner',
   description: 'Unban a user',
-  usage: 'unban <number|@user>',
+  usage: ['unban <number>', 'unban @mention'],
   ownerOnly: true,
   order: 39,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'unban <number|@user>');
+    if (!target) return missing(ctx, ['unban <number>', 'unban @mention']);
 
     const removed = botState.unbanUser(target);
 
@@ -196,63 +234,35 @@ const unbanCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Unbanned +${groupHelpers.jidToNumber(target)}.`
+      `✓ Unbanned +${groupHelpers.jidToNumber(target)}.`
     );
   }
 };
 
-const blockCommand: CommandDefinition = {
-  name: 'block',
+const banlistCommand: CommandDefinition = {
+  name: 'banlist',
   category: 'Owner',
-  description: 'Block a WhatsApp user',
-  usage: 'block <number|@user>',
-  ownerOnly: true,
-  order: 9,
-  handler: async (ctx) => {
-    const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'block <number|@user>');
-
-    try {
-      await ctx.sock.updateBlockStatus(target, 'block');
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `✅ Blocked +${groupHelpers.jidToNumber(target)}.`
-      );
-    } catch (err) {
-      return failed(ctx, 'I could not block that user.');
-    }
-  }
-};
-
-const blocklistCommand: CommandDefinition = {
-  name: 'blocklist',
-  category: 'Owner',
-  description: 'List blocked WhatsApp users',
-  usage: 'blocklist',
+  description: 'List users who are banned from using the bot',
+  usage: 'banlist',
   ownerOnly: true,
   order: 10,
   handler: async (ctx) => {
-    try {
-      const list = await ctx.sock.fetchBlocklist();
-      const blocked = (list || []).filter(Boolean);
+    const banned = Array.isArray(global.bannedUsers)
+      ? Array.from(new Set(global.bannedUsers.filter(Boolean)))
+      : [];
 
-      if (blocked.length === 0) {
-        return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no blocked users.');
-      }
-
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `*Blocked users* (${blocked.length})\n${blocked
-          .map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`)
-          .join('\n')}`
-      );
-    } catch (err) {
-      return failed(ctx, 'I could not fetch the block list.');
+    if (banned.length === 0) {
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no banned users.');
     }
+
+    return replies.reply(
+      ctx.sock,
+      ctx.msg,
+      ctx.sender,
+      `*Banned users* (${banned.length})\n${banned
+        .map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`)
+        .join('\n')}`
+    );
   }
 };
 
@@ -300,13 +310,22 @@ const chatbotdmCommand: CommandDefinition = {
       });
     }
 
+    if (botState.isChatbotDmEnabled() === setting) {
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✓ Chatbot DM replies are already *${setting ? 'on' : 'off'}*.`
+      );
+    }
+
     botState.setChatbotDm(setting);
 
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Chatbot DM replies are now *${setting ? 'on' : 'off'}*.`
+      `✓ Chatbot DM replies are now *${setting ? 'on' : 'off'}*.`
     );
   }
 };
@@ -325,7 +344,7 @@ const delppCommand: CommandDefinition = {
 
     try {
       await ctx.sock.removeProfilePicture(self);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Bot profile picture removed.');
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Bot profile picture removed.');
     } catch (err) {
       return failed(ctx, 'I could not remove the profile picture.');
     }
@@ -341,45 +360,6 @@ const delCommand: CommandDefinition = {
   order: 16,
   handler: ({ sock, msg, sender, userJid }) =>
     deleteCmd.handle(sock, msg, sender, userJid)
-};
-
-const forwardCommand: CommandDefinition = {
-  name: 'forward',
-  category: 'Owner',
-  description: 'Forward a replied message to a chat',
-  usage: 'forward <number|@user> (reply to a message)',
-  ownerOnly: true,
-  order: 17,
-  handler: async (ctx) => {
-    const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'forward <number|@user> (reply to a message)');
-
-    const quoted = getQuotedMessage(ctx.msg);
-    const info = groupHelpers.contextInfo(ctx.msg);
-
-    if (!quoted || !info?.stanzaId) {
-      return missing(ctx, 'forward <number|@user> (reply to a message)');
-    }
-
-    try {
-      await ctx.sock.sendMessage(target, {
-        forward: {
-          key: {
-            remoteJid: ctx.sender,
-            fromMe: false,
-            id: info.stanzaId,
-            participant: info.participant
-          },
-          message: quoted
-        },
-        force: true
-      });
-
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Message forwarded.');
-    } catch (err) {
-      return failed(ctx, 'I could not forward that message.');
-    }
-  }
 };
 
 const getprivacyCommand: CommandDefinition = {
@@ -405,71 +385,6 @@ const getprivacyCommand: CommandDefinition = {
     } catch (err) {
       return failed(ctx, 'I could not read the privacy settings.');
     }
-  }
-};
-
-const installCommand: CommandDefinition = {
-  name: 'install',
-  category: 'Owner',
-  description: 'Install an npm package',
-  usage: 'install <package>',
-  ownerOnly: true,
-  order: 19,
-  handler: async (ctx) => {
-    const name = (ctx.args[0] || '').trim();
-
-    if (!name) return missing(ctx, 'install <package>');
-
-    if (!/^[@a-zA-Z0-9._/-]+$/.test(name)) {
-      return failed(ctx, 'That package name is not valid.');
-    }
-
-    try {
-      const { stdout, stderr } = await execFilePromise(
-        'npm',
-        ['install', name, '--no-audit', '--no-fund'],
-        { timeout: 180000, maxBuffer: 2 * 1024 * 1024 }
-      );
-
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `*Install ${name}*\n${truncate(`${stdout}\n${stderr}`)}`
-      );
-    } catch (err) {
-      return failed(ctx, `I could not install that package.\n${truncate((err as Error).message, 800)}`);
-    }
-  }
-};
-
-const mentionCommand: CommandDefinition = {
-  name: 'mention',
-  category: 'Owner',
-  description: 'Mention a user with a message',
-  usage: 'mention <number|@user> <text>',
-  ownerOnly: true,
-  order: 20,
-  handler: async (ctx) => {
-    const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'mention <number|@user> <text>');
-
-    let text = (ctx.fullText || '').trim();
-
-    if (ctx.args[0] && !groupHelpers.mentionedJids(ctx.msg).length) {
-      text = text.slice(ctx.args[0].length).trim();
-    }
-
-    const label = `@${groupHelpers.jidToNumber(target)}`;
-
-    return ctx.sock.sendMessage(
-      ctx.sender,
-      {
-        text: text ? `${label} ${text}` : label,
-        mentions: [target]
-      },
-      { quoted: ctx.msg }
-    );
   }
 };
 
@@ -503,12 +418,24 @@ const metasecureCommand: CommandDefinition = {
     }
 
     try {
+      const metadata = await ctx.sock.groupMetadata(ctx.sender);
+      const alreadyLocked = Boolean(metadata?.restrict);
+
+      if (alreadyLocked === setting) {
+        return replies.plainReply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          `✓ Group info editing is already ${setting ? 'admin-only' : 'open to members'}.`
+        );
+      }
+
       await ctx.sock.groupSettingUpdate(ctx.sender, setting ? 'locked' : 'unlocked');
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Group info editing is now ${setting ? 'admin-only' : 'open to members'}.`
+        `✓ Group info editing is now ${setting ? 'admin-only' : 'open to members'}.`
       );
     } catch (err) {
       return failed(ctx, 'I could not change the group info setting.');
@@ -530,7 +457,7 @@ const pStatusCommand: CommandDefinition = {
 
     try {
       await ctx.sock.updateProfileStatus(text);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Profile status updated.');
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Profile status updated.');
     } catch (err) {
       return failed(ctx, 'I could not update the profile status.');
     }
@@ -577,7 +504,7 @@ const permitCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Permitted +${groupHelpers.jidToNumber(target)}.`
+        `✓ Permitted +${groupHelpers.jidToNumber(target)}.`
       );
     }
 
@@ -587,7 +514,7 @@ const permitCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Removed +${groupHelpers.jidToNumber(target)} from permitted users.`
+      `✓ Removed +${groupHelpers.jidToNumber(target)} from permitted users.`
     );
   }
 };
@@ -636,95 +563,18 @@ const poststoryCommand: CommandDefinition = {
       }
 
       await ctx.sock.sendMessage('status@broadcast', content, { statusJidList });
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Status posted.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✓ Status posted.');
     } catch (err) {
       return failed(ctx, 'I could not post the status.');
     }
   }
 };
 
-const reportCommand: CommandDefinition = {
-  name: 'report',
-  category: 'Owner',
-  description: 'Send a report to the bot owner',
-  usage: 'report <message>',
-  order: 26,
-  handler: async (ctx) => {
-    const text = (ctx.fullText || '').trim();
-
-    if (!text) return missing(ctx, 'report <message>');
-
-    const owner = ownerJid();
-    if (!owner) return failed(ctx, 'No owner contact is configured.');
-
-    try {
-      await ctx.sock.sendMessage(owner, {
-        text: `*Report*\nFrom: +${groupHelpers.jidToNumber(ctx.userJid)}\n\n${text}`
-      });
-
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Report sent to the owner.');
-    } catch (err) {
-      return failed(ctx, 'I could not send the report.');
-    }
-  }
-};
-
-async function saveMedia(ctx: CommandContext, folder: string, command: string): Promise<any> {
-  const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
-
-  if (!media) {
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      replies.missingInput(command, config.prefix, {
-        body: 'Reply to the media you want to save.'
-      })
-    );
-  }
-
-  const dir = path.join(config.dataDir, folder);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-
-  const extension = extensionForMedia(media);
-  const fileName = `${Date.now()}.${extension}`;
-  const filePath = path.join(dir, fileName);
-
-  fs.writeFileSync(filePath, media.buffer);
-
-  return replies.reply(
-    ctx.sock,
-    ctx.msg,
-    ctx.sender,
-    `✅ Saved to ${folder}/${fileName}`
-  );
-}
-
-const saveCommand: CommandDefinition = {
-  name: 'save',
-  category: 'Owner',
-  description: 'Save replied media',
-  usage: 'save (reply to media)',
-  ownerOnly: true,
-  order: 28,
-  handler: (ctx) => saveMedia(ctx, 'saved', 'save')
-};
-
-const savestatusCommand: CommandDefinition = {
-  name: 'savestatus',
-  category: 'Owner',
-  description: 'Save replied status media',
-  usage: 'savestatus (reply to media)',
-  ownerOnly: true,
-  order: 29,
-  handler: (ctx) => saveMedia(ctx, 'status', 'savestatus')
-};
-
 const selectCommand: CommandDefinition = {
   name: 'select',
   category: 'Owner',
   description: 'Pick a random group member',
-  usage: 'select [@user ...]',
+  usage: 'select [@mention ...]',
   groupOnly: true,
   order: 30,
   handler: async (ctx) => {
@@ -762,46 +612,6 @@ const selectCommand: CommandDefinition = {
   }
 };
 
-const setcmdCommand: CommandDefinition = {
-  name: 'setcmd',
-  category: 'Owner',
-  description: 'Create a custom text command',
-  usage: 'setcmd <name> <response>',
-  ownerOnly: true,
-  order: 31,
-  handler: async (ctx) => {
-    registry.loadAll();
-    const name = (ctx.args[0] || '').toLowerCase();
-
-    if (!name) return missing(ctx, 'setcmd <name> <response>');
-
-    if (!/^[a-z0-9_-]{1,30}$/i.test(name)) {
-      return failed(ctx, 'Use only letters, numbers, underscores, or hyphens in the name.');
-    }
-
-    if (registry.get(name)) {
-      return failed(ctx, 'That name is already used by a built-in command.');
-    }
-
-    const response = (ctx.fullText || '').trim().slice(name.length).trim();
-
-    if (!response) return missing(ctx, 'setcmd <name> <response>');
-
-    if (response.length > 2000) {
-      return failed(ctx, 'Keep the response under 2000 characters.');
-    }
-
-    botState.setCustomCommand(name, response);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✅ Custom command *${config.prefix}${name}* created.\nPlaceholders: {args}, {user}, {command}, {prefix}`
-    );
-  }
-};
-
 const setemojiCommand: CommandDefinition = {
   name: 'setemoji',
   category: 'Owner',
@@ -829,49 +639,8 @@ const setemojiCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ ${config.prefix}${name} now reacts with ${reaction}.`
+      `✓ ${config.prefix}${name} now reacts with ${reaction}.`
     );
-  }
-};
-
-const setmenuimageCommand: CommandDefinition = {
-  name: 'setmenuimage',
-  category: 'Owner',
-  description: 'Set the menu image from a replied image',
-  usage: 'setmenuimage (reply to an image)',
-  ownerOnly: true,
-  order: 33,
-  handler: async (ctx) => {
-    const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
-
-    if (!media) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.missingInput('setmenuimage', config.prefix, {
-          body: 'Reply to the image you want to use.'
-        })
-      );
-    }
-
-    if (media.type !== 'image') {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.invalidInput('That is not an image.')
-      );
-    }
-
-    try {
-      const dir = path.dirname(config.botImagePath);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(config.botImagePath, media.buffer);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Menu image updated.');
-    } catch (err) {
-      return failed(ctx, 'I could not update the menu image.');
-    }
   }
 };
 
@@ -886,14 +655,7 @@ const setppCommand: CommandDefinition = {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
     if (!media) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.missingInput('setpp', config.prefix, {
-          body: 'Reply to the image you want to use.'
-        })
-      );
+      return missing(ctx, 'setpp (reply to an image)');
     }
 
     if (media.type !== 'image') {
@@ -911,37 +673,10 @@ const setppCommand: CommandDefinition = {
 
     try {
       await setProfilePicture(ctx.sock, self, media.buffer);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Profile picture updated.');
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Profile picture updated.');
     } catch (err) {
       return failed(ctx, 'I could not update the profile picture.');
     }
-  }
-};
-
-const setvarCommand: CommandDefinition = {
-  name: 'setvar',
-  category: 'Owner',
-  description: 'Set a stored variable',
-  usage: 'setvar <name> <value>',
-  ownerOnly: true,
-  order: 35,
-  handler: async (ctx) => {
-    const name = ctx.args[0];
-
-    if (!name) return missing(ctx, 'setvar <name> <value>');
-
-    const value = (ctx.fullText || '').trim().slice(name.length).trim();
-
-    if (!value) return missing(ctx, 'setvar <name> <value>');
-
-    botState.setVar(name, value);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✅ Variable *${name}* set.`
-    );
   }
 };
 
@@ -963,18 +698,18 @@ const shellCommand: CommandDefinition = {
         maxBuffer: 1024 * 1024
       });
 
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `*Shell*\n${truncate(`${stdout}\n${stderr}`)}`
+        truncate(`${stdout}\n${stderr}`)
       );
     } catch (err) {
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `*Shell failed*\n${truncate((err as Error).message, 1200)}`
+        truncate((err as Error).message, 1200)
       );
     }
   }
@@ -988,7 +723,7 @@ const shutdownCommand: CommandDefinition = {
   ownerOnly: true,
   order: 37,
   handler: async (ctx) => {
-    await replies.reply(ctx.sock, ctx.msg, ctx.sender, '🛑 Saving data and shutting down...');
+    await replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Saving data and shutting down...');
 
     try {
       botState.save();
@@ -997,41 +732,6 @@ const shutdownCommand: CommandDefinition = {
     }
 
     setTimeout(() => process.exit(0), 500);
-  }
-};
-
-const uninstallCommand: CommandDefinition = {
-  name: 'uninstall',
-  category: 'Owner',
-  description: 'Uninstall an npm package',
-  usage: 'uninstall <package>',
-  ownerOnly: true,
-  order: 40,
-  handler: async (ctx) => {
-    const name = (ctx.args[0] || '').trim();
-
-    if (!name) return missing(ctx, 'uninstall <package>');
-
-    if (!/^[@a-zA-Z0-9._/-]+$/.test(name)) {
-      return failed(ctx, 'That package name is not valid.');
-    }
-
-    try {
-      const { stdout, stderr } = await execFilePromise(
-        'npm',
-        ['uninstall', name, '--no-audit', '--no-fund'],
-        { timeout: 180000, maxBuffer: 2 * 1024 * 1024 }
-      );
-
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `*Uninstall ${name}*\n${truncate(`${stdout}\n${stderr}`)}`
-      );
-    } catch (err) {
-      return failed(ctx, `I could not uninstall that package.\n${truncate((err as Error).message, 800)}`);
-    }
   }
 };
 
@@ -1062,8 +762,9 @@ const updateCommand: CommandDefinition = {
 };
 
 module.exports = [
-  aibadgeCommand,
+  ownerstatusCommand,
   allgroupsCommand,
+  groupsCommand,
   alwaysonlineCommand,
   autoreadCommand,
   autorecordingCommand,
@@ -1071,32 +772,21 @@ module.exports = [
   autotypingCommand,
   banCommand,
   unbanCommand,
-  blockCommand,
-  blocklistCommand,
+  banlistCommand,
   callinkCommand,
   chatbotdmCommand,
   delppCommand,
   delCommand,
-  forwardCommand,
   getprivacyCommand,
-  installCommand,
-  mentionCommand,
   metasecureCommand,
   pStatusCommand,
   permitCommand,
   poststoryCommand,
-  reportCommand,
-  saveCommand,
-  savestatusCommand,
   selectCommand,
-  setcmdCommand,
   setemojiCommand,
-  setmenuimageCommand,
   setppCommand,
-  setvarCommand,
   shellCommand,
   shutdownCommand,
-  uninstallCommand,
   updateCommand
 ];
 
