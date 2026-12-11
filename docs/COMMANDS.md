@@ -229,35 +229,28 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] ping
 - [x] quoted
 - [x] repost
-- [x] sprem
 - [x] sticker
 - [x] url
 
 ## Group
 
-- [x] adduser
 - [x] approval
-- [x] approve
-- [x] creategc
 - [x] delgdesc
 - [x] delgpp
-- [x] emojimix
 - [x] ephemeral
 - [x] exit
 - [x] gcname
 - [x] gdesc
 - [x] getjids
-- [x] gppp
 - [x] hidetag
 - [x] invitelink
-- [x] invite
-- [x] join
 - [x] summary
 - [x] listoffline
 - [x] listonline
 - [x] lockgc
 - [x] pair
 - [x] pin
+- [x] unpin
 - [x] setgoodbye
 - [x] setgpp
 - [x] setwelcome
@@ -266,7 +259,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] transcribe
 - [x] unlockgc
 - [x] vcfgen
-- [x] viewrequest
 - [x] scanurl
 
 ## Media
