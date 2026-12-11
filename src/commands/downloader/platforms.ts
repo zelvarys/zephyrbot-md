@@ -5,6 +5,7 @@ const replies = require('../../utils/replyHelpers');
 const ytdlp = require('../../services/media/ytdlpRunner');
 const musicDownloader = require('../../services/media/musicDownloader');
 const { getJson, getText } = require('../../services/external/httpClient');
+const confirmations = require('../../utils/confirmations');
 
 function formatDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return 'Unknown';
@@ -293,6 +294,34 @@ function collectApkApps(value: any, apps: any[] = []): any[] {
   return apps;
 }
 
+async function fetchPreviewImage(url?: string): Promise<Buffer | null> {
+  if (!url) return null;
+
+  const fetchFn = (globalThis as any).fetch;
+  if (!fetchFn) return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const response = await fetchFn(url, {
+      headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 13)' },
+      signal: controller.signal
+    });
+
+    if (!response.ok) return null;
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.length === 0 || buffer.length > 5 * 1024 * 1024) return null;
+
+    return buffer;
+  } catch (err) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const apkCommand: CommandDefinition = {
   name: 'apk',
   category: 'Downloader',
@@ -357,6 +386,15 @@ const apkCommand: CommandDefinition = {
       variants.find((entry: any) => String(entry.asset.type).toUpperCase() === 'XAPK') ||
       variants[0];
 
+    if (!chosen || !chosen.asset || !chosen.asset.url) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('I could not find a downloadable file for that package.')
+      );
+    }
+
     const declaredSize = Number(chosen.asset.size || 0);
 
     if (declaredSize > 200 * 1024 * 1024) {
@@ -368,58 +406,78 @@ const apkCommand: CommandDefinition = {
       );
     }
 
-    const fetchFn = (globalThis as any).fetch;
+    const iconUrl =
+      chosen.icon?.original?.url ||
+      chosen.icon?.thumbnail?.url;
+    const icon = await fetchPreviewImage(iconUrl);
 
-    if (!fetchFn) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
-    }
+    const token = confirmations.create(ctx.sender, ctx.userJid, {
+      onConfirm: async ({ sock, msg, sender }: any) => {
+        const fetchFn = (globalThis as any).fetch;
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 120000);
+        if (!fetchFn) {
+          return replies.plainReply(sock, msg, sender, replies.unavailable());
+        }
 
-    try {
-      const response = await fetchFn(chosen.asset.url, {
-        headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 13)' },
-        redirect: 'follow',
-        signal: controller.signal
-      });
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 120000);
 
-      if (!response.ok) {
-        return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
+        try {
+          const response = await fetchFn(chosen.asset.url, {
+            headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 13)' },
+            redirect: 'follow',
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            return replies.plainReply(sock, msg, sender, replies.unavailable());
+          }
+
+          const buffer = Buffer.from(await response.arrayBuffer());
+
+          if (buffer.length > 200 * 1024 * 1024) {
+            return replies.plainReply(
+              sock,
+              msg,
+              sender,
+              replies.invalidInput('That package is too large to send.')
+            );
+          }
+
+          const type = String(chosen.asset.type || 'APK').toLowerCase();
+          const safeTitle = String(chosen.title || appTitle || packageName).replace(/[^\w\s.-]/g, '').trim() || packageName;
+
+          await sock.sendMessage(
+            sender,
+            {
+              document: buffer,
+              mimetype:
+                type === 'xapk'
+                  ? 'application/xapk-package-archive'
+                  : 'application/vnd.android.package-archive',
+              fileName: `${safeTitle}_${chosen.version_name}.${type}`,
+              caption: `*${chosen.title || appTitle}*\nPackage: ${packageName}\nVersion: ${chosen.version_name}\nType: ${type.toUpperCase()}\nSize: ${formatBytes(buffer.length)}`
+            },
+            { quoted: msg }
+          );
+        } catch (err) {
+          await replies.plainReply(sock, msg, sender, replies.unavailable());
+        } finally {
+          clearTimeout(timer);
+        }
       }
+    });
 
-      const buffer = Buffer.from(await response.arrayBuffer());
+    const type = String(chosen.asset.type || 'APK').toUpperCase();
 
-      if (buffer.length > 200 * 1024 * 1024) {
-        return replies.reply(
-          ctx.sock,
-          ctx.msg,
-          ctx.sender,
-          replies.invalidInput('That package is too large to send.')
-        );
-      }
-
-      const type = String(chosen.asset.type || 'APK').toLowerCase();
-      const safeTitle = String(chosen.title || appTitle || packageName).replace(/[^\w\s.-]/g, '').trim() || packageName;
-
-      return await ctx.sock.sendMessage(
-        ctx.sender,
-        {
-          document: buffer,
-          mimetype:
-            type === 'xapk'
-              ? 'application/xapk-package-archive'
-              : 'application/vnd.android.package-archive',
-          fileName: `${safeTitle}_${chosen.version_name}.${type}`,
-          caption: `*${chosen.title || appTitle}*\nPackage: ${packageName}\nVersion: ${chosen.version_name}\nType: ${type.toUpperCase()}\nSize: ${formatBytes(buffer.length)}`
-        },
-        { quoted: ctx.msg }
-      );
-    } catch (err) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
-    } finally {
-      clearTimeout(timer);
-    }
+    return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
+      body: `*${chosen.title || appTitle}*\nPackage: ${packageName}\nVersion: ${chosen.version_name}\nType: ${type}\nSize: ${declaredSize ? formatBytes(declaredSize) : 'Unknown'}`,
+      footer: 'Download this app?',
+      confirmText: 'Download',
+      cancelText: null,
+      header: icon ? { image: icon } : undefined,
+      token
+    });
   }
 };
 

@@ -114,7 +114,16 @@ class WhatsAppBot {
     sock.sendMessage = async (jid, content, options = {}) => {
       try {
         const sent = await original(jid, content, options);
-        if (sent && sent.key && sent.key.id) {
+        const isMutation =
+          content &&
+          typeof content === 'object' &&
+          ('delete' in content ||
+            'edit' in content ||
+            'react' in content ||
+            'pin' in content ||
+            'pollUpdate' in content);
+
+        if (!isMutation && sent && sent.key && sent.key.id) {
           state.trackBotMessage(sent.key.id, jid);
         }
         return sent;

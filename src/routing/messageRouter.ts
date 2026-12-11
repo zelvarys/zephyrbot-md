@@ -1,3 +1,4 @@
+const { getInteractiveResponse } = require('@whiskeysockets/baileys');
 const config = require('../config');
 const commandRouter = require('./commandRouter');
 const gameRouter = require('./gameRouter');
@@ -10,6 +11,7 @@ const botState = require('../models/botStateModel');
 const permissions = require('../core/permissions');
 const reactions = require('../utils/messageReactions');
 const groupModeration = require('../services/groupModeration');
+const confirmations = require('../utils/confirmations');
 
 async function routeMessage(sock, bot, msg, stats) {
   const sender = msg.key.remoteJid;
@@ -67,20 +69,12 @@ async function routeMessage(sock, bot, msg, stats) {
     }
   }
 
-  const presence = botState.getFlag('autorecording')
-    ? 'recording'
-    : botState.getFlag('autotyping')
-      ? 'composing'
-      : null;
-
-  if (presence && typeof sock.sendPresenceUpdate === 'function') {
-    sock.sendPresenceUpdate(presence, sender).catch(() => {});
-    setTimeout(() => {
-      sock.sendPresenceUpdate('paused', sender).catch(() => {});
-    }, 3000);
-  }
-
   await handleAfk(sock, msg, text, sender, userJid);
+
+  const interactive = getInteractiveResponse(msg);
+  if (interactive && await confirmations.handleResponse(sock, msg, sender, userJid, interactive)) {
+    return;
+  }
 
   // Lobby routing comes first. It owns messages within an active lobby.
   if (global.gameLobbies.has(sender)) {

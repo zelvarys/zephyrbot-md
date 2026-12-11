@@ -2,8 +2,9 @@ const config = require('../config');
 const botState = require('../models/botStateModel');
 const userModel = require('../models/userModel');
 const gameStatsModel = require('../models/gameStatsModel');
-const jid = require('../utils/jidHelpers');
 const formatter = require('../utils/commandFormat');
+const replies = require('../utils/replyHelpers');
+const confirmations = require('../utils/confirmations');
 
 // -------------------- broadcast --------------------
 
@@ -17,11 +18,49 @@ async function broadcast(sock, msg, sender, userJid, args, fullText) {
     }, { quoted: msg });
   }
 
-  const ownerJid = jid.phoneToUserJid(config.ownerNumber);
-  const result = await broadcastToAllGroups(sock, fullText);
+  const groupCount = Object.keys(global.groupData || {}).length;
 
-  await sock.sendMessage(ownerJid, {
-    text: `✅ *Broadcast complete!*\nSuccessfully sent to ${result.success} groups`
+  if (groupCount === 0) {
+    return replies.reply(
+      sock,
+      msg,
+      sender,
+      replies.invalidInput('There are no groups to broadcast to.')
+    );
+  }
+
+  const token = confirmations.create(sender, userJid, {
+    onConfirm: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
+      try {
+        await replies.plainReply(activeSock, activeMsg, activeSender, 'Broadcasting...');
+        const result = await broadcastToAllGroups(activeSock, fullText);
+        const failed = result.failed > 0 ? `\nFailed: ${result.failed}` : '';
+        await replies.plainReply(
+          activeSock,
+          activeMsg,
+          activeSender,
+          `✓ Broadcast complete!\nSent to ${result.success} of ${result.total} groups.${failed}`
+        );
+      } catch (err) {
+        await replies.plainReply(
+          activeSock,
+          activeMsg,
+          activeSender,
+          replies.unavailable()
+        );
+      }
+    },
+    onCancel: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
+      await replies.plainReply(activeSock, activeMsg, activeSender, 'Broadcast cancelled.');
+    }
+  });
+
+  return confirmations.prompt(sock, msg, sender, {
+    body: fullText,
+    footer: `This message will be sent to ${groupCount} group(s).`,
+    confirmText: 'Broadcast',
+    cancelText: 'Cancel',
+    token
   });
 }
 
@@ -82,24 +121,23 @@ async function mode(sock, msg, sender, userJid, args) {
   }
 
   if (newMode === botState.getMode()) {
-    return sock.sendMessage(sender, {
-      text: `❌ Bot is already in ${botState.getMode().toUpperCase()} mode!`
-    }, { quoted: msg });
+    return replies.plainReply(
+      sock,
+      msg,
+      sender,
+      `Bot is already in ${botState.getMode().toUpperCase()} mode.`
+    );
   }
 
   botState.setMode(newMode);
 
-  await sock.sendMessage(sender, {
-    text: `✅ Bot mode changed to ${newMode.toUpperCase()}!`
-  }, { quoted: msg });
+  await replies.plainReply(sock, msg, sender, `Bot mode changed to ${newMode.toUpperCase()}.`);
 }
 
 // -------------------- restart --------------------
 
 async function restart(sock, msg, sender) {
-  await sock.sendMessage(sender, {
-    text: '🔄 Saving data and restarting...'
-  }, { quoted: msg });
+  await replies.plainReply(sock, msg, sender, 'Saving data and restarting...');
 
   try {
     userModel.saveAll();
