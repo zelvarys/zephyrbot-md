@@ -2,7 +2,8 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
-const { getJson, getText } = require('../../services/external/httpClient');
+const { getJson } = require('../../services/external/httpClient');
+const { renderBlockAscii } = require('../../utils/asciiArt');
 
 const asciiCommand: CommandDefinition = {
   name: 'ascii',
@@ -21,16 +22,8 @@ const asciiCommand: CommandDefinition = {
       return replies.reply(sock, msg, sender, replies.invalidInput('Please keep it under 40 characters.'));
     }
 
-    const response = await getText(
-      `https://asciified.thelicato.io/api/v2/ascii?text=${encodeURIComponent(text)}`
-    );
-
-    if (response.success && response.data?.trim()) {
-      return replies.reply(sock, msg, sender, `\`\`\`${response.data.trimEnd()}\`\`\``);
-    }
-
-    const fallback = [...text].map((character) => character.charCodeAt(0)).join(' ');
-    return replies.reply(sock, msg, sender, `*ASCII Codes*\n\`\`\`${fallback}\`\`\``);
+    const art = renderBlockAscii(text);
+    return replies.plainReply(sock, msg, sender, `\`\`\`\n${art}\n\`\`\``);
   }
 };
 
