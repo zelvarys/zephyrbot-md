@@ -406,12 +406,12 @@ const kickCommand: CommandDefinition = {
   name: 'kick',
   category: 'Admin',
   description: 'Remove a member from the group',
-  usage: 'kick <number|@mention>',
+  usage: 'kick (reply to a member)',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
-    const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'kick <number|@mention>');
+    const target = groupHelpers.repliedParticipant(ctx.msg);
+    if (!target) return missing(ctx, 'kick (reply to a member)');
     if (isProtected(ctx, target)) return failed(ctx, 'I cannot kick that user.');
 
     try {

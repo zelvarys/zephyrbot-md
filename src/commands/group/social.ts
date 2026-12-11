@@ -11,8 +11,13 @@ const { convertToMp3 } = require('../../services/media/mediaProcessing');
 const geminiClient = require('../../services/ai/geminiClient');
 const aiUsage = require('../../services/ai/aiUsage');
 
-function missing(ctx: CommandContext, usage: string) {
-  return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
+function missing(ctx: CommandContext, usage: string, options: any = {}) {
+  return replies.reply(
+    ctx.sock,
+    ctx.msg,
+    ctx.sender,
+    replies.missingInput(usage, config.prefix, options)
+  );
 }
 
 function failed(ctx: CommandContext, reason?: string) {
@@ -40,10 +45,8 @@ async function sendTagged(ctx: CommandContext, text: string, hideTags: boolean) 
     .map((jid: string) => `@${groupHelpers.jidToNumber(jid)}`)
     .join(hideTags ? ' ' : '\n');
 
-  const body = hideTags ? text : `*${text}*\n\n${labels}`;
-  const content: Record<string, any> = { text: body, mentions: jids };
-
-  if (hideTags) content.raw = true;
+  const body = hideTags ? text : text ? `*${text}*\n\n${labels}` : labels;
+  const content: Record<string, any> = { text: body, mentions: jids, raw: true };
 
   return ctx.sock.sendMessage(ctx.sender, content, { quoted: ctx.msg });
 }
@@ -56,7 +59,7 @@ const tagallCommand: CommandDefinition = {
   adminOnly: true,
   groupOnly: true,
   order: 30,
-  handler: (ctx) => sendTagged(ctx, (ctx.fullText || '').trim() || 'Attention everyone!', false)
+  handler: (ctx) => sendTagged(ctx, (ctx.fullText || '').trim(), false)
 };
 
 const hidetagCommand: CommandDefinition = {
@@ -72,6 +75,7 @@ const hidetagCommand: CommandDefinition = {
 
 const tagadminCommand: CommandDefinition = {
   name: 'tagadmin',
+  aliases: ['tagadmins'],
   category: 'Group',
   description: 'Mention only the group admins',
   usage: 'tagadmin [message]',
@@ -87,11 +91,12 @@ const tagadminCommand: CommandDefinition = {
 
       const jids = admins.map((participant: any) => groupHelpers.participantJid(participant));
       const labels = jids.map((jid: string) => `@${groupHelpers.jidToNumber(jid)}`).join('\n');
-      const text = (ctx.fullText || '').trim() || 'Attention admins!';
+      const text = (ctx.fullText || '').trim();
+      const body = text ? `*${text}*\n\n${labels}` : labels;
 
       return ctx.sock.sendMessage(
         ctx.sender,
-        { text: `*${text}*\n\n${labels}`, mentions: jids },
+        { text: body, mentions: jids, raw: true },
         { quoted: ctx.msg }
       );
     } catch (err) {
@@ -100,14 +105,67 @@ const tagadminCommand: CommandDefinition = {
   }
 };
 
+const PIN_DURATIONS: Record<string, number> = {
+  '24h': 86400,
+  '7d': 604800,
+  always: 315360000
+};
+
+function pinKey(ctx: CommandContext, stanzaId: string, participant?: string) {
+  return {
+    remoteJid: ctx.sender,
+    fromMe: false,
+    id: stanzaId,
+    participant
+  };
+}
+
 const pinCommand: CommandDefinition = {
   name: 'pin',
   category: 'Group',
   description: 'Pin the replied message',
-  usage: 'pin (reply to a message)',
+  usage: 'pin <24h|7d|always> (reply to a message)',
   adminOnly: true,
   groupOnly: true,
   order: 34,
+  handler: async (ctx) => {
+    const info = groupHelpers.contextInfo(ctx.msg);
+    const duration = String(ctx.args[0] || '').toLowerCase();
+    const seconds = PIN_DURATIONS[duration];
+
+    if (!info?.stanzaId || !seconds) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.missingInput('pin <24h|7d|always> (reply to a message)', config.prefix, {
+          body: 'Choose 24h, 7d, or always, then reply to the message you want to pin.'
+        })
+      );
+    }
+
+    try {
+      await ctx.sock.sendMessage(ctx.sender, {
+        pin: pinKey(ctx, info.stanzaId, info.participant),
+        type: 1,
+        time: seconds
+      });
+
+      return undefined;
+    } catch (err) {
+      return failed(ctx, 'I could not pin that message.');
+    }
+  }
+};
+
+const unpinCommand: CommandDefinition = {
+  name: 'unpin',
+  category: 'Group',
+  description: 'Unpin the replied message',
+  usage: 'unpin (reply to a pinned message)',
+  adminOnly: true,
+  groupOnly: true,
+  order: 35,
   handler: async (ctx) => {
     const info = groupHelpers.contextInfo(ctx.msg);
 
@@ -116,25 +174,19 @@ const pinCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.missingInput('pin', config.prefix, {
-          body: 'Reply to the message you want to pin.'
-        })
+        replies.missingInput('unpin (reply to a pinned message)', config.prefix)
       );
     }
 
     try {
       await ctx.sock.sendMessage(ctx.sender, {
-        pin: {
-          remoteJid: ctx.sender,
-          fromMe: false,
-          id: info.stanzaId,
-          participant: info.participant
-        }
+        pin: pinKey(ctx, info.stanzaId, info.participant),
+        type: 2
       });
 
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'Message pinned.');
+      return undefined;
     } catch (err) {
-      return failed(ctx, 'I could not pin that message.');
+      return failed(ctx, 'I could not unpin that message.');
     }
   }
 };
@@ -147,7 +199,12 @@ function updateWelcomeOrGoodbye(
   const raw = (ctx.fullText || '').trim();
   const current = groupSettings.get(ctx.sender)[key] || {};
 
-  if (!raw) return missing(ctx, usage);
+  if (!raw) {
+    return missing(ctx, usage, {
+      label: 'STATUS',
+      fields: { Status: current.enabled === true ? 'ON' : 'OFF' }
+    });
+  }
 
   const setting = groupHelpers.onOff(raw);
 
@@ -184,7 +241,7 @@ function updateWelcomeOrGoodbye(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✓ ${key} messages turned on.\nUse {user}, {group}, and {count} as placeholders.`
+      `✓ ${key} messages turned on.`
     );
   }
 
@@ -205,7 +262,7 @@ function updateWelcomeOrGoodbye(
     ctx.sock,
     ctx.msg,
     ctx.sender,
-    `✓ ${key} message saved.\nPlaceholders: {user}, {group}, {count}`
+    `✓ ${key} message saved.`
   );
 }
 
@@ -264,9 +321,11 @@ async function listPresence(ctx: CommandContext, online: boolean) {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        online
-          ? 'No online members were detected right now.'
-          : 'No offline members were detected right now.'
+        replies.invalidInput(
+          online
+            ? 'No online members were detected right now.'
+            : 'No offline members were detected right now.'
+        )
       );
     }
 
@@ -276,7 +335,7 @@ async function listPresence(ctx: CommandContext, online: boolean) {
 
     const rows = matches.slice(0, 60).map((participant: any) => {
       const jid = groupHelpers.participantJid(participant);
-      return `• @${groupHelpers.jidToNumber(jid)} (${groupHelpers.participantName(participant)})`;
+      return `• @${groupHelpers.jidToNumber(jid)}`;
     });
 
     let text = `*${online ? 'Online' : 'Offline'} members* (${matches.length})\n${rows.join('\n')}`;
@@ -357,15 +416,8 @@ const pairCommand: CommandDefinition = {
       const hash = crypto.createHash('sha256').update(sorted.join(':')).digest();
       const percent = 50 + (hash.readUInt16BE(0) % 51);
 
-      const firstParticipant = groupHelpers.findParticipant({ participants }, first);
-      const secondParticipant = groupHelpers.findParticipant({ participants }, second);
-
-      const firstLabel = firstParticipant
-        ? groupHelpers.participantLabel(firstParticipant)
-        : `+${groupHelpers.jidToNumber(first)}`;
-      const secondLabel = secondParticipant
-        ? groupHelpers.participantLabel(secondParticipant)
-        : `+${groupHelpers.jidToNumber(second)}`;
+      const firstLabel = `@${groupHelpers.jidToNumber(first)}`;
+      const secondLabel = `@${groupHelpers.jidToNumber(second)}`;
 
       return ctx.sock.sendMessage(
         ctx.sender,
@@ -402,19 +454,23 @@ const vcfgenCommand: CommandDefinition = {
 
       if (participants.length === 0) return failed(ctx, 'I could not read the group members.');
 
-      const cards = participants.map((participant: any) => {
-        const jid = groupHelpers.participantJid(participant);
-        const number = groupHelpers.jidToNumber(jid);
-        const name = groupHelpers.participantName(participant);
+      const cards = participants
+        .map((participant: any) => {
+          const number = groupHelpers.participantPhone(participant);
+          if (!number) return null;
+          const name = groupHelpers.contactNameFor(participant) || number;
 
-        return [
-          'BEGIN:VCARD',
-          'VERSION:3.0',
-          `FN:${vcardEscape(name)}`,
-          `TEL;TYPE=CELL:+${number}`,
-          'END:VCARD'
-        ].join('\r\n');
-      });
+          return [
+            'BEGIN:VCARD',
+            'VERSION:3.0',
+            `FN:${vcardEscape(name)}`,
+            `TEL;TYPE=CELL:+${number}`,
+            'END:VCARD'
+          ].join('\r\n');
+        })
+        .filter(Boolean);
+
+      if (cards.length === 0) return failed(ctx, 'I could not read any phone numbers.');
 
       const buffer = Buffer.from(cards.join('\r\n'), 'utf8');
 
@@ -423,8 +479,7 @@ const vcfgenCommand: CommandDefinition = {
         {
           document: buffer,
           mimetype: 'text/vcard',
-          fileName: 'group_contacts.vcf',
-          caption: `*Group contacts*\n${participants.length} members`
+          fileName: 'group_contacts.vcf'
         },
         { quoted: ctx.msg }
       );
@@ -468,7 +523,7 @@ const transcribeCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        "You've reached your daily AI limit. Try again tomorrow!"
+        replies.invalidInput("You've reached your daily AI limit. Try again tomorrow!")
       );
     }
 
@@ -502,78 +557,6 @@ const transcribeCommand: CommandDefinition = {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
-    }
-  }
-};
-
-function emojiToCode(emoji: string): string {
-  return Array.from(emoji)
-    .map((character) => `u${character.codePointAt(0)!.toString(16)}`)
-    .join('-');
-}
-
-async function fetchEmojiKitchen(first: string, second: string): Promise<Buffer | null> {
-  const fetchFn = (globalThis as any).fetch;
-  if (!fetchFn) return null;
-
-  const firstCode = emojiToCode(first);
-  const secondCode = emojiToCode(second);
-  const dates = [
-    '20201001', '20201101', '20210201', '20210501', '20210801',
-    '20220201', '20220501', '20221001', '20230101', '20230501',
-    '20231001', '20240201', '20240501', '20241001', '20250101'
-  ];
-
-  const pairs = [
-    [firstCode, secondCode],
-    [secondCode, firstCode]
-  ];
-
-  for (const date of dates) {
-    for (const [left, right] of pairs) {
-      const url = `https://www.gstatic.com/android/keyboard/emojikitchen/${date}/${left}/${left}_${right}.png`;
-
-      try {
-        const response = await fetchFn(url);
-        if (!response.ok) continue;
-
-        const buffer = Buffer.from(await response.arrayBuffer());
-        if (buffer.length > 1000) return buffer;
-      } catch (err) {
-        // Try the next combination.
-      }
-    }
-  }
-
-  return null;
-}
-
-const emojimixCommand: CommandDefinition = {
-  name: 'emojimix',
-  category: 'Group',
-  description: 'Mix two emojis into one image',
-  usage: 'emojimix <emoji1> <emoji2>',
-  order: 43,
-  handler: async (ctx) => {
-    const first = ctx.args[0];
-    const second = ctx.args[1];
-
-    if (!first || !second) return missing(ctx, 'emojimix <emoji1> <emoji2>');
-
-    try {
-      const buffer = await fetchEmojiKitchen(first, second);
-
-      if (!buffer) {
-        return failed(ctx, 'I could not mix those emojis. Try another pair.');
-      }
-
-      return ctx.sock.sendMessage(
-        ctx.sender,
-        { image: buffer, caption: `${first} + ${second}` },
-        { quoted: ctx.msg }
-      );
-    } catch (err) {
-      return failed(ctx, 'I could not mix those emojis.');
     }
   }
 };
@@ -662,6 +645,7 @@ module.exports = [
   hidetagCommand,
   tagadminCommand,
   pinCommand,
+  unpinCommand,
   setwelcomeCommand,
   setgoodbyeCommand,
   listonlineCommand,
@@ -669,7 +653,6 @@ module.exports = [
   pairCommand,
   vcfgenCommand,
   transcribeCommand,
-  emojimixCommand,
   scanurlCommand
 ];
 

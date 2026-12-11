@@ -119,7 +119,7 @@ const commandReactions = {
   lockgc: '⚠️',
   mute: '⚠️',
   muteuser: '⚠️',
-  pair: '⚠️',
+  pair: '⏳️',
   restart: '⚠️',
   shell: '⚠️',
   shutdown: '⚠️',
