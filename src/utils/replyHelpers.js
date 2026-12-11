@@ -4,7 +4,7 @@
 const formatter = require('./commandFormat');
 const config = require('../config');
 
-const UNAVAILABLE = "I couldn't process that right now. Please try again later.";
+const UNAVAILABLE = "✗ I couldn't process that right now. Please try again later.";
 
 function unavailable() {
   return UNAVAILABLE;
@@ -40,28 +40,28 @@ function missingInput(usage, prefix = config.prefix, options = {}) {
 }
 
 function invalidInput(reason) {
-  if (!reason) return "I couldn't do that. Please check your input and try again.";
-  return `I couldn't do that. ${reason}`;
+  if (!reason) return '✗ Please check your input and try again.';
+  return `✗ ${reason}`;
 }
 
 function noPermission(message) {
-  return message || "You don't have permission to use that.";
+  return `✗ ${message || "You don't have permission to use that."}`;
 }
 
 function notInGroup() {
-  return 'That command only works in a group.';
+  return '✗ That command only works in a group.';
 }
 
 function ownerOnly() {
-  return 'That command is only available to the bot owner.';
+  return '✗ That command is only available to the bot owner.';
 }
 
 function adminOnly() {
-  return 'That command is only available to group admins.';
+  return '✗ That command is only available to group admins.';
 }
 
 function unknownCommand(prefix = config.prefix) {
-  return `I don't know that command. Type ${prefix}menu to see what I can do.`;
+  return `✗ I don't know that command. Type ${prefix}menu to see what I can do.`;
 }
 
 async function reply(sock, msg, sender, text) {

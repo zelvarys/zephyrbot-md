@@ -14,7 +14,7 @@ async function routeCommand(sock, bot, msg, text, sender, userJid, isGroup) {
     const repeated = state.getLastCommand(userJid);
 
     if (!repeated) {
-      return formatter.send(sock, msg, sender, '!!', 'There is no previous command to repeat.', 'ERROR');
+      return formatter.send(sock, msg, sender, '!!', '✗ There is no previous command to repeat.', 'ERROR');
     }
 
     text = repeated;

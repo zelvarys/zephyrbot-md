@@ -76,12 +76,12 @@ async function authorize(command, ctx) {
   const { sock, sender, userJid, isGroup } = ctx;
 
   if (command.groupOnly && !isGroup) {
-    return { ok: false, message: 'That command only works in a group.' };
+    return { ok: false, message: '✗ That command only works in a group.' };
   }
 
   if (command.ownerOnly) {
     if (!isOwner(userJid) && !isSudo(userJid)) {
-      return { ok: false, message: 'That command is only available to the bot owner.' };
+      return { ok: false, message: '✗ That command is only available to the bot owner.' };
     }
     return { ok: true };
   }
@@ -90,12 +90,12 @@ async function authorize(command, ctx) {
     if (isOwner(userJid) || isSudo(userJid)) return { ok: true };
 
     if (!isGroup) {
-      return { ok: false, message: 'That command is only available to group admins.' };
+      return { ok: false, message: '✗ That command is only available to group admins.' };
     }
 
     const admin = await isGroupAdmin(sock, sender, userJid);
     if (!admin) {
-      return { ok: false, message: 'That command is only available to group admins.' };
+      return { ok: false, message: '✗ That command is only available to group admins.' };
     }
   }
 

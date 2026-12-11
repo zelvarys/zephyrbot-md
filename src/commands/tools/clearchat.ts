@@ -48,7 +48,7 @@ const clearchatCommand: CommandDefinition = {
             activeSock,
             activeMsg,
             activeSender,
-            'No bot messages could be deleted.'
+            '✗ No bot messages could be deleted.'
           );
         }
 
