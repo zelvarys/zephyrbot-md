@@ -26,11 +26,33 @@ const activePresenceChats = new Set<string>();
 
 // Wires all socket-level events.
 
+function rememberContact(contact) {
+  if (!contact) return;
+
+  const name = contact.name || contact.notify || contact.verifiedName || contact.username;
+  if (!name) return;
+
+  global.contactNames = global.contactNames || {};
+
+  for (const jid of [contact.id, contact.lid, contact.phoneNumber]) {
+    if (!jid) continue;
+    const key = groupHelpers.normalizeJid(jid);
+    if (key) global.contactNames[key] = name;
+  }
+}
+
+function rememberContacts(contacts) {
+  if (!Array.isArray(contacts)) return;
+  for (const contact of contacts) rememberContact(contact);
+}
+
 function attach(sock, bot, saveCreds) {
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', (update) => handleConnectionUpdate(sock, bot, update));
   sock.ev.on('messages.upsert', (payload) => handleMessagesUpsert(sock, bot, payload));
   sock.ev.on('messages.update', (updates) => handleMessagesUpdate(sock, updates));
+  sock.ev.on('contacts.upsert', rememberContacts);
+  sock.ev.on('contacts.update', rememberContacts);
   sock.ev.on('presence.update', handlePresenceUpdate);
   sock.ev.on('call', (calls) => handleCalls(sock, calls));
   sock.ev.on('group-participants.update', (update) =>
@@ -492,6 +514,12 @@ async function handleMessagesUpsert(sock, bot, payload) {
     }
 
     if (msg.key.id) rememberProcessedMessageId(msg.key.id);
+
+    if (msg.pushName) {
+      const senderJid = msg.key.participant || msg.key.remoteJid;
+      const senderAlt = msg.key.participantAlt || msg.key.remoteJidAlt;
+      rememberContact({ id: senderJid, phoneNumber: senderAlt, notify: msg.pushName });
+    }
 
     bot.stats.messagesReceived++;
 

@@ -22,9 +22,32 @@ function participantJid(participant) {
   return participant.id || participant.jid || '';
 }
 
+function participantPhone(participant) {
+  if (!participant) return '';
+  const phone = participant.phoneNumber || participant.phone || participantJid(participant);
+  return jidToNumber(phone);
+}
+
+function contactNameFor(participant) {
+  if (!participant) return '';
+  const names = global.contactNames || {};
+  const ids = [
+    participantJid(participant),
+    participant.phoneNumber,
+    participant.lid
+  ].filter(Boolean);
+
+  for (const jid of ids) {
+    const cached = names[normalizeJid(jid)];
+    if (cached) return cached;
+  }
+
+  return participant.name || participant.notify || participant.verifiedName || '';
+}
+
 function participantName(participant) {
   if (!participant) return 'Unknown';
-  return participant.name || participant.notify || participant.verifiedName || jidToNumber(participantJid(participant)) || 'Unknown';
+  return contactNameFor(participant) || participantPhone(participant) || 'Unknown';
 }
 
 function findParticipant(metadata, jid) {
@@ -38,8 +61,8 @@ function isAdmin(participant) {
 }
 
 function participantLabel(participant) {
-  const name = participantName(participant);
-  const number = jidToNumber(participantJid(participant));
+  const name = contactNameFor(participant);
+  const number = participantPhone(participant);
   return name && name !== number ? `${name} (+${number})` : `+${number}`;
 }
 
@@ -99,6 +122,8 @@ module.exports = {
   phoneToJid,
   jidToNumber,
   participantJid,
+  participantPhone,
+  contactNameFor,
   participantName,
   findParticipant,
   isAdmin,

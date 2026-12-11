@@ -27,6 +27,7 @@ function initialize() {
 
   global.groupData = {};
   global.groupSettings = {};
+  global.contactNames = {};
   global.presences = {};
   global.chatHistory = {};
 
