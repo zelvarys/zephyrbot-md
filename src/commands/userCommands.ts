@@ -59,7 +59,8 @@ async function leaderboard(sock, msg, sender, args) {
   let text = '';
 
   users.forEach((user, index) => {
-    text += `#${index + 1}. ${user.username}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
+    const savedUsername = userModel.getUser(user.jid).username;
+    text += `#${index + 1}. ${savedUsername}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
 
     if (index < users.length - 1) {
       text += '\n\n';
@@ -89,13 +90,13 @@ async function register(sock, msg, sender, userJid, args) {
 
   if (username.length < 3 || username.length > 20) {
     return sock.sendMessage(sender, {
-      text: '❌ Username must be 3-20 characters long!'
+      text: '✗ Username must be 3-20 characters long!'
     }, { quoted: msg });
   }
 
   if (!/^[a-zA-Z0-9_]+$/.test(username)) {
     return sock.sendMessage(sender, {
-      text: '❌ Username can only contain letters, numbers, and underscores!'
+      text: '✗ Username can only contain letters, numbers, and underscores!'
     }, { quoted: msg });
   }
 
@@ -105,14 +106,14 @@ async function register(sock, msg, sender, userJid, args) {
 
   if (taken) {
     return sock.sendMessage(sender, {
-      text: '❌ Username is already taken!'
+      text: '✗ Username is already taken!'
     }, { quoted: msg });
   }
 
   userModel.updateUser(userJid, { username });
 
   await sock.sendMessage(sender, {
-    text: `✅ *Registered Successfully!*\n• *New Username:* ${username}`
+    text: `✓ *Registered Successfully!*\n• *New Username:* ${username}`
   }, { quoted: msg });
 }
 
@@ -133,14 +134,14 @@ async function crypto(sock, msg, sender, userJid, args) {
 
   if (!config.supportedCryptos.includes(coin)) {
     return sock.sendMessage(sender, {
-      text: `❌ Unsupported cryptocurrency!\n*Supported:* ${config.supportedCryptos.join(', ')}`
+      text: `✗ Unsupported cryptocurrency!\n*Supported:* ${config.supportedCryptos.join(', ')}`
     }, { quoted: msg });
   }
 
   const result = await cryptoClient.getPrice(coin);
 
   if (!result.success) {
-    return sock.sendMessage(sender, { text: `❌ ${result.error}` }, { quoted: msg });
+    return sock.sendMessage(sender, { text: `✗ ${result.error}` }, { quoted: msg });
   }
 
   const data = result.data;
@@ -183,7 +184,7 @@ async function feedback(sock, msg, sender, userJid, fullText) {
 
   if (fullText.trim().length < 5) {
     return sock.sendMessage(sender, {
-      text: '❌ Feedback must be at least 5 characters long!'
+      text: '✗ Feedback must be at least 5 characters long!'
     }, { quoted: msg });
   }
 
@@ -211,7 +212,7 @@ ${feedbackText}`;
   }
 
   await sock.sendMessage(sender, {
-    text: 'Thank you for your feedback! It has been delivered to the developer team. 💖'
+    text: 'Thank you for your feedback! It has been delivered to the developer team.'
   }, { quoted: msg });
 }
 

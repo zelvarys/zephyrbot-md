@@ -46,12 +46,21 @@ const anticallCommand: CommandDefinition = {
       });
     }
 
+    if (Boolean(global.anticall) === setting) {
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✓ Anti-call is already *${setting ? 'on' : 'off'}*.`
+      );
+    }
+
     botState.setAnticall(setting);
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Anti-call is now *${setting ? 'on' : 'off'}*.`
+      `✓ Anti-call is now *${setting ? 'on' : 'off'}*.`
     );
   }
 };
@@ -75,12 +84,21 @@ const autoreactCommand: CommandDefinition = {
       });
     }
 
+    if (Boolean(global.autoreact) === setting) {
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✓ Auto-react is already *${setting ? 'on' : 'off'}*.`
+      );
+    }
+
     botState.setAutoreact(setting);
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Auto-react is now *${setting ? 'on' : 'off'}*.`
+      `✓ Auto-react is now *${setting ? 'on' : 'off'}*.`
     );
   }
 };
@@ -176,7 +194,7 @@ const sudoCommand: CommandDefinition = {
 
       global.sudoUsers = [...sudoUsers, `${targetId}@s.whatsapp.net`];
       botState.save();
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Added +${targetId} as sudo.`);
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Added +${targetId} as sudo.`);
     }
 
     if (!existing) return failed(ctx, 'That user is not a sudo user.');
@@ -186,7 +204,7 @@ const sudoCommand: CommandDefinition = {
     );
     botState.save();
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Removed +${targetId} from sudo.`);
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Removed +${targetId} from sudo.`);
   }
 };
 
@@ -206,7 +224,7 @@ const delcmdCommand: CommandDefinition = {
 
     if (!removed) return failed(ctx, 'That custom command does not exist.');
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Deleted custom command *${name}*.`);
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Deleted custom command *${name}*.`);
   }
 };
 
@@ -226,7 +244,7 @@ const delvarCommand: CommandDefinition = {
 
     if (!removed) return failed(ctx, 'That variable is not set.');
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Deleted variable *${name}*.`);
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Deleted variable *${name}*.`);
   }
 };
 
@@ -352,8 +370,8 @@ const reloadCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Reloaded ${registry.getCommandNames().length} commands.` +
-          (problems.length ? `\n⚠️ ${problems.length} problem(s) detected.` : '')
+        `✓ Reloaded ${registry.getCommandNames().length} commands.` +
+          (problems.length ? `\n! ${problems.length} problem(s) detected.` : '')
       );
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
@@ -388,7 +406,7 @@ const cmdreactCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ ${config.prefix}${name} now reacts with ${reaction}.`
+      `✓ ${config.prefix}${name} now reacts with ${reaction}.`
     );
   }
 };

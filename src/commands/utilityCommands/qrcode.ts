@@ -1,6 +1,5 @@
 const config = require('../../config');
 const mediaProcessing = require('../../services/media/mediaProcessing');
-const formatter = require('../../utils/commandFormat');
 const replies = require('../../utils/replyHelpers');
 
 async function handle(sock, msg, sender, userJid, fullText) {
@@ -20,13 +19,13 @@ async function handle(sock, msg, sender, userJid, fullText) {
 
     await sock.sendMessage(sender, {
       image: qrBuffer,
-      caption: formatter.normalizeLegacy(caption),
+      caption,
       raw: true
     }, { quoted: msg });
   } catch (err) {
     console.error('QRCode command error:', (err as Error).message);
     await sock.sendMessage(sender, {
-      text: '❌ Failed to generate QR code'
+      text: '✗ Failed to generate QR code'
     }, { quoted: msg });
   }
 }

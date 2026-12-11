@@ -2,7 +2,6 @@ const config = require('../../config');
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
 const mediaProcessing = require('../../services/media/mediaProcessing');
-const formatter = require('../../utils/commandFormat');
 const { formatBytes } = require('../../utils/formatHelpers');
 const replies = require('../../utils/replyHelpers');
 
@@ -62,14 +61,14 @@ async function handle(sock, msg, sender) {
 
     const compressedSize = compressedBuffer.length;
 
-    const caption = `✅ *${isImage ? 'Image' : 'Video'} Compressed!*
+    const caption = `✓ *${isImage ? 'Image' : 'Video'} Compressed!*
 
 *Original:* ${formatBytes(originalSize)}
 *Final size:* ${formatBytes(compressedSize)}`;
 
     await sock.sendMessage(sender, {
       [isImage ? 'image' : 'video']: compressedBuffer,
-      caption: formatter.normalizeLegacy(caption),
+      caption,
       raw: true
     }, { quoted: msg });
   } catch (err) {
@@ -78,7 +77,7 @@ async function handle(sock, msg, sender) {
     const hint = (err as Error).message.includes('ffmpeg') ? '\n*Install FFmpeg in Termux*' : '';
 
     await sock.sendMessage(sender, {
-      text: `❌ Compression failed!${hint}`
+      text: `✗ Compression failed!${hint}`
     }, { quoted: msg });
   }
 }

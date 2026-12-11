@@ -72,6 +72,14 @@ async function rawReply(sock, msg, sender, text) {
   return sock.sendMessage(sender, { text, raw: true }, { quoted: msg });
 }
 
+async function plainReply(sock, msg, sender, text) {
+  return sock.sendMessage(
+    sender,
+    { text: String(text ?? '').trim(), raw: true },
+    { quoted: msg }
+  );
+}
+
 module.exports = {
   UNAVAILABLE,
   unavailable,
@@ -83,5 +91,6 @@ module.exports = {
   adminOnly,
   unknownCommand,
   reply,
-  rawReply
+  rawReply,
+  plainReply
 };

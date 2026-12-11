@@ -16,14 +16,14 @@ async function handle(sock, msg, sender, userJid, fullText) {
   const word = fullText.trim();
   if (word.length > 50) {
     return sock.sendMessage(sender, {
-      text: '❌ Word too long! Keep it under 50 characters.'
+      text: '✗ Word too long! Keep it under 50 characters.'
     }, { quoted: msg });
   }
 
   const result = await dictionary.lookup(word);
 
   if (!result.success) {
-    return sock.sendMessage(sender, { text: `❌ ${result.error}` }, { quoted: msg });
+    return sock.sendMessage(sender, { text: `✗ ${result.error}` }, { quoted: msg });
   }
 
   const blocks = result.entries.map((entry) => {

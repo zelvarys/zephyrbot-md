@@ -1,7 +1,6 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const config = require('../../config');
-const formatter = require('../../utils/commandFormat');
 const replies = require('../../utils/replyHelpers');
 const { getJson } = require('../../services/external/httpClient');
 
@@ -81,7 +80,7 @@ const animeCommand: CommandDefinition = {
       try {
         return await sock.sendMessage(sender, {
           image: { url: image },
-          caption: formatter.normalizeLegacy(caption),
+          caption,
           raw: true
         }, { quoted: msg });
       } catch (err) {

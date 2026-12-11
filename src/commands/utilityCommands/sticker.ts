@@ -23,7 +23,7 @@ async function handle(sock, msg, sender) {
 
   if (!isImage && !isVideo) {
     return sock.sendMessage(sender, {
-      text: '❌ Please reply to an image or video!'
+      text: '✗ Please reply to an image or video!'
     }, { quoted: msg });
   }
 
@@ -57,7 +57,7 @@ async function handle(sock, msg, sender) {
   } catch (err) {
     console.error('Sticker command error:', (err as Error).message);
     await sock.sendMessage(sender, {
-      text: '❌ Failed to create sticker.'
+      text: '✗ Failed to create sticker.'
     }, { quoted: msg });
   }
 }

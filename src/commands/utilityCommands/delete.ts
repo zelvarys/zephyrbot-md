@@ -19,13 +19,13 @@ async function handle(sock, msg, sender, userJid) {
 
   if (!state.isBotMessageId(repliedToId)) {
     return sock.sendMessage(sender, {
-      text: '❌ You can only delete messages sent by the bot!'
+      text: '✗ You can only delete messages sent by the bot!'
     }, { quoted: msg });
   }
 
   if (!ownerChecker.isOwner(userJid)) {
     return sock.sendMessage(sender, {
-      text: '❌ Only the owner can delete bot messages!'
+      text: '✗ Only the owner can delete bot messages!'
     }, { quoted: msg });
   }
 
@@ -36,7 +36,7 @@ async function handle(sock, msg, sender, userJid) {
   } catch (err) {
     console.error('Delete command error:', (err as Error).message);
     await sock.sendMessage(sender, {
-      text: '❌ Failed to delete message.'
+      text: '✗ Failed to delete message.'
     }, { quoted: msg });
   }
 }

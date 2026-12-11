@@ -59,7 +59,7 @@ async function ping(sock, msg, sender) {
   } catch (err) {
     console.error('Ping command error:', (err as Error).message);
     await sock.sendMessage(sender, {
-      text: '❌ Could not measure response time.'
+      text: '✗ Could not measure response time.'
     }, { quoted: msg });
   }
 }
@@ -80,7 +80,6 @@ function collectSystemInfo() {
   const load = os.loadavg().map((value) => value.toFixed(2)).join(', ');
 
   return {
-    host: os.hostname(),
     platform: os.platform(),
     arch: os.arch(),
     type: os.type(),
@@ -88,7 +87,6 @@ function collectSystemInfo() {
     memory,
     storage,
     load,
-    hostUptimeSeconds: Math.floor(os.uptime()),
     nodeVersion: process.version,
     v8Version: process.versions.v8,
     processUptimeSeconds: Math.floor(process.uptime())
@@ -100,7 +98,7 @@ async function stats(sock, sender) {
 
   if (!bot) {
     return sock.sendMessage(sender, {
-      text: '📊 Bot statistics temporarily unavailable.'
+      text: '! Bot statistics temporarily unavailable.'
     });
   }
 
@@ -110,14 +108,12 @@ async function stats(sock, sender) {
 
   const body = [
     '*SYSTEM*',
-    `*Host:* ${sys.host}`,
     `*Platform:* ${sys.platform} ${sys.arch}`,
     `*OS:* ${sys.type}`,
     `*CPU:* ${sys.cpuCores} cores`,
     `*Memory:* ${sys.memory}`,
     `*Storage:* ${sys.storage}`,
     `*Load:* ${sys.load}`,
-    `*Host Uptime:* ${formatUptime(sys.hostUptimeSeconds * 1000)}`,
     `*Node.js:* ${sys.nodeVersion}`,
     `*V8 Engine:* ${sys.v8Version}`,
     '*Environment:* Termux',
@@ -131,7 +127,7 @@ async function stats(sock, sender) {
     `*Uptime:* ${formatUptime(uptimeMs)}`,
     '',
     '*STATUS*',
-    `*Status:* ${bot.isConnected ? 'Connected ✅' : 'Disconnected ❌'}`,
+    `*Status:* ${bot.isConnected ? 'Connected ✓' : 'Disconnected ✗'}`,
     `*Online Since:* ${bot.onlineSince ? new Date(bot.onlineSince).toLocaleTimeString() : 'Offline'}`,
     `*PID:* ${process.pid}`
   ].join('\n');

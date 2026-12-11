@@ -6,7 +6,7 @@ const botState = require('../models/botStateModel');
 const ownerChecker = require('../utils/ownerChecker');
 const replies = require('../utils/replyHelpers');
 
-const SERVICE_UNAVAILABLE = '⚠️ AI service is currently unavailable. Please try again in a few moments.';
+const SERVICE_UNAVAILABLE = '! AI service is currently unavailable. Please try again in a few moments.';
 
 // -------------------- translate --------------------
 
@@ -34,7 +34,7 @@ async function translate(sock, msg, sender, userJid, args) {
 
   if (!textToTranslate || !textToTranslate.trim()) {
     return sock.sendMessage(sender, {
-      text: '❌ The replied message has no text to translate!'
+      text: '✗ The replied message has no text to translate!'
     }, { quoted: msg });
   }
 
@@ -50,7 +50,7 @@ async function translate(sock, msg, sender, userJid, args) {
     }, { quoted: msg });
   } else {
     await sock.sendMessage(sender, {
-      text: `❌ Translation failed: ${result.error}`
+      text: `✗ Translation failed: ${result.error}`
     }, { quoted: msg });
   }
 }
@@ -69,7 +69,7 @@ async function tts(sock, msg, sender, userJid, fullText) {
 
   if (fullText.length > config.ttsMaxLength) {
     return sock.sendMessage(sender, {
-      text: `❌ Text too long! Keep it under ${config.ttsMaxLength} characters.`
+      text: `✗ Text too long! Keep it under ${config.ttsMaxLength} characters.`
     }, { quoted: msg });
   }
 
@@ -84,7 +84,7 @@ async function tts(sock, msg, sender, userJid, fullText) {
   } catch (err) {
     console.error('TTS command error:', (err as Error).message);
     await sock.sendMessage(sender, {
-      text: '❌ Failed to generate speech.'
+      text: '✗ Failed to generate speech.'
     }, { quoted: msg });
   }
 }
@@ -96,7 +96,7 @@ async function summary(sock, msg, sender, userJid, args) {
 
   if (!global.chatHistory || !global.chatHistory[sender]) {
     return sock.sendMessage(sender, {
-      text: '❌ No chat history found.'
+      text: '✗ No chat history found.'
     }, { quoted: msg });
   }
 
@@ -104,7 +104,7 @@ async function summary(sock, msg, sender, userJid, args) {
 
   if (messages.length < 3) {
     return sock.sendMessage(sender, {
-      text: `❌ Only ${messages.length} messages. Need at least 3.`
+      text: `✗ Only ${messages.length} messages. Need at least 3.`
     }, { quoted: msg });
   }
 
@@ -151,7 +151,7 @@ async function chatbot(sock, msg, sender, userJid, args) {
 
   if (!ownerChecker.isOwner(userJid)) {
     return sock.sendMessage(sender, {
-      text: '❌ Only the bot owner can change chatbot mode.'
+      text: '✗ Only the bot owner can change chatbot mode.'
     }, { quoted: msg });
   }
 
@@ -159,14 +159,14 @@ async function chatbot(sock, msg, sender, userJid, args) {
 
   if (newState === botState.isChatbotEnabled()) {
     return sock.sendMessage(sender, {
-      text: `ChatBot is already ${newState ? 'Active ✅' : 'Inactive ❌'}`
+      text: `ChatBot is already ${newState ? 'Active ✓' : 'Inactive ✗'}`
     }, { quoted: msg });
   }
 
   botState.setChatbot(newState);
 
   await sock.sendMessage(sender, {
-    text: `ChatBot is now ${newState ? 'Active ✅' : 'Inactive ❌'}\n${
+    text: `ChatBot is now ${newState ? 'Active ✓' : 'Inactive ✗'}\n${
       newState ? "I'll start responding to chats!" : "I'll stop responding to chats!"
     }`
   }, { quoted: msg });
@@ -179,7 +179,7 @@ async function mood(sock, msg, sender, userJid, args) {
 
   if (!isGroup) {
     return sock.sendMessage(sender, {
-      text: '❌ AI mood is set per group and cannot be changed in private chat.'
+      text: '✗ AI mood is set per group and cannot be changed in private chat.'
     }, { quoted: msg });
   }
 
@@ -204,7 +204,7 @@ async function mood(sock, msg, sender, userJid, args) {
   const ok = botState.setMood(sender, selected);
   if (!ok) {
     return sock.sendMessage(sender, {
-      text: '❌ Failed to set mood. Try again.'
+      text: '✗ Failed to set mood. Try again.'
     }, { quoted: msg });
   }
 

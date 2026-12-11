@@ -8,110 +8,6 @@ function title(command) {
   return `${HEADER_START}${name}${HEADER_END}`;
 }
 
-const ASCII_REPLACEMENTS = [
-  [/⚠️?/g, '!'],
-  [/❌/g, '✗'],
-  [/✅/g, '✓'],
-  [/✏️?/g, '✎'],
-  [/☑️?/g, '✓'],
-  [/👍/g, '✓'],
-  [/🛑/g, '■'],
-  [/🎉/g, ''],
-  [/💀/g, ''],
-  [/💥/g, ''],
-  [/🏆/g, ''],
-  [/🔥/g, ''],
-  [/👋/g, ''],
-  [/🚪/g, ''],
-  [/📊/g, ''],
-  [/🔄/g, ''],
-  [/📔/g, ''],
-  [/🤝/g, ''],
-  [/👀/g, ''],
-  [/🎲/g, ''],
-  [/📉/g, ''],
-  [/📈/g, ''],
-  [/💰/g, ''],
-  [/🏦/g, ''],
-  [/🎁/g, ''],
-  [/🎯/g, ''],
-  [/💼/g, ''],
-  [/🥲/g, ''],
-  [/🙏/g, ''],
-  [/💸/g, ''],
-  [/🎡/g, ''],
-  [/🃏/g, ''],
-  [/🤖/g, ''],
-  [/👑/g, '♛'],
-  [/🔒/g, '⊘'],
-  [/🔓/g, '○'],
-  [/💞/g, ''],
-  [/⚔️?/g, ''],
-  [/🏰/g, ''],
-  [/🎣/g, ''],
-  [/🏹/g, ''],
-  [/⛏️?/g, ''],
-  [/🗺️?/g, ''],
-  [/🍖/g, ''],
-  [/🏅/g, ''],
-  [/✨/g, ''],
-  [/💖/g, ''],
-  [/😎/g, ''],
-  [/🎭/g, '']
-];
-
-function toAscii(input) {
-  let text = String(input ?? '');
-  const gameEmojis = [];
-
-  text = text.replace(/❌️?⭕️?/g, (match) => {
-    const token = `\u0000${gameEmojis.length}\u0000`;
-    gameEmojis.push(match);
-    return token;
-  });
-
-  for (const [pattern, replacement] of ASCII_REPLACEMENTS) {
-    text = text.replace(pattern, replacement);
-  }
-
-  text = text.replace(/\u0000(\d+)\u0000/g, (_, index) => gameEmojis[Number(index)]);
-
-  return text;
-}
-
-function normalizeLegacy(input) {
-  let text = String(input ?? '');
-
-  text = text.replace(/╔═══〔 ✰ \*(.+?)\* ✰ 〕═══❒/g, `${HEADER_START}$1${HEADER_END}`);
-  text = text.replace(/┌─⊶\s*✧/g, '✧');
-
-  let firstHeading = true;
-  text = text.replace(/^✧ \*(.+?)\*(.*)$/gm, (_, heading, rest) => {
-    const tail = String(rest || '').trim();
-
-    if (firstHeading) {
-      firstHeading = false;
-      return tail;
-    }
-
-    return `*${heading}*${tail ? `\n${tail}` : ''}`;
-  });
-
-  text = text.replace(/^[╒╘]═+[╕╛]\s*$/gm, '');
-  text = text.replace(/^┌─⊶\s*\*(.+?)\*\s*$/gm, '*$1*');
-  text = text.replace(/^┌─⊶\s*$/gm, '');
-  text = text.replace(/^└─+⊶\s*$/gm, '');
-  text = text.replace(/^│\s?/gm, '');
-  text = text.replace(/^║│\s?/gm, '');
-  text = text.replace(/^║[╭╰]─+◆\s*$/gm, '');
-  text = text.replace(/^╚═+❒\s*$/gm, '');
-  text = text.replace(/▸/g, '•');
-  text = text.replace(/\n{3,}/g, '\n\n');
-  text = toAscii(text);
-
-  return text.trim();
-}
-
 function inferLabel(text) {
   const value = String(text || '').trim();
 
@@ -122,7 +18,7 @@ function inferLabel(text) {
 }
 
 function format(command, text, label) {
-  const value = normalizeLegacy(text);
+  const value = String(text ?? '').trim();
   if (!value || value.startsWith('❒══')) return value;
   if (label === 'ERROR' || inferLabel(value) === 'ERROR') return value;
   return `${title(command)}\n\n${value}`;
@@ -143,6 +39,7 @@ function formatUsageOption(option) {
   if (!value) return '';
   if (LITERAL_USAGE_OPTIONS.has(value.toLowerCase())) return value;
   if (/^\d+[a-zA-Z]+$/.test(value)) return value;
+  if (value.startsWith('@')) return value;
   return `<${value}>`;
 }
 
@@ -173,9 +70,11 @@ function expandUsage(text) {
     const tail = text.slice(index + optional[0].length);
     const inner = optional[1].trim();
 
+    const optionalText = inner.startsWith('@') ? inner : `<${inner}>`;
+
     return [
       ...expandUsage(`${head}${tail}`),
-      ...expandUsage(`${head}<${inner}>${tail}`)
+      ...expandUsage(`${head}${optionalText}${tail}`)
     ];
   }
 
@@ -242,7 +141,7 @@ function panel(command, options = {}) {
     content.push('*Usage:*', ...usageBlock);
   }
 
-  return normalizeLegacy([title(command), '', ...content].join('\n'));
+  return [title(command), '', ...content].join('\n').trim();
 }
 
 function wrapSocket(sock, command) {
@@ -288,7 +187,6 @@ async function send(sock, msg, sender, command, text, label) {
 
 module.exports = {
   title,
-  normalizeLegacy,
   format,
   panel,
   wrapSocket,
