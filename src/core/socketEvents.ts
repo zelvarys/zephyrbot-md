@@ -1,5 +1,9 @@
 const { Boom } = require('@hapi/boom');
-const { DisconnectReason } = require('@whiskeysockets/baileys');
+const {
+  DisconnectReason,
+  getStatusMention,
+  isGroupStatusMessage
+} = require('@whiskeysockets/baileys');
 const config = require('../config');
 const messageRouter = require('../routing/messageRouter');
 const state = require('../utils/stateHelpers');
@@ -11,6 +15,14 @@ const groupModeration = require('../services/groupModeration');
 const PAIRING_CODE_TTL_MS = 55000;
 const PAIRING_RETRY_MS = 5000;
 const PAIRING_READY_DELAY_MS = 5000;
+const PRESENCE_REFRESH_MS = 8000;
+
+let presenceTimer: NodeJS.Timeout | null = null;
+let presenceRunning = false;
+let lastPresenceType: string | null = null;
+let lastPresenceTargets = new Set<string>();
+let presenceSequence = 0;
+const activePresenceChats = new Set<string>();
 
 // Wires all socket-level events.
 
@@ -32,6 +44,82 @@ function attach(sock, bot, saveCreds) {
       sock.sendPresenceUpdate('available').catch(() => {});
     }
   }, 60000);
+
+  startPresenceLoop(sock, bot);
+}
+
+function presenceType() {
+  const recording = botState.getFlag('autorecording');
+  const typing = botState.getFlag('autotyping');
+
+  if (recording && typing) {
+    presenceSequence += 1;
+    return presenceSequence % 2 === 0 ? 'recording' : 'composing';
+  }
+
+  if (recording) return 'recording';
+  if (typing) return 'composing';
+  return null;
+}
+
+function presenceTargets() {
+  const targets = new Set<string>();
+
+  for (const jid of Object.keys(global.groupData || {})) targets.add(jid);
+  for (const jid of Object.keys(global.userData || {})) targets.add(jid);
+  for (const jid of activePresenceChats) targets.add(jid);
+
+  return [...targets].filter((jid) => /@(g\.us|s\.whatsapp\.net|lid)$/.test(jid));
+}
+
+async function syncPresence(sock, bot) {
+  if (presenceRunning || !bot.isConnected) return;
+
+  presenceRunning = true;
+
+  try {
+    const type = presenceType();
+
+    if (!type) {
+      if (lastPresenceType) {
+        await Promise.allSettled(
+          [...lastPresenceTargets].map((jid) =>
+            sock.sendPresenceUpdate('paused', jid)
+          )
+        );
+        lastPresenceType = null;
+        lastPresenceTargets = new Set();
+      }
+      return;
+    }
+
+    const targets = presenceTargets();
+
+    if (targets.length === 0) return;
+
+    await Promise.allSettled(
+      targets.map((jid) => sock.sendPresenceUpdate(type, jid))
+    );
+
+    lastPresenceType = type;
+    lastPresenceTargets = new Set(targets);
+  } finally {
+    presenceRunning = false;
+  }
+}
+
+function startPresenceLoop(sock, bot) {
+  if (presenceTimer) clearInterval(presenceTimer);
+
+  presenceRunning = false;
+  lastPresenceType = null;
+  lastPresenceTargets = new Set();
+
+  syncPresence(sock, bot).catch(() => {});
+
+  presenceTimer = setInterval(() => {
+    syncPresence(sock, bot).catch(() => {});
+  }, PRESENCE_REFRESH_MS);
 }
 
 async function handleCalls(sock, calls) {
@@ -320,6 +408,20 @@ function rememberProcessedMessageId(id: string) {
   }
 }
 
+async function markStatusRead(sock, key) {
+  if (!key || !key.remoteJid || !key.id) return;
+
+  try {
+    if (typeof sock.sendReceipt === 'function') {
+      await sock.sendReceipt(key.remoteJid, key.participant, [key.id], 'read', 'status');
+    } else if (typeof sock.readMessages === 'function') {
+      await sock.readMessages([key]);
+    }
+  } catch (err) {
+    // Status viewing is best-effort.
+  }
+}
+
 async function handleMessagesUpsert(sock, bot, payload) {
   const messages = payload?.messages || [];
   const type = payload?.type;
@@ -336,12 +438,32 @@ async function handleMessagesUpsert(sock, bot, payload) {
     }
 
     if (msg.key.remoteJid === 'status@broadcast') {
-      if (botState.getFlag('autostatus') && typeof sock.readMessages === 'function') {
-        try {
-          await sock.readMessages([msg.key]);
-        } catch (err) {
-          // Status viewing is best-effort.
-        }
+      if (botState.getFlag('autostatus')) {
+        await markStatusRead(sock, msg.key);
+      }
+      continue;
+    }
+
+    const statusMention = getStatusMention(msg.message);
+
+    if (statusMention?.statusId) {
+      if (botState.getFlag('autostatus')) {
+        const statusKey = statusMention.statusKey || {};
+        await markStatusRead(sock, {
+          remoteJid: statusKey.remoteJid || 'status@broadcast',
+          id: statusMention.statusId,
+          participant:
+            statusKey.participant ||
+            msg.key.participant ||
+            (msg.key.remoteJid?.endsWith('@g.us') ? undefined : msg.key.remoteJid)
+        });
+      }
+      continue;
+    }
+
+    if (isGroupStatusMessage(msg)) {
+      if (botState.getFlag('autostatus')) {
+        await markStatusRead(sock, msg.key);
       }
       continue;
     }
@@ -349,6 +471,19 @@ async function handleMessagesUpsert(sock, bot, payload) {
     if (!messageSentWhileOnline(msg, bot, type)) {
       skipped++;
       continue;
+    }
+
+    activePresenceChats.add(msg.key.remoteJid);
+
+    if (activePresenceChats.size > 200) {
+      const oldest = activePresenceChats.values().next().value;
+      if (oldest) activePresenceChats.delete(oldest);
+    }
+
+    const presence = presenceType();
+
+    if (presence && typeof sock.sendPresenceUpdate === 'function') {
+      sock.sendPresenceUpdate(presence, msg.key.remoteJid).catch(() => {});
     }
 
     if (msg.key.id && processedMessageIds.has(msg.key.id)) {
