@@ -38,7 +38,7 @@ const hugCommand: CommandDefinition = {
   name: 'hug',
   category: 'Fun',
   description: 'Hug someone',
-  usage: 'hug [@user]',
+  usage: 'hug [@mention]',
   order: 29,
   handler: async (ctx) => {
     const actor = actorName(ctx);
@@ -60,7 +60,7 @@ const slapCommand: CommandDefinition = {
   name: 'slap',
   category: 'Fun',
   description: 'Slap someone with a trout',
-  usage: 'slap [@user]',
+  usage: 'slap [@mention]',
   order: 30,
   handler: async (ctx) => {
     const actor = actorName(ctx);

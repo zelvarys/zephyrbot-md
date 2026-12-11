@@ -22,7 +22,7 @@ const getppCommand: CommandDefinition = {
   name: 'getpp',
   category: 'General',
   description: 'Get a user profile picture',
-  usage: 'getpp [@user]',
+  usage: 'getpp [@mention]',
   order: 33,
   handler: async ({ sock, msg, sender, userJid }: CommandContext) => {
     const target = getTargetJid(msg, userJid);

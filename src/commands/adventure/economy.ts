@@ -957,14 +957,14 @@ const giftCommand: CommandDefinition = {
   name: 'gift',
   category: 'Adventure',
   description: 'Gift money to another user',
-  usage: 'gift <amount> <number|@user>',
+  usage: 'gift <amount> <number|@mention>',
   handler: async (ctx) => {
     const target = targetFromArgs(ctx, 1);
     const user = economy.get(ctx.userJid);
     const amount = economy.parseAmount(ctx.args[0], user);
 
-    if (!target) return missing(ctx, 'gift <amount> <number|@user>');
-    if (!amount) return missing(ctx, 'gift <amount> <number|@user>');
+    if (!target) return missing(ctx, 'gift <amount> <number|@mention>');
+    if (!amount) return missing(ctx, 'gift <amount> <number|@mention>');
     if (groupHelpers.normalizeJid(target) === groupHelpers.normalizeJid(ctx.userJid)) {
       return failed(ctx, 'You cannot gift money to yourself.');
     }

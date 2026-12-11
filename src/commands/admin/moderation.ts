@@ -71,13 +71,22 @@ function antiToggle(
         });
       }
 
+      if (Boolean(settings(ctx)[flag]) === setting) {
+        return replies.plainReply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          `✓ ${label} is already *${setting ? 'on' : 'off'}*.`
+        );
+      }
+
       setSettings(ctx, { [flag]: setting });
 
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ ${label} is now *${setting ? 'on' : 'off'}*.`
+        `✓ ${label} is now *${setting ? 'on' : 'off'}*.`
       );
     }
   };
@@ -124,12 +133,21 @@ const banwordCommand: CommandDefinition = {
 
     const setting = groupHelpers.onOff(action);
     if (setting !== null) {
+      if (Boolean(current.banword) === setting) {
+        return replies.plainReply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          `✓ Banned-word filter is already *${setting ? 'on' : 'off'}*.`
+        );
+      }
+
       setSettings(ctx, { banword: setting });
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Banned-word filter is now *${setting ? 'on' : 'off'}*.`
+        `✓ Banned-word filter is now *${setting ? 'on' : 'off'}*.`
       );
     }
 
@@ -150,7 +168,7 @@ const banwordCommand: CommandDefinition = {
 
       words.push(word);
       setSettings(ctx, { bannedWords: words, banword: true });
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Banned word added: ${word}`);
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned word added: ${word}`);
     }
 
     const next = words.filter((entry: string) => entry.toLowerCase() !== word.toLowerCase());
@@ -158,7 +176,7 @@ const banwordCommand: CommandDefinition = {
     if (next.length === words.length) return failed(ctx, 'That word is not banned.');
 
     setSettings(ctx, { bannedWords: next });
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Banned word removed: ${word}`);
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned word removed: ${word}`);
   }
 };
 
@@ -191,12 +209,21 @@ const bancountryCommand: CommandDefinition = {
 
     const setting = groupHelpers.onOff(action);
     if (setting !== null) {
+      if (Boolean(current.bancountry) === setting) {
+        return replies.plainReply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          `✓ Country filter is already *${setting ? 'on' : 'off'}*.`
+        );
+      }
+
       setSettings(ctx, { bancountry: setting });
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Country filter is now *${setting ? 'on' : 'off'}*.`
+        `✓ Country filter is now *${setting ? 'on' : 'off'}*.`
       );
     }
 
@@ -214,7 +241,7 @@ const bancountryCommand: CommandDefinition = {
 
       codes.push(code);
       setSettings(ctx, { bannedCountries: codes, bancountry: true });
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Banned country code: +${code}`);
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned country code: +${code}`);
     }
 
     const next = codes.filter((entry: string) => entry !== code);
@@ -222,7 +249,7 @@ const bancountryCommand: CommandDefinition = {
     if (next.length === codes.length) return failed(ctx, 'That country code is not banned.');
 
     setSettings(ctx, { bannedCountries: next });
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Removed country code: +${code}`);
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Removed country code: +${code}`);
   }
 };
 
@@ -230,12 +257,12 @@ const demoteCommand: CommandDefinition = {
   name: 'demote',
   category: 'Admin',
   description: 'Remove admin rights from a group member',
-  usage: 'demote <number|@user>',
+  usage: 'demote <number|@mention>',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'demote <number|@user>');
+    if (!target) return missing(ctx, 'demote <number|@mention>');
     if (isProtected(ctx, target)) return failed(ctx, 'I cannot demote that user.');
 
     try {
@@ -244,7 +271,7 @@ const demoteCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Demoted ${groupHelpers.participantLabel({ id: target })}.`
+        `✓ Demoted ${groupHelpers.participantLabel({ id: target })}.`
       );
     } catch (err) {
       return failed(ctx, 'I could not demote that user. Make sure I am an admin.');
@@ -279,7 +306,7 @@ const demoteallCommand: CommandDefinition = {
       if (targets.length === 0) return failed(ctx, 'There are no admins I can demote.');
 
       await ctx.sock.groupParticipantsUpdate(ctx.sender, targets, 'demote');
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Demoted ${targets.length} admin(s).`);
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Demoted ${targets.length} admin(s).`);
     } catch (err) {
       return failed(ctx, 'I could not demote the admins.');
     }
@@ -305,12 +332,23 @@ const eventsCommand: CommandDefinition = {
       });
     }
 
+    const current = settings(ctx).events !== false;
+
+    if (current === setting) {
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✓ Group event messages are already *${setting ? 'on' : 'off'}*.`
+      );
+    }
+
     setSettings(ctx, { events: setting });
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Group event messages are now *${setting ? 'on' : 'off'}*.`
+      `✓ Group event messages are now *${setting ? 'on' : 'off'}*.`
     );
   }
 };
@@ -335,17 +373,31 @@ const hyperCommand: CommandDefinition = {
       });
     }
 
+    const current = settings(ctx);
+    const alreadySet = setting
+      ? moderation.ANTI_FLAGS.every((flag: string) => current[flag] === true)
+      : moderation.ANTI_FLAGS.every((flag: string) => current[flag] === false);
+
+    if (alreadySet) {
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✓ Hyper moderation is already *${setting ? 'on' : 'off'}*.`
+      );
+    }
+
     const patch: Record<string, boolean> = { hyper: setting };
 
     for (const flag of moderation.ANTI_FLAGS) patch[flag] = setting;
 
     setSettings(ctx, patch);
 
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Hyper moderation is now *${setting ? 'on' : 'off'}*.`
+      `✓ Hyper moderation is now *${setting ? 'on' : 'off'}*.`
     );
   }
 };
@@ -354,12 +406,12 @@ const kickCommand: CommandDefinition = {
   name: 'kick',
   category: 'Admin',
   description: 'Remove a member from the group',
-  usage: 'kick <number|@user>',
+  usage: 'kick <number|@mention>',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'kick <number|@user>');
+    if (!target) return missing(ctx, 'kick <number|@mention>');
     if (isProtected(ctx, target)) return failed(ctx, 'I cannot kick that user.');
 
     try {
@@ -368,7 +420,7 @@ const kickCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Removed ${groupHelpers.participantLabel({ id: target })}.`
+        `✓ Removed ${groupHelpers.participantLabel({ id: target })}.`
       );
     } catch (err) {
       return failed(ctx, 'I could not remove that user. Make sure I am an admin.');
@@ -402,7 +454,7 @@ const kickallCommand: CommandDefinition = {
       if (targets.length === 0) return failed(ctx, 'There are no members I can remove.');
 
       await ctx.sock.groupParticipantsUpdate(ctx.sender, targets, 'remove');
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Removed ${targets.length} member(s).`);
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Removed ${targets.length} member(s).`);
     } catch (err) {
       return failed(ctx, 'I could not remove the members.');
     }
@@ -447,7 +499,7 @@ const muteuserCommand: CommandDefinition = {
   name: 'muteuser',
   category: 'Admin',
   description: 'Delete messages from a specific member',
-  usage: 'muteuser <number|@user|list>',
+  usage: 'muteuser <number|@mention|list>',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
@@ -470,7 +522,7 @@ const muteuserCommand: CommandDefinition = {
     }
 
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'muteuser <number|@user|list>');
+    if (!target) return missing(ctx, 'muteuser <number|@mention|list>');
     if (isProtected(ctx, target)) return failed(ctx, 'I cannot mute that user.');
 
     if (muted.some((jid: string) => groupHelpers.normalizeJid(jid) === groupHelpers.normalizeJid(target))) {
@@ -493,7 +545,7 @@ const unmuteuserCommand: CommandDefinition = {
   name: 'unmuteuser',
   category: 'Admin',
   description: 'Stop deleting messages from a member',
-  usage: 'unmuteuser <number|@user|list>',
+  usage: 'unmuteuser <number|@mention|list>',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
@@ -516,7 +568,7 @@ const unmuteuserCommand: CommandDefinition = {
     }
 
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'unmuteuser <number|@user|list>');
+    if (!target) return missing(ctx, 'unmuteuser <number|@mention|list>');
 
     const next = muted.filter(
       (jid: string) => groupHelpers.normalizeJid(jid) !== groupHelpers.normalizeJid(target)
@@ -539,12 +591,12 @@ const promoteCommand: CommandDefinition = {
   name: 'promote',
   category: 'Admin',
   description: 'Give a group member admin rights',
-  usage: 'promote <number|@user>',
+  usage: 'promote <number|@mention>',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'promote <number|@user>');
+    if (!target) return missing(ctx, 'promote <number|@mention>');
 
     try {
       await ctx.sock.groupParticipantsUpdate(ctx.sender, [target], 'promote');
@@ -552,40 +604,11 @@ const promoteCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Promoted ${groupHelpers.participantLabel({ id: target })}.`
+        `✓ Promoted ${groupHelpers.participantLabel({ id: target })}.`
       );
     } catch (err) {
       return failed(ctx, 'I could not promote that user. Make sure I am an admin.');
     }
-  }
-};
-
-const smartCommand: CommandDefinition = {
-  name: 'smart',
-  category: 'Admin',
-  description: 'Lets the chatbot answer all group messages.',
-  usage: 'smart <on|off>',
-  adminOnly: true,
-  groupOnly: true,
-  handler: async (ctx) => {
-    const setting = groupHelpers.onOff(ctx.args[0]);
-
-    if (setting === null) {
-      return missing(ctx, 'smart on/off', {
-        command: 'smart',
-        label: 'STATUS',
-        fields: { Status: settings(ctx).smart === true ? 'ON' : 'OFF' },
-        description: 'Lets the chatbot answer all group messages.'
-      });
-    }
-
-    setSettings(ctx, { smart: setting });
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✅ Smart group replies are now *${setting ? 'on' : 'off'}*.`
-    );
   }
 };
 
@@ -598,12 +621,12 @@ const warnCommand: CommandDefinition = {
   name: 'warn',
   category: 'Admin',
   description: 'Warn a member and remove them at three warnings',
-  usage: 'warn <number|@user> [reason]',
+  usage: 'warn <number|@mention> [reason]',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'warn <number|@user> [reason]');
+    if (!target) return missing(ctx, 'warn <number|@mention> [reason]');
     if (isProtected(ctx, target)) return failed(ctx, 'I cannot warn that user.');
 
     const id = groupHelpers.normalizeJid(target);
@@ -626,14 +649,14 @@ const warnCommand: CommandDefinition = {
           ctx.sock,
           ctx.msg,
           ctx.sender,
-          `⚠️ ${label} reached 3 warnings and was removed.`
+          `! ${label} reached 3 warnings and was removed.`
         );
       } catch (err) {
         return replies.reply(
           ctx.sock,
           ctx.msg,
           ctx.sender,
-          `⚠️ ${label} reached 3 warnings, but I could not remove them.`
+          `! ${label} reached 3 warnings, but I could not remove them.`
         );
       }
     }
@@ -642,7 +665,7 @@ const warnCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `⚠️ Warned ${label} (${count}/3).${reason ? `\nReason: ${reason}` : ''}`
+      `! Warned ${label} (${count}/3).${reason ? `\nReason: ${reason}` : ''}`
     );
   }
 };
@@ -651,12 +674,12 @@ const warnresetCommand: CommandDefinition = {
   name: 'warnreset',
   category: 'Admin',
   description: 'Clear warnings for a member',
-  usage: 'warnreset <number|@user>',
+  usage: 'warnreset <number|@mention>',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
-    if (!target) return missing(ctx, 'warnreset <number|@user>');
+    if (!target) return missing(ctx, 'warnreset <number|@mention>');
 
     const id = groupHelpers.normalizeJid(target);
     const warnings = warningsFor(ctx);
@@ -670,7 +693,7 @@ const warnresetCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Cleared warnings for ${groupHelpers.participantLabel({ id: target })}.`
+      `✓ Cleared warnings for ${groupHelpers.participantLabel({ id: target })}.`
     );
   }
 };
@@ -679,7 +702,7 @@ const warnsCommand: CommandDefinition = {
   name: 'warns',
   category: 'Admin',
   description: 'Show warnings for a member or the group',
-  usage: 'warns [number|@user]',
+  usage: 'warns [number|@mention]',
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
@@ -740,7 +763,6 @@ module.exports = [
   muteCommand,
   muteuserCommand,
   promoteCommand,
-  smartCommand,
   unmuteCommand,
   unmuteuserCommand,
   warnCommand,

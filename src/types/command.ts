@@ -16,7 +16,7 @@ export interface CommandDefinition {
   aliases?: string[];
   category: string;
   description?: string;
-  usage?: string;
+  usage?: string | string[];
   order?: number;
   ownerOnly?: boolean;
   adminOnly?: boolean;

@@ -5,7 +5,7 @@ module.exports = [
     name: 'profile',
     category: 'Adventure',
     description: 'Show a user profile',
-    usage: 'profile [@user]',
+    usage: 'profile [@mention]',
     order: 1,
     handler: ({ sock, msg, sender, userJid }) =>
       userCommands.profile(sock, msg, sender, userJid)

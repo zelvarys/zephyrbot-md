@@ -29,13 +29,13 @@ const adduserCommand: CommandDefinition = {
   name: 'adduser',
   category: 'Group',
   description: 'Add a user to the group',
-  usage: 'adduser <number|@user>',
+  usage: 'adduser <number|@mention>',
   adminOnly: true,
   groupOnly: true,
   order: 1,
   handler: async (ctx) => {
-    const target = await requireTarget(ctx, 'adduser <number|@user>');
-    if (!target) return missing(ctx, 'adduser <number|@user>');
+    const target = await requireTarget(ctx, 'adduser <number|@mention>');
+    if (!target) return missing(ctx, 'adduser <number|@mention>');
 
     try {
       const result = await ctx.sock.groupParticipantsUpdate(ctx.sender, [target], 'add');
@@ -50,7 +50,7 @@ const adduserCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Added ${groupHelpers.participantLabel({ id: target })}.`
+        `✓ Added ${groupHelpers.participantLabel({ id: target })}.`
       );
     } catch (err) {
       return failed(ctx, 'I could not add that user. Make sure the bot is an admin.');
@@ -62,13 +62,13 @@ const inviteCommand: CommandDefinition = {
   name: 'invite',
   category: 'Group',
   description: 'Invite a user to the group',
-  usage: 'invite <number|@user>',
+  usage: 'invite <number|@mention>',
   adminOnly: true,
   groupOnly: true,
   order: 2,
   handler: async (ctx) => {
-    const target = await requireTarget(ctx, 'invite <number|@user>');
-    if (!target) return missing(ctx, 'invite <number|@user>');
+    const target = await requireTarget(ctx, 'invite <number|@mention>');
+    if (!target) return missing(ctx, 'invite <number|@mention>');
 
     try {
       const result = await ctx.sock.groupParticipantsUpdate(ctx.sender, [target], 'add');
@@ -83,7 +83,7 @@ const inviteCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Invited ${groupHelpers.participantLabel({ id: target })}.`
+        `✓ Invited ${groupHelpers.participantLabel({ id: target })}.`
       );
     } catch (err) {
       return failed(ctx, 'I could not invite that user. Make sure the bot is an admin.');
@@ -121,12 +121,24 @@ const approvalCommand: CommandDefinition = {
     }
 
     try {
+      const metadata = await ctx.sock.groupMetadata(ctx.sender);
+      const current = Boolean(metadata?.joinApprovalMode);
+
+      if (current === setting) {
+        return replies.plainReply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          `✓ Join approval is already *${setting ? 'on' : 'off'}*.`
+        );
+      }
+
       await ctx.sock.groupJoinApprovalMode(ctx.sender, setting ? 'on' : 'off');
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Join approval is now *${setting ? 'on' : 'off'}*.`
+        `✓ Join approval is now *${setting ? 'on' : 'off'}*.`
       );
     } catch (err) {
       return failed(ctx, 'I could not change the approval setting.');
@@ -138,13 +150,13 @@ const approveCommand: CommandDefinition = {
   name: 'approve',
   category: 'Group',
   description: 'Approve a pending join request',
-  usage: 'approve <number|@user>',
+  usage: 'approve <number|@mention>',
   adminOnly: true,
   groupOnly: true,
   order: 4,
   handler: async (ctx) => {
-    const target = await requireTarget(ctx, 'approve <number|@user>');
-    if (!target) return missing(ctx, 'approve <number|@user>');
+    const target = await requireTarget(ctx, 'approve <number|@mention>');
+    if (!target) return missing(ctx, 'approve <number|@mention>');
 
     try {
       const result = await ctx.sock.groupRequestParticipantsUpdate(ctx.sender, [target], 'approve');
@@ -156,7 +168,7 @@ const approveCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Approved ${groupHelpers.participantLabel({ id: target })}.`
+        `✓ Approved ${groupHelpers.participantLabel({ id: target })}.`
       );
     } catch (err) {
       return failed(ctx, 'I could not approve that request.');
@@ -201,13 +213,13 @@ const creategcCommand: CommandDefinition = {
   name: 'creategc',
   category: 'Group',
   description: 'Create a new group',
-  usage: 'creategc <name> @user',
+  usage: 'creategc <name> @mention',
   ownerOnly: true,
   order: 6,
   handler: async (ctx) => {
     const name = (ctx.fullText || '').trim();
 
-    if (!name) return missing(ctx, 'creategc <name> @user');
+    if (!name) return missing(ctx, 'creategc <name> @mention');
 
     const participants = [
       ...groupHelpers.mentionedJids(ctx.msg),
@@ -217,7 +229,7 @@ const creategcCommand: CommandDefinition = {
     const unique = [...new Set(participants.map((jid) => String(jid)))];
 
     if (unique.length === 0) {
-      return missing(ctx, 'creategc <name> <@user>');
+      return missing(ctx, 'creategc <name> @mention');
     }
 
     try {
@@ -238,7 +250,7 @@ const creategcCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Created *${name}*.\n${groupJid}${invite}`
+        `✓ Created *${name}*.\n${groupJid}${invite}`
       );
     } catch (err) {
       return failed(ctx, 'I could not create the group.');
@@ -269,7 +281,7 @@ const joinCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `✅ Joined the group.\n${groupJid}`
+        `✓ Joined the group.\n${groupJid}`
       );
     } catch (err) {
       return failed(ctx, 'I could not join that group.');
@@ -306,7 +318,7 @@ const delgdescCommand: CommandDefinition = {
   handler: async (ctx) => {
     try {
       await ctx.sock.groupUpdateDescription(ctx.sender, '');
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Group description cleared.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✓ Group description cleared.');
     } catch (err) {
       return failed(ctx, 'I could not clear the group description.');
     }
@@ -324,7 +336,7 @@ const delgppCommand: CommandDefinition = {
   handler: async (ctx) => {
     try {
       await ctx.sock.removeProfilePicture(ctx.sender);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Group profile picture removed.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✓ Group profile picture removed.');
     } catch (err) {
       return failed(ctx, 'I could not remove the group profile picture.');
     }
@@ -346,7 +358,7 @@ const gcnameCommand: CommandDefinition = {
 
     try {
       await ctx.sock.groupUpdateSubject(ctx.sender, name);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✅ Group name changed to *${name}*.`);
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Group name changed to *${name}*.`);
     } catch (err) {
       return failed(ctx, 'I could not change the group name.');
     }
@@ -368,7 +380,7 @@ const gdescCommand: CommandDefinition = {
 
     try {
       await ctx.sock.groupUpdateDescription(ctx.sender, text);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Group description updated.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✓ Group description updated.');
     } catch (err) {
       return failed(ctx, 'I could not change the group description.');
     }
@@ -390,7 +402,7 @@ const getjidsCommand: CommandDefinition = {
       if (participants.length === 0) return failed(ctx, 'I could not read the group members.');
 
       const rows = participants.slice(0, 150).map((participant: any) => {
-        const marker = groupHelpers.isAdmin(participant) ? '👑' : '•';
+        const marker = groupHelpers.isAdmin(participant) ? '*' : '•';
         return `${marker} +${groupHelpers.jidToNumber(groupHelpers.participantJid(participant))}`;
       });
 
@@ -466,7 +478,7 @@ const setgppCommand: CommandDefinition = {
 
     try {
       await setProfilePicture(ctx.sock, ctx.sender, media.buffer);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✅ Group profile picture updated.');
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✓ Group profile picture updated.');
     } catch (err) {
       return failed(ctx, 'I could not update the group profile picture.');
     }
@@ -508,8 +520,8 @@ function lockHandler(name: string, setting: 'announcement' | 'not_announcement')
         ctx.msg,
         ctx.sender,
         name === 'lockgc'
-          ? '🔒 Only admins can send messages now.'
-          : '🔓 All members can send messages again.'
+          ? 'Only admins can send messages now.'
+          : 'All members can send messages again.'
       );
     } catch (err) {
       return failed(ctx, 'I could not change the group setting.');
@@ -565,8 +577,8 @@ const ephemeralCommand: CommandDefinition = {
         ctx.msg,
         ctx.sender,
         value === 'off'
-          ? '✅ Disappearing messages turned off.'
-          : `✅ Disappearing messages set to *${value}*.`
+          ? '✓ Disappearing messages turned off.'
+          : `✓ Disappearing messages set to *${value}*.`
       );
     } catch (err) {
       return failed(ctx, 'I could not change disappearing messages.');
