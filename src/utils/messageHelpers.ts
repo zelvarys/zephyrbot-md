@@ -31,10 +31,36 @@ function extractText(message: any): string {
   return '';
 }
 
+function getRawQuotedMessage(msg: any): any {
+  return msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
+}
+
 function getQuotedMessage(msg: any): any {
-  return unwrapMessage(
-    msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null
-  );
+  return unwrapMessage(getRawQuotedMessage(msg));
+}
+
+function isViewOnceMessage(message: any): boolean {
+  let current = message;
+
+  for (let depth = 0; depth < 4 && current; depth++) {
+    if (
+      current.viewOnceMessage ||
+      current.viewOnceMessageV2 ||
+      current.viewOnceMessageV2Extension ||
+      current.imageMessage?.viewOnce ||
+      current.videoMessage?.viewOnce ||
+      current.audioMessage?.viewOnce
+    ) {
+      return true;
+    }
+
+    current =
+      current.ephemeralMessage?.message ||
+      current.documentWithCaptionMessage?.message ||
+      null;
+  }
+
+  return false;
 }
 
 function getQuotedText(msg: any): string {
@@ -57,9 +83,11 @@ function getFirstMentioned(msg: any): string | null {
 module.exports = {
   unwrapMessage,
   extractText,
+  getRawQuotedMessage,
   getQuotedMessage,
   getQuotedText,
   getQuotedStanzaId,
+  isViewOnceMessage,
   getMentionedJids,
   getFirstMentioned
 };

@@ -1,10 +1,15 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
-const crypto = require('crypto');
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const { getTargetJid, displayJid } = require('../../utils/targetHelpers');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
+const {
+  unwrapMessage,
+  extractText,
+  getRawQuotedMessage,
+  isViewOnceMessage
+} = require('../../utils/messageHelpers');
 
 async function fetchProfilePicture(sock: any, jid: string): Promise<string | null> {
   for (const type of ['image', 'preview']) {
@@ -51,6 +56,51 @@ const getppCommand: CommandDefinition = {
   }
 };
 
+async function getViewOncePayload(sock: any, msg: any) {
+  const raw = getRawQuotedMessage(msg);
+
+  if (!raw) return { missing: true };
+  if (!isViewOnceMessage(raw)) {
+    return { error: 'The replied message is not a view-once message.' };
+  }
+
+  const inner = unwrapMessage(raw);
+  let media = null;
+
+  try {
+    media = await downloadQuotedMedia(sock, msg);
+  } catch (err) {
+    media = null;
+  }
+
+  if (media) {
+    const caption = media.caption || 'View-once media';
+
+    if (media.type === 'image') return { payload: { image: media.buffer, caption } };
+    if (media.type === 'video') return { payload: { video: media.buffer, caption } };
+    if (media.type === 'audio') {
+      return {
+        payload: {
+          audio: media.buffer,
+          mimetype: media.quoted.audioMessage?.mimetype || 'audio/ogg; codecs=opus',
+          ptt: !!media.quoted.audioMessage?.ptt
+        }
+      };
+    }
+
+    return { error: 'That view-once message type is not supported.' };
+  }
+
+  if (inner?.imageMessage || inner?.videoMessage || inner?.audioMessage) {
+    return { error: 'I could not download that view-once media.' };
+  }
+
+  const text = extractText(inner);
+  if (text) return { payload: { text } };
+
+  return { error: 'That view-once message has no readable content.' };
+}
+
 const vvCommand: CommandDefinition = {
   name: 'vv',
   category: 'General',
@@ -58,36 +108,23 @@ const vvCommand: CommandDefinition = {
   usage: 'vv (reply to a view-once message)',
   order: 32,
   handler: async ({ sock, msg, sender }: CommandContext) => {
-    const media = await downloadQuotedMedia(sock, msg);
+    const result = await getViewOncePayload(sock, msg);
 
-    if (!media) {
+    if (result.missing) {
       return replies.reply(
         sock,
         msg,
         sender,
-        replies.missingInput('vv (reply to a view-once image or video)', config.prefix)
+        replies.missingInput('vv (reply to a view-once message)', config.prefix)
       );
     }
 
-    const isViewOnce =
-      media.quoted.imageMessage?.viewOnce || media.quoted.videoMessage?.viewOnce;
-
-    if (!isViewOnce || (media.type !== 'image' && media.type !== 'video')) {
-      return replies.reply(
-        sock,
-        msg,
-        sender,
-        replies.invalidInput('The replied message is not a view-once image or video.')
-      );
+    if (result.error) {
+      return replies.reply(sock, msg, sender, replies.invalidInput(result.error));
     }
-
-    const payload =
-      media.type === 'video'
-        ? { video: media.buffer, caption: 'View-once media' }
-        : { image: media.buffer, caption: 'View-once media' };
 
     try {
-      return await sock.sendMessage(sender, payload, { quoted: msg });
+      return await sock.sendMessage(sender, result.payload, { quoted: msg });
     } catch (err) {
       return replies.reply(sock, msg, sender, replies.unavailable());
     }
@@ -101,39 +138,26 @@ const vvpCommand: CommandDefinition = {
   usage: 'vvp (reply to a view-once message)',
   order: 35,
   handler: async ({ sock, msg, sender, userJid, isGroup }: CommandContext) => {
-    const media = await downloadQuotedMedia(sock, msg);
+    const result = await getViewOncePayload(sock, msg);
 
-    if (!media) {
+    if (result.missing) {
       return replies.reply(
         sock,
         msg,
         sender,
-        replies.missingInput('vvp (reply to a view-once image or video)', config.prefix)
+        replies.missingInput('vvp (reply to a view-once message)', config.prefix)
       );
     }
 
-    const isViewOnce =
-      media.quoted.imageMessage?.viewOnce || media.quoted.videoMessage?.viewOnce;
-
-    if (!isViewOnce || (media.type !== 'image' && media.type !== 'video')) {
-      return replies.reply(
-        sock,
-        msg,
-        sender,
-        replies.invalidInput('The replied message is not a view-once image or video.')
-      );
+    if (result.error) {
+      return replies.reply(sock, msg, sender, replies.invalidInput(result.error));
     }
 
     try {
-      const payload =
-        media.type === 'video'
-          ? { video: media.buffer, caption: 'View-once media' }
-          : { image: media.buffer, caption: 'View-once media' };
-
-      await sock.sendMessage(userJid, payload, { quoted: msg });
+      await sock.sendMessage(userJid || sender, result.payload, { quoted: msg });
 
       if (isGroup) {
-        return replies.reply(sock, msg, sender, 'Sent to your DM.');
+        return replies.plainReply(sock, msg, sender, '✓ Sent to your DM.');
       }
 
       return undefined;
@@ -143,36 +167,4 @@ const vvpCommand: CommandDefinition = {
   }
 };
 
-function dateOnly(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-const spremCommand: CommandDefinition = {
-  name: 'sprem',
-  category: 'General',
-  description: 'Generate a Spotify Premium card',
-  order: 36,
-  handler: async ({ sock, msg, sender }: CommandContext) => {
-    const name = msg?.pushName || 'User';
-    const now = new Date();
-    const since = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-    const next = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
-    const accountId = crypto.randomBytes(4).toString('hex').toUpperCase();
-
-    const lines = [
-      '*SPOTIFY PREMIUM*',
-      `*Name:* ${name}`,
-      '*Plan:* Premium Individual',
-      '*Status:* Active',
-      `*Member Since:* ${dateOnly(since)}`,
-      `*Next Payment:* ${dateOnly(next)}`,
-      `*Account ID:* ${accountId}`,
-      '',
-      'For fun only.'
-    ];
-
-    return replies.reply(sock, msg, sender, lines.join('\n'));
-  }
-};
-
-module.exports = [getppCommand, vvCommand, vvpCommand, spremCommand];
+module.exports = [getppCommand, vvCommand, vvpCommand];
