@@ -13,11 +13,23 @@ const reactions = require('../utils/messageReactions');
 const groupModeration = require('../services/groupModeration');
 const confirmations = require('../utils/confirmations');
 
+function sameUser(first: string, second: string): boolean {
+  const normalize = (value: string) => String(value || '').split('@')[0].split(':')[0];
+  return Boolean(first) && normalize(first) === normalize(second);
+}
+
 async function routeMessage(sock, bot, msg, stats) {
   const sender = msg.key.remoteJid;
   const text = extractMessageText(msg);
   const isGroup = sender.endsWith('@g.us');
   const userJid = msg.key.participant || sender;
+  const selfIds = [
+    sock.user?.id,
+    sock.user?.lid,
+    sock.authState?.creds?.me?.lid,
+    bot?.botUserId
+  ].filter(Boolean);
+  const isSelf = selfIds.some((jid: string) => sameUser(userJid, jid));
 
   const ctx = msg.message?.extendedTextMessage?.contextInfo;
   const repliedToMessageId = ctx?.stanzaId;
@@ -36,7 +48,7 @@ async function routeMessage(sock, bot, msg, stats) {
     }
   }
 
-  if (global.botMode === 'private') {
+  if (global.botMode === 'private' && !isSelf) {
     const allowed =
       permissions.isOwner(userJid) ||
       permissions.isSudo(userJid) ||
@@ -54,7 +66,7 @@ async function routeMessage(sock, bot, msg, stats) {
 
   if (botState.isBanned(userJid)) return;
 
-  if (isGroup && await groupModeration.enforce(sock, msg, sender, userJid)) return;
+  if (isGroup && !isSelf && await groupModeration.enforce(sock, msg, sender, userJid)) return;
 
   // History is only recorded for messages that make it past the private
   // mode, ban, and moderation gates, so summaries never include traffic the

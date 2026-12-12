@@ -10,6 +10,7 @@ const state = require('../utils/stateHelpers');
 const groupSettings = require('../models/groupSettingsModel');
 const botState = require('../models/botStateModel');
 const groupHelpers = require('../utils/groupHelpers');
+const { extractText } = require('../utils/messageHelpers');
 const groupModeration = require('../services/groupModeration');
 
 const PAIRING_CODE_TTL_MS = 55000;
@@ -444,6 +445,11 @@ async function markStatusRead(sock, key) {
   }
 }
 
+function isCommandMessage(msg: any): boolean {
+  const text = extractText(msg?.message).trim();
+  return Boolean(text) && text.startsWith(config.prefix);
+}
+
 async function handleMessagesUpsert(sock, bot, payload) {
   const messages = payload?.messages || [];
   const type = payload?.type;
@@ -454,7 +460,12 @@ async function handleMessagesUpsert(sock, bot, payload) {
   let skipped = 0;
 
   for (const msg of messages) {
-    if (!msg?.message || !msg.key || msg.key.fromMe) {
+    if (!msg?.message || !msg.key) {
+      skipped++;
+      continue;
+    }
+
+    if (msg.key.fromMe && !isCommandMessage(msg)) {
       skipped++;
       continue;
     }
