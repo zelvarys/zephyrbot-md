@@ -1,7 +1,5 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
-const crypto = require('crypto');
-
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
@@ -376,63 +374,6 @@ const listofflineCommand: CommandDefinition = {
   handler: (ctx) => listPresence(ctx, false)
 };
 
-const pairCommand: CommandDefinition = {
-  name: 'pair',
-  category: 'Group',
-  description: 'Pair two group members',
-  usage: 'pair [@mention] [@mention]',
-  groupOnly: true,
-  order: 39,
-  handler: async (ctx) => {
-    try {
-      const participants = await groupParticipants(ctx);
-      const participantJids = participants
-        .map((participant: any) => groupHelpers.participantJid(participant))
-        .filter(Boolean);
-
-      const mentioned = groupHelpers.mentionedJids(ctx.msg);
-      let first = '';
-      let second = '';
-
-      if (mentioned.length >= 2) {
-        first = mentioned[0];
-        second = mentioned[1];
-      } else if (mentioned.length === 1) {
-        first = ctx.userJid;
-        second = mentioned[0];
-      } else {
-        if (participantJids.length < 2) return failed(ctx, 'I need at least two members to pair.');
-
-        const pool = [...participantJids].sort(() => Math.random() - 0.5);
-        first = pool[0];
-        second = pool[1];
-      }
-
-      if (groupHelpers.normalizeJid(first) === groupHelpers.normalizeJid(second)) {
-        return failed(ctx, 'Please choose two different people.');
-      }
-
-      const sorted = [groupHelpers.normalizeJid(first), groupHelpers.normalizeJid(second)].sort();
-      const hash = crypto.createHash('sha256').update(sorted.join(':')).digest();
-      const percent = 50 + (hash.readUInt16BE(0) % 51);
-
-      const firstLabel = `@${groupHelpers.jidToNumber(first)}`;
-      const secondLabel = `@${groupHelpers.jidToNumber(second)}`;
-
-      return ctx.sock.sendMessage(
-        ctx.sender,
-        {
-          text: `💞 *PAIR*\n${firstLabel} + ${secondLabel}\n\nCompatibility: *${percent}%*`,
-          mentions: [first, second]
-        },
-        { quoted: ctx.msg }
-      );
-    } catch (err) {
-      return failed(ctx, 'I could not pair anyone right now.');
-    }
-  }
-};
-
 function vcardEscape(value: string): string {
   return String(value || '')
     .replace(/\\/g, '\\\\')
@@ -650,7 +591,6 @@ module.exports = [
   setgoodbyeCommand,
   listonlineCommand,
   listofflineCommand,
-  pairCommand,
   vcfgenCommand,
   transcribeCommand,
   scanurlCommand

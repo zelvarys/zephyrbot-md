@@ -1,8 +1,8 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const crypto = require('crypto');
-const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
+const groupHelpers = require('../../utils/groupHelpers');
 
 function getContextInfo(msg: any): any {
   return msg?.message?.extendedTextMessage?.contextInfo || null;
@@ -32,6 +32,15 @@ async function sendAction(
 
 function actorName(ctx: CommandContext): string {
   return ctx.msg?.pushName || 'Someone';
+}
+
+function failed(ctx: CommandContext, reason?: string) {
+  return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.invalidInput(reason));
+}
+
+async function groupParticipants(ctx: CommandContext) {
+  const metadata = await groupHelpers.getMetadata(ctx.sock, ctx.sender);
+  return Array.isArray(metadata?.participants) ? metadata.participants : [];
 }
 
 const hugCommand: CommandDefinition = {
@@ -78,70 +87,60 @@ const slapCommand: CommandDefinition = {
   }
 };
 
-function compatibility(first: string, second: string): number {
-  const names = [first.trim().toLowerCase(), second.trim().toLowerCase()].sort();
-  const digest = crypto.createHash('sha256').update(names.join('|')).digest('hex');
-  return parseInt(digest.slice(0, 8), 16) % 101;
-}
-
-function meter(percent: number): string {
-  const filled = Math.round(percent / 10);
-  return `[${'#'.repeat(filled)}${'-'.repeat(10 - filled)}] ${percent}%`;
-}
-
 const shipCommand: CommandDefinition = {
   name: 'ship',
   category: 'Fun',
-  description: 'Calculate a compatibility score',
-  usage: 'ship <name> or ship <name1> | <name2>',
+  description: 'Pair two group members',
+  usage: 'ship [@mention] [@mention]',
+  groupOnly: true,
   order: 31,
   handler: async (ctx) => {
-    const { sock, msg, sender, args, fullText } = ctx;
-    const input = (fullText || args.join(' ') || '').trim();
+    try {
+      const participants = await groupParticipants(ctx);
+      const participantJids = participants
+        .map((participant: any) => groupHelpers.participantJid(participant))
+        .filter(Boolean);
 
-    if (!input) {
-      return replies.reply(
-        sock,
-        msg,
-        sender,
-        replies.missingInput(
-          ['ship <name>', 'ship <name1> | <name2>'],
-          config.prefix
-        )
-      );
-    }
+      const mentioned = groupHelpers.mentionedJids(ctx.msg);
+      let first = '';
+      let second = '';
 
-    let first: string;
-    let second: string;
+      if (mentioned.length >= 2) {
+        first = mentioned[0];
+        second = mentioned[1];
+      } else if (mentioned.length === 1) {
+        first = ctx.userJid;
+        second = mentioned[0];
+      } else {
+        if (participantJids.length < 2) return failed(ctx, 'I need at least two members to ship.');
 
-    if (input.includes('|')) {
-      const parts = input.split('|').map((part) => part.trim()).filter(Boolean);
-      if (parts.length < 2) {
-        return replies.reply(
-          sock,
-          msg,
-          sender,
-          replies.invalidInput('Use a pipe between both names, like ship Alice | Bob.')
-        );
+        const pool = [...participantJids].sort(() => Math.random() - 0.5);
+        first = pool[0];
+        second = pool[1];
       }
-      first = parts[0];
-      second = parts[1];
-    } else {
-      first = ctx.msg?.pushName || 'You';
-      second = input;
-    }
 
-    if (first.toLowerCase() === second.toLowerCase()) {
-      return replies.reply(sock, msg, sender, '*Ship*\nThat is the same name. Pick two different names.');
-    }
+      if (groupHelpers.normalizeJid(first) === groupHelpers.normalizeJid(second)) {
+        return failed(ctx, 'Please choose two different people.');
+      }
 
-    const percent = compatibility(first, second);
-    return replies.reply(
-      sock,
-      msg,
-      sender,
-      `*Ship*\n${first} + ${second}\n${meter(percent)}`
-    );
+      const sorted = [groupHelpers.normalizeJid(first), groupHelpers.normalizeJid(second)].sort();
+      const hash = crypto.createHash('sha256').update(sorted.join(':')).digest();
+      const percent = 50 + (hash.readUInt16BE(0) % 51);
+
+      const firstLabel = `@${groupHelpers.jidToNumber(first)}`;
+      const secondLabel = `@${groupHelpers.jidToNumber(second)}`;
+
+      return ctx.sock.sendMessage(
+        ctx.sender,
+        {
+          text: `💞 *SHIP*\n${firstLabel} + ${secondLabel}\n\nCompatibility: *${percent}%*`,
+          mentions: [first, second]
+        },
+        { quoted: ctx.msg }
+      );
+    } catch (err) {
+      return failed(ctx, 'I could not ship anyone right now.');
+    }
   }
 };
 
