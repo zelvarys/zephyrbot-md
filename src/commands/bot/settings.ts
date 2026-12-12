@@ -9,7 +9,7 @@ const groupHelpers = require('../../utils/groupHelpers');
 const formatter = require('../../utils/commandFormat');
 const reactions = require('../../utils/messageReactions');
 
-function missing(ctx: CommandContext, usage: string, options: any = {}) {
+function missing(ctx: CommandContext, usage: string | string[], options: any = {}) {
   return replies.reply(
     ctx.sock,
     ctx.msg,
@@ -22,9 +22,18 @@ function failed(ctx: CommandContext, reason?: string) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.invalidInput(reason));
 }
 
-function targetFromArgs(ctx: CommandContext, index = 0): string | null {
-  const target = groupHelpers.resolveTargetJid(ctx.msg, ctx.args[index]);
-  return target;
+const SUDO_USAGE = [
+  'sudo add <number>',
+  'sudo remove <number>',
+  'sudo list [number]'
+];
+
+function sudoNumber(ctx: CommandContext): string {
+  const raw = String(ctx.args[1] || '').trim();
+  if (!raw || raw.startsWith('@')) return '';
+
+  const jid = groupHelpers.phoneToJid(raw);
+  return jid ? groupHelpers.normalizeJid(jid) : '';
 }
 
 const anticallCommand: CommandDefinition = {
@@ -158,7 +167,7 @@ const sudoCommand: CommandDefinition = {
   name: 'sudo',
   category: 'Bot',
   description: 'Manage sudo users',
-  usage: 'sudo <add|remove|list> [number]',
+  usage: SUDO_USAGE,
   ownerOnly: true,
   order: 4,
   handler: async (ctx) => {
@@ -166,6 +175,22 @@ const sudoCommand: CommandDefinition = {
     const sudoUsers = Array.isArray(global.sudoUsers) ? global.sudoUsers : [];
 
     if (!action || action === 'list') {
+      const targetId = sudoNumber(ctx);
+
+      if (String(ctx.args[1] || '').trim() && !targetId) {
+        return failed(ctx, 'Use a valid phone number.');
+      }
+
+      if (targetId) {
+        const existing = sudoUsers.some(
+          (jid: string) => groupHelpers.normalizeJid(jid) === targetId
+        );
+
+        return existing
+          ? replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ +${targetId} is a sudo user.`)
+          : failed(ctx, `+${targetId} is not a sudo user.`);
+      }
+
       if (sudoUsers.length === 0) {
         return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no sudo users.');
       }
@@ -179,14 +204,13 @@ const sudoCommand: CommandDefinition = {
     }
 
     if (!['add', 'remove', 'del', 'delete'].includes(action)) {
-      return missing(ctx, 'sudo <add|remove|list> [number]');
+      return missing(ctx, SUDO_USAGE);
     }
 
-    const target = targetFromArgs(ctx, 1);
+    const targetId = sudoNumber(ctx);
 
-    if (!target) return missing(ctx, 'sudo <add|remove|list> [number]');
+    if (!targetId) return missing(ctx, SUDO_USAGE);
 
-    const targetId = groupHelpers.normalizeJid(target);
     const existing = sudoUsers.some((jid: string) => groupHelpers.normalizeJid(jid) === targetId);
 
     if (action === 'add') {
