@@ -2,6 +2,7 @@ const fs = require('fs');
 const config = require('../config');
 const socketConnection = require('./socketConnection');
 const socketEvents = require('./socketEvents');
+const pairingSessions = require('../services/pairingSessions');
 const userModel = require('../models/userModel');
 const gameStatsModel = require('../models/gameStatsModel');
 const botState = require('../models/botStateModel');
@@ -54,6 +55,12 @@ class WhatsAppBot {
       await this.connect();
 
       global.botInstance = this;
+
+      try {
+        pairingSessions.loadAll();
+      } catch (err) {
+        console.error('Failed to load paired sessions:', (err as Error).message);
+      }
     } catch (err) {
       console.error('❌ Startup error:', (err as Error).message);
       setTimeout(() => this.start(), 5000);
@@ -69,7 +76,7 @@ class WhatsAppBot {
   }
 
   ensureDirectories() {
-    const dirs = ['./temp', './data', './auth_info'];
+    const dirs = ['./temp', './data', './auth_info', './auth_pairs'];
     for (const dir of dirs) {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });

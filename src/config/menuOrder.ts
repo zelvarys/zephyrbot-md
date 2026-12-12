@@ -207,7 +207,7 @@ const MENU_ORDER = {
   'muteuser': 23,
   'p-status': 19,
   'profile': 23,
-  'pair': 24,
+  'pair': 12,
   'permit': 20,
   'promote': 24,
   'rank': 24,

@@ -11,8 +11,8 @@ const pino = require('pino');
 // Creates the Baileys socket and wires up credential persistence.
 // Pairing, reconnection, and event handling are done by the caller.
 
-async function createSocket() {
-  const { state, saveCreds } = await useMultiFileAuthState('./auth_info');
+async function createSocket(authDir = './auth_info') {
+  const { state, saveCreds } = await useMultiFileAuthState(authDir);
   const { version } = await fetchLatestBaileysVersion();
 
   const sock = makeWASocket({

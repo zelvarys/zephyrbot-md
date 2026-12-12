@@ -9,6 +9,7 @@ dist/
 
 # Baileys session
 auth_info/
+auth_pairs/
 
 # Runtime state
 data/*.json
