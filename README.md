@@ -129,7 +129,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**251 commands** across the categories below.
+**250 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
@@ -139,7 +139,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Document | 20 |
 | Downloader | 15 |
 | Adventure | 32 |
-| Fun | 14 |
+| Fun | 13 |
 | Games | 15 |
 | General | 18 |
 | Group | 25 |

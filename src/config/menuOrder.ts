@@ -159,7 +159,6 @@ const MENU_ORDER = {
   'listcmd': 14,
   'ping': 14,
   'purplet': 14,
-  'waifu': 14,
   'yt': 14,
   'bancountry': 15,
   'delpp': 13,

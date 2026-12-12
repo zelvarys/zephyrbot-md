@@ -186,7 +186,6 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 - [x] ship
 - [x] numberfact
 - [x] truth
-- [x] waifu
 
 ## Games
 
