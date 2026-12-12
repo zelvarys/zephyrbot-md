@@ -65,6 +65,7 @@ daily AI quota as the other AI commands.
 - [x] autoreact
 - [x] cdx
 - [x] sudo
+- [x] pair
 - [x] delcmd
 - [x] delvar
 - [x] react
@@ -248,7 +249,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] listoffline
 - [x] listonline
 - [x] lockgc
-- [x] pair
 - [x] pin
 - [x] unpin
 - [x] setgoodbye

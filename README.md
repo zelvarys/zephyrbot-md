@@ -135,14 +135,14 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | --- | ---: |
 | Admin | 29 |
 | AI | 5 |
-| Bot | 13 |
+| Bot | 14 |
 | Document | 20 |
 | Downloader | 15 |
 | Adventure | 32 |
 | Fun | 14 |
 | Games | 15 |
 | General | 18 |
-| Group | 26 |
+| Group | 25 |
 | Media Editor | 17 |
 | Owner | 30 |
 | Search | 4 |
@@ -182,6 +182,7 @@ Content that ships with the bot lives in `content/` and is committed:
 
 - `data/` is created at runtime. Do not commit it.
 - `auth_info/` holds the WhatsApp session. Delete it to re-pair.
+- `auth_pairs/` holds additional sessions linked with `/pair`.
 - `temp/` holds transient media files and is safe to clear.
 - Bot version is set in `package.json` and `src/config/appConstants.ts`.
 
