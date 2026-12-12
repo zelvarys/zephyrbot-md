@@ -5,8 +5,10 @@ const { DisconnectReason } = require('@whiskeysockets/baileys');
 const config = require('../config');
 const socketConnection = require('../core/socketConnection');
 const messageRouter = require('../routing/messageRouter');
+const botState = require('../models/botStateModel');
 const state = require('../utils/stateHelpers');
 const { extractText } = require('../utils/messageHelpers');
+const { normalizeJid } = require('../utils/groupHelpers');
 
 const ROOT_DIR = path.resolve(process.cwd(), 'auth_pairs');
 const CODE_TTL_MS = 55000;
@@ -22,7 +24,20 @@ function ensureRoot() {
 }
 
 function normalizeNumber(value: any): string {
-  return String(value || '').replace(/\D/g, '');
+  const raw = String(value || '').split('@')[0].split(':')[0];
+  return raw.replace(/\D/g, '');
+}
+
+function ensureSudo(number: string) {
+  const id = normalizeNumber(number);
+  if (!id) return;
+
+  const sudoUsers = Array.isArray(global.sudoUsers) ? global.sudoUsers : [];
+  if (sudoUsers.some((jid: string) => normalizeJid(jid) === id)) return;
+
+  global.sudoUsers = [...sudoUsers, `${id}@s.whatsapp.net`];
+  botState.save();
+  console.log(`✓ Added paired number +${id} to sudo.`);
 }
 
 function formatCode(code: string): string {
@@ -153,6 +168,7 @@ class PairSession {
       this.botLid = this.sock?.user?.lid?.split(':')[0]?.split('@')[0] || null;
       this.reconnectAttempts = 0;
       this.clearCleanup();
+      ensureSudo(this.number);
 
       console.log(`✅ Paired session connected: +${this.number}`);
       return;
@@ -335,14 +351,17 @@ function loadAll() {
     if (!entry.isDirectory()) continue;
 
     const dir = path.join(ROOT_DIR, entry.name);
-    const number = readRegisteredNumber(dir);
+    const registeredNumber = readRegisteredNumber(dir);
 
-    if (!number) {
+    if (!registeredNumber) {
       try { fs.rmSync(dir, { recursive: true, force: true }); } catch (err) {}
       continue;
     }
 
+    const number = normalizeNumber(entry.name) || registeredNumber;
     if (sessions.has(number)) continue;
+
+    ensureSudo(number);
 
     const session = new PairSession(number, dir);
     sessions.set(number, session);

@@ -182,7 +182,8 @@ Content that ships with the bot lives in `content/` and is committed:
 
 - `data/` is created at runtime. Do not commit it.
 - `auth_info/` holds the WhatsApp session. Delete it to re-pair.
-- `auth_pairs/` holds additional sessions linked with `/pair`.
+- `auth_pairs/` holds additional sessions linked with `/pair`; paired numbers
+  are added to sudo automatically.
 - `temp/` holds transient media files and is safe to clear.
 - Bot version is set in `package.json` and `src/config/appConstants.ts`.
 
