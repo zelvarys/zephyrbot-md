@@ -25,7 +25,7 @@ function failed(ctx: CommandContext, reason?: string) {
 const SUDO_USAGE = [
   'sudo add <number>',
   'sudo remove <number>',
-  'sudo list [number]'
+  'sudo list'
 ];
 
 function sudoNumber(ctx: CommandContext): string {
@@ -174,23 +174,9 @@ const sudoCommand: CommandDefinition = {
     const action = (ctx.args[0] || '').toLowerCase();
     const sudoUsers = Array.isArray(global.sudoUsers) ? global.sudoUsers : [];
 
-    if (!action || action === 'list') {
-      const targetId = sudoNumber(ctx);
+    if (!action) return missing(ctx, SUDO_USAGE);
 
-      if (String(ctx.args[1] || '').trim() && !targetId) {
-        return failed(ctx, 'Use a valid phone number.');
-      }
-
-      if (targetId) {
-        const existing = sudoUsers.some(
-          (jid: string) => groupHelpers.normalizeJid(jid) === targetId
-        );
-
-        return existing
-          ? replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ +${targetId} is a sudo user.`)
-          : failed(ctx, `+${targetId} is not a sudo user.`);
-      }
-
+    if (action === 'list') {
       if (sudoUsers.length === 0) {
         return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no sudo users.');
       }
