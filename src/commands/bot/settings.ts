@@ -204,7 +204,7 @@ const sudoCommand: CommandDefinition = {
 
       global.sudoUsers = [...sudoUsers, `${targetId}@s.whatsapp.net`];
       botState.save();
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Added +${targetId} as sudo.`);
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ Added +${targetId} as sudo.`);
     }
 
     if (!existing) return failed(ctx, 'That user is not a sudo user.');
@@ -214,7 +214,7 @@ const sudoCommand: CommandDefinition = {
     );
     botState.save();
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Removed +${targetId} from sudo.`);
+    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ Removed +${targetId} from sudo.`);
   }
 };
 

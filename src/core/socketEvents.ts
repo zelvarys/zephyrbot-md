@@ -245,6 +245,17 @@ async function handleConnectionUpdate(sock, bot, update) {
   }
 }
 
+function ensureBotSudo(sock) {
+  const id = groupHelpers.normalizeJid(sock.user?.id || '');
+  if (!id) return;
+
+  const sudoUsers = Array.isArray(global.sudoUsers) ? global.sudoUsers : [];
+  if (sudoUsers.some((jid: string) => groupHelpers.normalizeJid(jid) === id)) return;
+
+  global.sudoUsers = [...sudoUsers, `${id}@s.whatsapp.net`];
+  botState.save();
+}
+
 function onConnectionOpen(sock, bot) {
   clearPairingTimer(bot);
   bot.isConnected = true;
@@ -253,6 +264,8 @@ function onConnectionOpen(sock, bot) {
   bot.pairingRequested = true;
   bot.pairingCodeShown = true;
   bot.reconnectAttempts = 0;
+
+  ensureBotSudo(sock);
 
   try {
     const lid = sock.authState?.creds?.me?.lid;
