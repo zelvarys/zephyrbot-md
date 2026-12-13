@@ -12,7 +12,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - Phase 3: complete.
 - Phase 4: complete.
 - Phase 5: complete.
-- Command coverage: 230 commands registered.
+- Command coverage: 227 commands registered.
 
 ## Goals
 
@@ -39,7 +39,7 @@ full planned menu, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- 230 registered commands across 15 menu categories.
+- 227 registered commands across 13 menu categories.
 - Source is a deliberate hybrid: newer feature modules are TypeScript, while
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
@@ -60,7 +60,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - `src/models/` persists economy, group settings, notes, AFK, variables, custom
   commands, users, and bot state.
 - `src/services/groupModeration.js` and socket events handle antilink, antispam,
-  antidelete, and related group features.
+  and related group features.
 - Services cover AI, media, games, documents, external APIs, and economy.
 
 See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
@@ -90,8 +90,8 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 
 ### Phase 2 - Group, Admin, Owner, Bot
 
-- Group settings model and enforcement for antilink, antispam, antidelete,
-  antisticker, antigame, banword, and bancountry.
+- Group settings model and enforcement for antilink, antispam, antisticker,
+  antigame, and banword.
 - Group management: descriptions, pictures, invite links, lock/unlock, tags,
   online/offline lists, welcome/goodbye, transcribe, vcf, approvals, scan URL,
   and group status.

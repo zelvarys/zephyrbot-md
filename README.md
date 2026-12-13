@@ -22,8 +22,8 @@ document generation, media editing, group moderation, and everyday utilities.
   tables, collages, HTML-to-image, text extraction, and diary entries.
 - **Media editor:** image and video filters and conversion presets backed by
   FFmpeg.
-- **Group and admin:** welcome/goodbye, anti-feature toggles, banned words and
-  countries, moderation, member management, and group tools.
+- **Group and admin:** welcome/goodbye, anti-feature toggles, banned words,
+  moderation, member management, and group tools.
 - **Owner and bot controls:** mode, sudo, permits, bans, broadcast, reactions,
   reload, shell, update, and shutdown.
 - **General, search, and tools:** notes, AFK, profile pictures, quotes, URL
@@ -129,11 +129,11 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**230 commands** across the categories below.
+**227 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
-| Admin | 11 |
+| Admin | 25 |
 | AI | 5 |
 | Bot | 14 |
 | Document | 20 |
@@ -141,10 +141,9 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Adventure | 32 |
 | Fun | 13 |
 | Games | 15 |
-| General | 18 |
-| Group | 25 |
+| General | 25 |
 | Media Editor | 15 |
-| Owner | 30 |
+| Owner | 31 |
 | Search | 4 |
 | Tools | 13 |
 

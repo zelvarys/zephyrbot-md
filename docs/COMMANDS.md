@@ -10,25 +10,39 @@ Legend:
 
 ## Admin
 
-- [x] antidelete
 - [x] antigame
 - [x] antilink
 - [x] antispam
 - [x] antisticker
+- [x] approval
 - [x] banword
-- [x] bancountry
+- [x] delgdesc
+- [x] delgpp
 - [x] demote
+- [x] ephemeral
+- [x] gcname
+- [x] gdesc
+- [x] groupstatus
+- [x] hidetag
+- [x] invitelink
 - [x] kick
 - [x] kickall
+- [x] lockgc
+- [x] pin
 - [x] promote
+- [x] setgpp
+- [x] tagadmin
+- [x] tagall
+- [x] unlockgc
+- [x] unpin
 
 Anti-feature toggles are stored per group in `data/group_settings.json`.
-`antidelete` restores deleted messages from the in-memory cache. `banword` and
-`bancountry` support `add`, `remove`, `list`, `on`, and `off`; running either
-without arguments shows usage, and `list` shows the banned entries.
+`banword` supports `add`, `remove`, and `list`; running it without arguments
+shows usage, while `list` shows the banned entries.
 `promote`, `demote`, and `kick` accept a mention or a reply. `kickall` requires
 a quick-reply confirmation and is limited to the bot owner, sudo users, or the
-group creator. The bot must be a group admin for these actions.
+group creator. Group settings, member management, pins, and tags are also
+admin commands. The bot must be a group admin for actions that change the group.
 
 ## AI
 
@@ -195,51 +209,29 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 
 - [x] addnote
 - [x] afk
-- [x] feedback
-- [x] register
-- [x] chatbot
 - [x] delnote
+- [x] feedback
 - [x] gcstatus
-- [x] vv
-- [x] vvp
 - [x] getnote
 - [x] getpp
 - [x] listnote
+- [x] listoffline
+- [x] listonline
 - [x] menu
 - [x] owner
 - [x] ping
 - [x] quoted
+- [x] register
 - [x] repost
-- [x] sticker
-- [x] url
-
-## Group
-
-- [x] approval
-- [x] delgdesc
-- [x] delgpp
-- [x] ephemeral
-- [x] exit
-- [x] gcname
-- [x] groupstatus
-- [x] gdesc
-- [x] hidetag
-- [x] invitelink
-- [x] summary
-- [x] listoffline
-- [x] listonline
-- [x] lockgc
-- [x] pin
-- [x] unpin
-- [x] setgoodbye
-- [x] setgpp
-- [x] setwelcome
-- [x] tagadmin
-- [x] tagall
-- [x] transcribe
-- [x] unlockgc
-- [x] vcfgen
 - [x] scanurl
+- [x] screenshot
+- [x] sticker
+- [x] summary
+- [x] transcribe
+- [x] url
+- [x] vcfgen
+- [x] vv
+- [x] vvp
 
 ## Media
 
@@ -285,6 +277,7 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] chatbotdm
 - [x] delpp
 - [x] del
+- [x] exit
 - [x] getprivacy
 - [x] metasecure
 - [x] mode
