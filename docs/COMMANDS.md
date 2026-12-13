@@ -10,44 +10,25 @@ Legend:
 
 ## Admin
 
-- [x] antibeg
-- [x] antibot
 - [x] antidelete
-- [x] antiedit
 - [x] antigame
 - [x] antilink
-- [x] antiscam
 - [x] antispam
 - [x] antisticker
-- [x] antitag
-- [x] antivideo
-- [x] antivv
-- [x] antivn
 - [x] banword
 - [x] bancountry
 - [x] demote
-- [x] demoteall
-- [x] events
-- [x] hyper
 - [x] kick
 - [x] kickall
-- [x] mute
-- [x] muteuser
 - [x] promote
-- [x] unmute
-- [x] unmuteuser
-- [x] warn
-- [x] warnreset
-- [x] warns
 
 Anti-feature toggles are stored per group in `data/group_settings.json`.
-`hyper on` enables all anti-features at once. `antidelete` restores deleted
-messages from the in-memory cache, and `antiedit` reports edited messages.
-`antibot` removes messages that look like unknown bot commands. `banword` and
-`bancountry` support `add`, `remove`, `list`, `on`, and `off`. `muteuser`
-deletes messages from the selected member. `warn` removes a member at three
-warnings.
-`kickall` and `demoteall` require `confirm` and are owner-only.
+`antidelete` restores deleted messages from the in-memory cache. `banword` and
+`bancountry` support `add`, `remove`, `list`, `on`, and `off`; running either
+without arguments shows usage, and `list` shows the banned entries.
+`promote`, `demote`, and `kick` accept a mention or a reply. `kickall` requires
+a quick-reply confirmation and is limited to the bot owner, sudo users, or the
+group creator. The bot must be a group admin for these actions.
 
 ## AI
 
@@ -240,8 +221,8 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] ephemeral
 - [x] exit
 - [x] gcname
+- [x] groupstatus
 - [x] gdesc
-- [x] getjids
 - [x] hidetag
 - [x] invitelink
 - [x] summary
@@ -278,7 +259,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] fire
 - [x] glitch
 - [x] hacker
-- [x] ice
 - [x] impressive
 - [x] leaves
 - [x] light
@@ -286,7 +266,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] metallic
 - [x] neont
 - [x] purplet
-- [x] sand
 - [x] snow
 - [x] thunder
 

@@ -12,7 +12,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - Phase 3: complete.
 - Phase 4: complete.
 - Phase 5: complete.
-- Command coverage: 250 commands registered.
+- Command coverage: 230 commands registered.
 
 ## Goals
 
@@ -39,7 +39,7 @@ full planned menu, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- 250 registered commands across 15 menu categories.
+- 230 registered commands across 15 menu categories.
 - Source is a deliberate hybrid: newer feature modules are TypeScript, while
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
@@ -60,7 +60,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - `src/models/` persists economy, group settings, notes, AFK, variables, custom
   commands, users, and bot state.
 - `src/services/groupModeration.js` and socket events handle antilink, antispam,
-  antidelete, antiedit, and related group features.
+  antidelete, and related group features.
 - Services cover AI, media, games, documents, external APIs, and economy.
 
 See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
@@ -91,15 +91,16 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 ### Phase 2 - Group, Admin, Owner, Bot
 
 - Group settings model and enforcement for antilink, antispam, antidelete,
-  antiedit, antibot, antisticker, antitag, antivideo, antivv, antivn, antigame,
-  antiscam, antibeg, banword, and bancountry.
-- Warning system with reset and listing.
+  antisticker, antigame, banword, and bancountry.
 - Group management: descriptions, pictures, invite links, lock/unlock, tags,
-  online/offline lists, welcome/goodbye, transcribe, vcf, approvals, scan URL.
+  online/offline lists, welcome/goodbye, transcribe, vcf, approvals, scan URL,
+  and group status.
 - Owner and bot controls: sudo, permit, ban, banlist, broadcast, toggles, privacy,
   variables, shell, restart, shutdown, update.
 
-Destructive commands are owner-only and require confirmation.
+Bot-level destructive commands are owner-only and require confirmation.
+Destructive group actions require explicit confirmation and are limited to the
+bot owner, sudo users, or the group creator.
 
 ### Phase 3 - Adventure and economy
 
@@ -114,8 +115,8 @@ Destructive commands are owner-only and require confirmation.
   SoundCloud, Spotify metadata, CapCut, APK, Drive, and git clone.
 - Generated files: JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts, collage, PDF,
   Word, Excel, HTML-to-image, scan, table, diary, document.
-- ffmpeg-based media presets such as glitch, fire, ice, matrix, metallic,
-  neon, purple, sand, snow, thunder, and more.
+- ffmpeg-based media presets such as glitch, fire, matrix, metallic,
+  neon, purple, snow, thunder, and more.
 
 ### Phase 5 - Games expansion
 
@@ -138,8 +139,8 @@ Destructive commands are owner-only and require confirmation.
   friendly message and never expose provider details.
 - **Termux constraints:** limited memory and disk. Prefer built-in Node APIs and
   ffmpeg; add heavy native dependencies only when required.
-- **Destructive group actions:** owner-only, explicit confirmation, and clear
-  replies.
+- **Destructive group actions:** owner, sudo, or group creator; explicit
+  confirmation; and clear replies.
 - **Ambiguous menu entries:** implement a reasonable interpretation and record
   it in `docs/COMMANDS.md`.
 
