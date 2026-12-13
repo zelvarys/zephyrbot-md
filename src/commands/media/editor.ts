@@ -46,11 +46,6 @@ const EFFECTS: Effect[] = [
     filter: 'colorchannelmixer=rr=0.5:gg=1.2:bb=0.5,eq=contrast=1.1:brightness=-0.02'
   },
   {
-    name: 'ice',
-    description: 'Apply a cold blue tint',
-    filter: 'colorbalance=rs=-0.1:gs=0.05:bs=0.3,eq=brightness=0.05:saturation=0.8'
-  },
-  {
     name: 'impressive',
     description: 'Boost contrast and sharpness',
     filter: 'eq=contrast=1.2:saturation=1.2:brightness=0.02,unsharp=5:5:1.0'
@@ -84,11 +79,6 @@ const EFFECTS: Effect[] = [
     name: 'purplet',
     description: 'Apply a purple tint',
     filter: 'colorchannelmixer=rr=1.1:gg=0.7:bb=1.3,eq=saturation=1.3'
-  },
-  {
-    name: 'sand',
-    description: 'Apply a sandy tint',
-    filter: 'colorbalance=rs=0.2:gs=0.1:bs=-0.2,eq=saturation=0.7:contrast=1.1'
   },
   {
     name: 'snow',
