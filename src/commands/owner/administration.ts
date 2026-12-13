@@ -2,6 +2,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const { exec, execFile } = require('child_process');
 const util = require('util');
+const { jidNormalizedUser } = require('@whiskeysockets/baileys');
 
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
@@ -573,42 +574,42 @@ const poststoryCommand: CommandDefinition = {
 const selectCommand: CommandDefinition = {
   name: 'select',
   category: 'Owner',
-  description: 'Pick a random group member',
-  usage: 'select [@mention ...]',
+  description: 'Show the JID of the replied member',
+  usage: 'select (reply to a member)',
   groupOnly: true,
   order: 30,
   handler: async (ctx) => {
-    try {
-      const mentioned = groupHelpers.mentionedJids(ctx.msg);
-      let pool = mentioned;
+    const target = groupHelpers.repliedParticipant(ctx.msg);
 
-      if (pool.length === 0) {
-        const metadata = await groupHelpers.getMetadata(ctx.sock, ctx.sender);
-        pool = (metadata?.participants || [])
-          .map((participant: any) => groupHelpers.participantJid(participant))
-          .filter(Boolean);
-      }
-
-      if (pool.length === 0) return failed(ctx, 'I could not find anyone to select.');
-
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-      const participant = groupHelpers.findParticipant(
-        { participants: (global.groupData[ctx.sender] || {}).participants || [] },
-        chosen
-      );
-
-      const label = participant
-        ? groupHelpers.participantLabel(participant)
-        : `+${groupHelpers.jidToNumber(chosen)}`;
-
-      return ctx.sock.sendMessage(
-        ctx.sender,
-        { text: `🎯 Selected: ${label}`, mentions: [chosen] },
-        { quoted: ctx.msg }
-      );
-    } catch (err) {
-      return failed(ctx, 'I could not select anyone right now.');
+    if (!target) {
+      return missing(ctx, 'select (reply to a member)', {
+        body: 'Reply to the member whose JID you want to see.'
+      });
     }
+
+    const jid = jidNormalizedUser(target) || target;
+    let participant = null;
+
+    try {
+      const metadata = await groupHelpers.getMetadata(ctx.sock, ctx.sender);
+      participant = groupHelpers.findParticipant(metadata, jid);
+    } catch (err) {
+      // Fall back to the JID itself if metadata is unavailable.
+    }
+
+    const name =
+      groupHelpers.contactNameFor(participant) ||
+      groupHelpers.contactNameFor({ id: jid });
+    const label =
+      name ||
+      groupHelpers.participantPhone(participant) ||
+      groupHelpers.jidToNumber(jid);
+
+    return ctx.sock.sendMessage(
+      ctx.sender,
+      { text: `✓ *Selected:* ${label} [${jid}]`, mentions: [jid] },
+      { quoted: ctx.msg }
+    );
   }
 };
 

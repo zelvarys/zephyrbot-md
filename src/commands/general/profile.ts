@@ -2,7 +2,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
-const { getTargetJid, displayJid } = require('../../utils/targetHelpers');
+const { getContextInfo } = require('../../utils/targetHelpers');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const {
   unwrapMessage,
@@ -26,11 +26,21 @@ async function fetchProfilePicture(sock: any, jid: string): Promise<string | nul
 const getppCommand: CommandDefinition = {
   name: 'getpp',
   category: 'General',
-  description: 'Get a user profile picture',
-  usage: 'getpp [@mention]',
+  description: "Get a user's profile picture",
+  usage: 'getpp (reply to a member)',
   order: 33,
-  handler: async ({ sock, msg, sender, userJid }: CommandContext) => {
-    const target = getTargetJid(msg, userJid);
+  handler: async ({ sock, msg, sender }: CommandContext) => {
+    const target = getContextInfo(msg)?.participant;
+
+    if (!target) {
+      return replies.reply(
+        sock,
+        msg,
+        sender,
+        replies.missingInput('getpp (reply to a member)', config.prefix)
+      );
+    }
+
     const url = await fetchProfilePicture(sock, target);
 
     if (!url) {
@@ -42,14 +52,8 @@ const getppCommand: CommandDefinition = {
       );
     }
 
-    const caption = `*Profile Picture*\n${displayJid(target)}`;
-
     try {
-      return await sock.sendMessage(
-        sender,
-        { image: { url }, caption, mentions: [target] },
-        { quoted: msg }
-      );
+      return await sock.sendMessage(sender, { image: { url } }, { quoted: msg });
     } catch (err) {
       return replies.reply(sock, msg, sender, url);
     }

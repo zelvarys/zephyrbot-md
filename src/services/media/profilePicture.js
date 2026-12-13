@@ -31,7 +31,10 @@ async function prepareProfileJpeg(buffer) {
     await execFilePromise('ffmpeg', [
       '-y',
       '-i', inputPath,
-      '-vf', 'scale=640:640:force_original_aspect_ratio=increase,crop=640:640',
+      '-vf', 'scale=640:640:force_original_aspect_ratio=increase,crop=640:640,setsar=1',
+      '-map_metadata', '-1',
+      '-pix_fmt', 'yuvj420p',
+      '-frames:v', '1',
       '-q:v', '3',
       outputPath
     ], { timeout: 60000, maxBuffer: 10 * 1024 * 1024 });
