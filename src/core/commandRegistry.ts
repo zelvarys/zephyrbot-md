@@ -92,6 +92,7 @@ function register(definition, file) {
     order: Number.isFinite(definition.order) ? definition.order : 999,
     ownerOnly: definition.ownerOnly === true,
     adminOnly: definition.adminOnly === true,
+    botAdmin: definition.botAdmin === true,
     groupOnly: definition.groupOnly === true,
     cooldown: Number.isFinite(definition.cooldown) ? definition.cooldown : null,
     handler: definition.handler,

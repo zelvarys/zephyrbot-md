@@ -25,8 +25,17 @@ function findParticipant(participants, userJid) {
   const id = normalizeJid(userJid);
 
   return participants.find((participant) => {
-    const participantId = normalizeJid(participant.id || participant.jid || '');
-    return participantId === id;
+    const identities = [
+      participant.id,
+      participant.jid,
+      participant.lid,
+      participant.phoneNumber,
+      participant.phone
+    ]
+      .map(normalizeJid)
+      .filter(Boolean);
+
+    return identities.includes(id);
   });
 }
 
@@ -72,8 +81,46 @@ async function isGroupAdmin(sock, groupJid, userJid) {
   }
 }
 
+async function isBotGroupAdmin(sock, groupJid, bot) {
+  const candidates = [
+    bot?.botUserId,
+    bot?.botLid,
+    sock?.user?.id,
+    sock?.user?.lid,
+    sock?.authState?.creds?.me?.id,
+    sock?.authState?.creds?.me?.lid
+  ]
+    .map(normalizeJid)
+    .filter(Boolean);
+
+  if (candidates.length === 0) return false;
+  if (!sock || typeof sock.groupMetadata !== 'function') return false;
+
+  try {
+    const metadata = await sock.groupMetadata(groupJid);
+    const participants = metadata?.participants || [];
+
+    global.groupData[groupJid] = {
+      ...(global.groupData[groupJid] || {}),
+      name: metadata?.subject,
+      participants,
+      lastActivity: new Date(),
+      lastFetched: Date.now()
+    };
+
+    const uniqueCandidates = [...new Set(candidates)];
+    return participants.some(
+      (participant) =>
+        isAdminParticipant(participant) &&
+        uniqueCandidates.some((candidate) => findParticipant([participant], candidate))
+    );
+  } catch (err) {
+    return false;
+  }
+}
+
 async function authorize(command, ctx) {
-  const { sock, sender, userJid, isGroup } = ctx;
+  const { sock, sender, userJid, isGroup, bot } = ctx;
 
   if (command.groupOnly && !isGroup) {
     return { ok: false, message: '✗ That command only works in a group.' };
@@ -83,19 +130,30 @@ async function authorize(command, ctx) {
     if (!isOwner(userJid) && !isSudo(userJid)) {
       return { ok: false, message: '✗ That command is only available to the bot owner.' };
     }
-    return { ok: true };
+  } else if (command.adminOnly) {
+    if (isOwner(userJid) || isSudo(userJid)) {
+      // Owner and sudo users bypass the user-admin check.
+    } else if (!isGroup) {
+      return { ok: false, message: '✗ That command is only available to group admins.' };
+    } else {
+      const admin = await isGroupAdmin(sock, sender, userJid);
+      if (!admin) {
+        return { ok: false, message: '✗ That command is only available to group admins.' };
+      }
+    }
   }
 
-  if (command.adminOnly) {
-    if (isOwner(userJid) || isSudo(userJid)) return { ok: true };
-
+  if (command.botAdmin) {
     if (!isGroup) {
-      return { ok: false, message: '✗ That command is only available to group admins.' };
+      return { ok: false, message: '✗ That command only works in a group.' };
     }
 
-    const admin = await isGroupAdmin(sock, sender, userJid);
+    const admin = await isBotGroupAdmin(sock, sender, bot);
     if (!admin) {
-      return { ok: false, message: '✗ That command is only available to group admins.' };
+      return {
+        ok: false,
+        message: '✗ I need to be a group admin before I can use that command.'
+      };
     }
   }
 
