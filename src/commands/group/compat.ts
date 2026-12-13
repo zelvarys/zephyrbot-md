@@ -3,7 +3,7 @@ const ai = require('../aiCommands');
 module.exports = [
   {
     name: 'summary',
-    category: 'Group',
+    category: 'General',
     description: 'Summarize recent chat messages',
     usage: 'summary [count]',
     order: 1,

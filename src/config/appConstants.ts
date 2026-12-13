@@ -143,7 +143,6 @@ const categoryReactions = {
   Fun: '⏳️',
   Games: '⏳️',
   General: '⏳️',
-  Group: '⏳️',
   'Media Editor': '⏳️',
   Owner: '⏳️',
   Search: '🔍',

@@ -51,7 +51,7 @@ async function hasGroupPicture(ctx: CommandContext) {
 
 const groupstatusCommand: CommandDefinition = {
   name: 'groupstatus',
-  category: 'Group',
+  category: 'Admin',
   description: 'Show group command statuses',
   usage: 'groupstatus',
   adminOnly: true,
@@ -60,13 +60,11 @@ const groupstatusCommand: CommandDefinition = {
   handler: async (ctx) => {
     const current = groupSettings.get(ctx.sender);
     const toggles: [string, boolean][] = [
-      ['antidelete', current.antidelete === true],
       ['antigame', current.antigame === true],
       ['antilink', current.antilink === true],
       ['antispam', current.antispam === true],
       ['antisticker', current.antisticker === true],
-      ['banword', current.banword === true],
-      ['bancountry', current.bancountry === true],
+      ['banword', Array.isArray(current.bannedWords) && current.bannedWords.length > 0],
       ['welcome', current.welcome?.enabled === true],
       ['goodbye', current.goodbye?.enabled === true]
     ];
@@ -79,7 +77,7 @@ const groupstatusCommand: CommandDefinition = {
 
 const approvalCommand: CommandDefinition = {
   name: 'approval',
-  category: 'Group',
+  category: 'Admin',
   description: 'Requires admin approval before new members can join.',
   usage: 'approval <on|off>',
   adminOnly: true,
@@ -115,7 +113,7 @@ const approvalCommand: CommandDefinition = {
 
 const exitCommand: CommandDefinition = {
   name: 'exit',
-  category: 'Group',
+  category: 'Owner',
   description: 'Make the bot leave this group',
   usage: 'exit',
   ownerOnly: true,
@@ -149,7 +147,7 @@ const exitCommand: CommandDefinition = {
 
 const delgdescCommand: CommandDefinition = {
   name: 'delgdesc',
-  category: 'Group',
+  category: 'Admin',
   description: 'Clear the group description',
   usage: 'delgdesc',
   adminOnly: true,
@@ -174,7 +172,7 @@ const delgdescCommand: CommandDefinition = {
 
 const delgppCommand: CommandDefinition = {
   name: 'delgpp',
-  category: 'Group',
+  category: 'Admin',
   description: 'Remove the group profile picture',
   usage: 'delgpp',
   adminOnly: true,
@@ -199,7 +197,7 @@ const delgppCommand: CommandDefinition = {
 
 const gcnameCommand: CommandDefinition = {
   name: 'gcname',
-  category: 'Group',
+  category: 'Admin',
   description: 'Change the group name',
   usage: 'gcname <name>',
   adminOnly: true,
@@ -228,7 +226,7 @@ const gcnameCommand: CommandDefinition = {
 
 const gdescCommand: CommandDefinition = {
   name: 'gdesc',
-  category: 'Group',
+  category: 'Admin',
   description: 'Change the group description',
   usage: 'gdesc <text>',
   adminOnly: true,
@@ -257,7 +255,7 @@ const gdescCommand: CommandDefinition = {
 
 const setgppCommand: CommandDefinition = {
   name: 'setgpp',
-  category: 'Group',
+  category: 'Admin',
   description: 'Set the group profile picture from a replied image',
   usage: 'setgpp (reply to an image)',
   adminOnly: true,
@@ -297,7 +295,7 @@ const setgppCommand: CommandDefinition = {
 
 const invitelinkCommand: CommandDefinition = {
   name: 'invitelink',
-  category: 'Group',
+  category: 'Admin',
   description: 'Get the group invite link',
   usage: 'invitelink',
   adminOnly: true,
@@ -343,7 +341,7 @@ function lockHandler(name: string, setting: 'announcement' | 'not_announcement')
 
 const lockgcCommand: CommandDefinition = {
   name: 'lockgc',
-  category: 'Group',
+  category: 'Admin',
   description: 'Only allow admins to send messages',
   usage: 'lockgc',
   adminOnly: true,
@@ -355,7 +353,7 @@ const lockgcCommand: CommandDefinition = {
 
 const unlockgcCommand: CommandDefinition = {
   name: 'unlockgc',
-  category: 'Group',
+  category: 'Admin',
   description: 'Allow all members to send messages',
   usage: 'unlockgc',
   adminOnly: true,
@@ -367,7 +365,7 @@ const unlockgcCommand: CommandDefinition = {
 
 const ephemeralCommand: CommandDefinition = {
   name: 'ephemeral',
-  category: 'Group',
+  category: 'Admin',
   description: 'Set disappearing messages',
   usage: 'ephemeral <off|24h|7d|90d>',
   adminOnly: true,

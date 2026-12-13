@@ -4,7 +4,6 @@ const { generateWAMessageFromContent } = require('@whiskeysockets/baileys');
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
-const groupSettings = require('../../models/groupSettingsModel');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { convertToMp3 } = require('../../services/media/mediaProcessing');
 const geminiClient = require('../../services/ai/geminiClient');
@@ -52,7 +51,7 @@ async function sendTagged(ctx: CommandContext, text: string, hideTags: boolean) 
 
 const tagallCommand: CommandDefinition = {
   name: 'tagall',
-  category: 'Group',
+  category: 'Admin',
   description: 'Mention everyone in the group',
   usage: 'tagall [message]',
   adminOnly: true,
@@ -63,7 +62,7 @@ const tagallCommand: CommandDefinition = {
 
 const hidetagCommand: CommandDefinition = {
   name: 'hidetag',
-  category: 'Group',
+  category: 'Admin',
   description: 'Notify everyone without showing tags',
   usage: 'hidetag [message]',
   adminOnly: true,
@@ -74,8 +73,8 @@ const hidetagCommand: CommandDefinition = {
 
 const tagadminCommand: CommandDefinition = {
   name: 'tagadmin',
+  category: 'Admin',
   aliases: ['tagadmins'],
-  category: 'Group',
   description: 'Mention only the group admins',
   usage: 'tagadmin [message]',
   adminOnly: true,
@@ -175,7 +174,7 @@ async function sendPin(
 
 const pinCommand: CommandDefinition = {
   name: 'pin',
-  category: 'Group',
+  category: 'Admin',
   description: 'Pin the replied message',
   usage: 'pin <24h|7d|always> (reply to a message)',
   adminOnly: true,
@@ -209,7 +208,7 @@ const pinCommand: CommandDefinition = {
 
 const unpinCommand: CommandDefinition = {
   name: 'unpin',
-  category: 'Group',
+  category: 'Admin',
   description: 'Unpin the replied message',
   usage: 'unpin (reply to a pinned message)',
   adminOnly: true,
@@ -235,103 +234,6 @@ const unpinCommand: CommandDefinition = {
       return failed(ctx, 'I could not unpin that message.');
     }
   }
-};
-
-function updateWelcomeOrGoodbye(
-  ctx: CommandContext,
-  key: 'welcome' | 'goodbye',
-  usage: string
-) {
-  const raw = (ctx.fullText || '').trim();
-  const current = groupSettings.get(ctx.sender)[key] || {};
-
-  if (!raw) {
-    return missing(ctx, usage, {
-      label: 'STATUS',
-      fields: { Status: current.enabled === true ? 'ON' : 'OFF' }
-    });
-  }
-
-  const setting = groupHelpers.onOff(raw);
-
-  if (setting === false) {
-    if (current.enabled === false) {
-      return replies.plainReply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `✓ ${key} messages are already off.`
-      );
-    }
-
-    groupSettings.update(ctx.sender, {
-      [key]: { enabled: false, text: current.text || '' }
-    });
-    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ ${key} messages turned off.`);
-  }
-
-  if (setting === true) {
-    if (current.enabled === true) {
-      return replies.plainReply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `✓ ${key} messages are already on.`
-      );
-    }
-
-    groupSettings.update(ctx.sender, {
-      [key]: { enabled: true, text: current.text || '' }
-    });
-    return replies.plainReply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✓ ${key} messages turned on.`
-    );
-  }
-
-  if (raw.length > 500) {
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      replies.invalidInput('Keep the message under 500 characters.')
-    );
-  }
-
-  groupSettings.update(ctx.sender, {
-    [key]: { enabled: true, text: raw }
-  });
-
-  return replies.reply(
-    ctx.sock,
-    ctx.msg,
-    ctx.sender,
-    `✓ ${key} message saved.`
-  );
-}
-
-const setwelcomeCommand: CommandDefinition = {
-  name: 'setwelcome',
-  category: 'Group',
-  description: 'Set the welcome message for new members',
-  usage: 'setwelcome <text|on|off>',
-  adminOnly: true,
-  groupOnly: true,
-  order: 35,
-  handler: (ctx) => updateWelcomeOrGoodbye(ctx, 'welcome', 'setwelcome <text|on|off>')
-};
-
-const setgoodbyeCommand: CommandDefinition = {
-  name: 'setgoodbye',
-  category: 'Group',
-  description: 'Set the goodbye message for leaving members',
-  usage: 'setgoodbye <text|on|off>',
-  adminOnly: true,
-  groupOnly: true,
-  order: 36,
-  handler: (ctx) => updateWelcomeOrGoodbye(ctx, 'goodbye', 'setgoodbye <text|on|off>')
 };
 
 async function listPresence(ctx: CommandContext, online: boolean) {
@@ -404,7 +306,7 @@ async function listPresence(ctx: CommandContext, online: boolean) {
 
 const listonlineCommand: CommandDefinition = {
   name: 'listonline',
-  category: 'Group',
+  category: 'General',
   description: 'List online group members',
   usage: 'listonline',
   groupOnly: true,
@@ -414,7 +316,7 @@ const listonlineCommand: CommandDefinition = {
 
 const listofflineCommand: CommandDefinition = {
   name: 'listoffline',
-  category: 'Group',
+  category: 'General',
   description: 'List offline group members',
   usage: 'listoffline',
   groupOnly: true,
@@ -432,7 +334,7 @@ function vcardEscape(value: string): string {
 
 const vcfgenCommand: CommandDefinition = {
   name: 'vcfgen',
-  category: 'Group',
+  category: 'General',
   description: 'Export group members as a vCard file',
   usage: 'vcfgen',
   groupOnly: true,
@@ -480,7 +382,7 @@ const vcfgenCommand: CommandDefinition = {
 
 const transcribeCommand: CommandDefinition = {
   name: 'transcribe',
-  category: 'Group',
+  category: 'General',
   description: 'Transcribe a replied audio or video message',
   usage: 'transcribe (reply to audio/video)',
   order: 41,
@@ -552,7 +454,7 @@ const transcribeCommand: CommandDefinition = {
 
 const scanurlCommand: CommandDefinition = {
   name: 'scanurl',
-  category: 'Group',
+  category: 'General',
   description: 'Run a basic safety check on a URL',
   usage: 'scanurl <url>',
   order: 44,
@@ -635,8 +537,6 @@ module.exports = [
   tagadminCommand,
   pinCommand,
   unpinCommand,
-  setwelcomeCommand,
-  setgoodbyeCommand,
   listonlineCommand,
   listofflineCommand,
   vcfgenCommand,

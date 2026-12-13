@@ -16,7 +16,6 @@ const CATEGORY_ORDER = [
   'Fun',
   'Games',
   'General',
-  'Group',
   'Media',
   'Media Editor',
   'Owner',
