@@ -132,17 +132,22 @@ function antiToggle(
   };
 }
 
-const antideleteCommand = antiToggle('antidelete', 'Anti-delete', 'antidelete', 'Restores messages that members delete.');
 const antigameCommand = antiToggle('antigame', 'Anti-game', 'antigame', 'Removes game commands from the group.');
 const antilinkCommand = antiToggle('antilink', 'Anti-link', 'antilink', 'Removes links sent by non-admin members.');
 const antispamCommand = antiToggle('antispam', 'Anti-spam', 'antispam', 'Removes repeated or flooding messages.');
 const antistickerCommand = antiToggle('antisticker', 'Anti-sticker', 'antisticker', 'Deletes stickers sent by non-admin members.');
 
+const BANWORD_USAGE = [
+  'banword add <word>',
+  'banword remove <word>',
+  'banword list'
+];
+
 const banwordCommand: CommandDefinition = {
   name: 'banword',
   category: 'Admin',
   description: 'Manage banned words for the group',
-  usage: 'banword <add|remove|list|on|off> [word]',
+  usage: BANWORD_USAGE,
   adminOnly: true,
   groupOnly: true,
   handler: async (ctx) => {
@@ -150,9 +155,7 @@ const banwordCommand: CommandDefinition = {
     const current = settings(ctx);
     const words = Array.isArray(current.bannedWords) ? [...current.bannedWords] : [];
 
-    if (!action) {
-      return missing(ctx, 'banword <add|remove|list|on|off> [word]');
-    }
+    if (!action) return missing(ctx, BANWORD_USAGE);
 
     if (action === 'list') {
       return replies.reply(
@@ -161,40 +164,19 @@ const banwordCommand: CommandDefinition = {
         ctx.sender,
         [
           `*Banned words* (${words.length})`,
-          `Status: ${current.banword ? 'on' : 'off'}`,
           words.length ? words.map((word: string) => `• ${word}`).join('\n') : 'No banned words.'
         ].join('\n')
       );
     }
 
-    const setting = groupHelpers.onOff(action);
-    if (setting !== null) {
-      if (Boolean(current.banword) === setting) {
-        return replies.plainReply(
-          ctx.sock,
-          ctx.msg,
-          ctx.sender,
-          `✓ Banned-word filter is already *${setting ? 'on' : 'off'}*.`
-        );
-      }
-
-      setSettings(ctx, { banword: setting });
-      return replies.plainReply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `✓ Banned-word filter is now *${setting ? 'on' : 'off'}*.`
-      );
-    }
-
-    if (!['add', 'remove', 'del', 'delete'].includes(action)) {
-      return missing(ctx, 'banword <add|remove|list|on|off> [word]');
+    if (!['add', 'remove'].includes(action)) {
+      return missing(ctx, BANWORD_USAGE);
     }
 
     const raw = (ctx.fullText || '').trim();
     const word = raw.slice(action.length).trim();
 
-    if (!word) return missing(ctx, 'banword <add|remove> <word>');
+    if (!word) return missing(ctx, BANWORD_USAGE);
     if (word.length > 40) return failed(ctx, 'Keep banned words under 40 characters.');
 
     if (action === 'add') {
@@ -203,8 +185,8 @@ const banwordCommand: CommandDefinition = {
       }
 
       words.push(word);
-      setSettings(ctx, { bannedWords: words, banword: true });
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned word added: ${word}`);
+      setSettings(ctx, { bannedWords: words });
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned word added: ${word}`);
     }
 
     const next = words.filter((entry: string) => entry.toLowerCase() !== word.toLowerCase());
@@ -212,84 +194,7 @@ const banwordCommand: CommandDefinition = {
     if (next.length === words.length) return failed(ctx, 'That word is not banned.');
 
     setSettings(ctx, { bannedWords: next });
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned word removed: ${word}`);
-  }
-};
-
-const bancountryCommand: CommandDefinition = {
-  name: 'bancountry',
-  category: 'Admin',
-  description: 'Manage banned country calling codes',
-  usage: 'bancountry <add|remove|list|on|off> [code]',
-  adminOnly: true,
-  groupOnly: true,
-  handler: async (ctx) => {
-    const action = (ctx.args[0] || '').toLowerCase();
-    const current = settings(ctx);
-    const codes = Array.isArray(current.bannedCountries)
-      ? [...current.bannedCountries]
-      : [];
-
-    if (!action) {
-      return missing(ctx, 'bancountry <add|remove|list|on|off> [code]');
-    }
-
-    if (action === 'list') {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        [
-          `*Banned country codes* (${codes.length})`,
-          `Status: ${current.bancountry ? 'on' : 'off'}`,
-          codes.length ? codes.map((code: string) => `• +${code}`).join('\n') : 'No banned countries.'
-        ].join('\n')
-      );
-    }
-
-    const setting = groupHelpers.onOff(action);
-    if (setting !== null) {
-      if (Boolean(current.bancountry) === setting) {
-        return replies.plainReply(
-          ctx.sock,
-          ctx.msg,
-          ctx.sender,
-          `✓ Country filter is already *${setting ? 'on' : 'off'}*.`
-        );
-      }
-
-      setSettings(ctx, { bancountry: setting });
-      return replies.plainReply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `✓ Country filter is now *${setting ? 'on' : 'off'}*.`
-      );
-    }
-
-    if (!['add', 'remove', 'del', 'delete'].includes(action)) {
-      return missing(ctx, 'bancountry <add|remove|list|on|off> [code]');
-    }
-
-    const code = String(ctx.args[1] || '').replace(/\D/g, '');
-
-    if (!code) return missing(ctx, 'bancountry <add|remove> <code>');
-    if (code.length > 4) return failed(ctx, 'Use a country calling code such as 234 or 1.');
-
-    if (action === 'add') {
-      if (codes.includes(code)) return failed(ctx, 'That country code is already banned.');
-
-      codes.push(code);
-      setSettings(ctx, { bannedCountries: codes, bancountry: true });
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned country code: +${code}`);
-    }
-
-    const next = codes.filter((entry: string) => entry !== code);
-
-    if (next.length === codes.length) return failed(ctx, 'That country code is not banned.');
-
-    setSettings(ctx, { bannedCountries: next });
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Removed country code: +${code}`);
+    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned word removed: ${word}`);
   }
 };
 
@@ -320,7 +225,7 @@ const demoteCommand: CommandDefinition = {
 
     try {
       await ctx.sock.groupParticipantsUpdate(ctx.sender, [target], 'demote');
-      return taggedReply(ctx, `✓ Demoted ${mention(target)}.`, target);
+      return plainTaggedReply(ctx, `✓ Demoted ${mention(target)}.`, target);
     } catch (err) {
       return failed(ctx, 'I could not demote that user.');
     }
@@ -405,17 +310,14 @@ const kickallCommand: CommandDefinition = {
             replies.invalidInput('I could not remove the members.')
           );
         }
-      },
-      onCancel: async ({ sock, msg, sender }: any) => {
-        await replies.plainReply(sock, msg, sender, 'Kick all cancelled.');
       }
     });
 
     return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
       body: '*Kick all members?*\n\nThis will remove every non-protected member from this group.',
       footer: `${targets.length} member(s) will be removed.`,
-      confirmText: 'Kick all',
-      cancelText: 'Cancel',
+      confirmText: 'Confirm',
+      cancelText: null,
       token
     });
   }
@@ -452,13 +354,11 @@ const promoteCommand: CommandDefinition = {
 };
 
 module.exports = [
-  antideleteCommand,
   antigameCommand,
   antilinkCommand,
   antispamCommand,
   antistickerCommand,
   banwordCommand,
-  bancountryCommand,
   demoteCommand,
   kickCommand,
   kickallCommand,

@@ -51,7 +51,6 @@ function attach(sock, bot, saveCreds) {
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', (update) => handleConnectionUpdate(sock, bot, update));
   sock.ev.on('messages.upsert', (payload) => handleMessagesUpsert(sock, bot, payload));
-  sock.ev.on('messages.update', (updates) => handleMessagesUpdate(sock, updates));
   sock.ev.on('contacts.upsert', rememberContacts);
   sock.ev.on('contacts.update', rememberContacts);
   sock.ev.on('presence.update', handlePresenceUpdate);
@@ -544,8 +543,6 @@ async function handleMessagesUpsert(sock, bot, payload) {
 
     bot.stats.messagesReceived++;
 
-    groupModeration.remember(msg);
-
     try {
       await messageRouter.routeMessage(sock, bot, msg, bot.stats);
       processed++;
@@ -559,18 +556,6 @@ async function handleMessagesUpsert(sock, bot, payload) {
       `📩 upsert type=${type || 'unknown'} count=${messages.length} ` +
       `processed=${processed} skipped=${skipped}`
     );
-  }
-}
-
-async function handleMessagesUpdate(sock, updates) {
-  if (!Array.isArray(updates)) return;
-
-  for (const update of updates) {
-    try {
-      await groupModeration.handleMessageUpdate(sock, update);
-    } catch (err) {
-      console.error('Message update handling failed:', (err as Error).message);
-    }
   }
 }
 

@@ -106,7 +106,6 @@ const commandReactions = {
   stats: '⏳️',
   ban: '⚠️',
   banword: '⚠️',
-  bancountry: '⚠️',
   demote: '⚠️',
   delgdesc: '⚠️',
   delgpp: '⚠️',
