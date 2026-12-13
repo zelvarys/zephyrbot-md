@@ -214,6 +214,7 @@ const MENU_ORDER = {
   'work': 32,
   'vcfgen': 33,
   'setpp': 12,
+  'screenshot': 34,
   'scanurl': 35,
   'shell': 28,
   'shutdown': 29,
