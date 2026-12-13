@@ -18,6 +18,7 @@ const MENU_ORDER = {
   'groups': 2,
   'animesearch': 2,
   'apk': 2,
+  'groupstatus': 1,
   'approval': 2,
   'autoreact': 2,
   'balance': 2,

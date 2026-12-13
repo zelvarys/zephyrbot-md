@@ -1,5 +1,6 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
+const { generateWAMessageFromContent } = require('@whiskeysockets/baileys');
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
@@ -106,16 +107,70 @@ const tagadminCommand: CommandDefinition = {
 const PIN_DURATIONS: Record<string, number> = {
   '24h': 86400,
   '7d': 604800,
-  always: 315360000
+  always: 0
 };
 
+function botIdentities(ctx: CommandContext): Set<string> {
+  const values = [
+    ctx.bot?.botUserId,
+    ctx.bot?.botLid,
+    ctx.sock?.user?.id,
+    ctx.sock?.authState?.creds?.me?.id,
+    ctx.sock?.authState?.creds?.me?.lid
+  ];
+
+  return new Set(
+    values
+      .map((value) => String(groupHelpers.normalizeJid(value) || ''))
+      .filter(Boolean)
+  );
+}
+
 function pinKey(ctx: CommandContext, stanzaId: string, participant?: string) {
+  const participantId = groupHelpers.normalizeJid(participant || '');
+  const fromMe = Boolean(participantId && botIdentities(ctx).has(participantId));
+
   return {
     remoteJid: ctx.sender,
-    fromMe: false,
+    fromMe,
     id: stanzaId,
-    participant
+    ...(participant ? { participant } : {})
   };
+}
+
+async function sendPin(
+  ctx: CommandContext,
+  key: Record<string, any>,
+  type: 1 | 2,
+  seconds?: number
+) {
+  if (type === 1 && seconds === 0) {
+    const message = {
+      pinInChatMessage: {
+        key,
+        type: 1,
+        senderTimestampMs: Date.now()
+      },
+      messageContextInfo: {
+        messageAddOnDurationInSecs: 0
+      }
+    };
+    const full = generateWAMessageFromContent(ctx.sender, message, {
+      userJid: ctx.bot?.botUserId || ctx.sock?.user?.id
+    });
+
+    await ctx.sock.relayMessage(ctx.sender, full.message, {
+      messageId: full.key.id,
+      additionalAttributes: { edit: '2' }
+    });
+    return;
+  }
+
+  await ctx.sock.sendMessage(ctx.sender, {
+    pin: key,
+    type,
+    ...(type === 1 ? { time: seconds } : {})
+  });
 }
 
 const pinCommand: CommandDefinition = {
@@ -124,6 +179,7 @@ const pinCommand: CommandDefinition = {
   description: 'Pin the replied message',
   usage: 'pin <24h|7d|always> (reply to a message)',
   adminOnly: true,
+  botAdmin: true,
   groupOnly: true,
   order: 34,
   handler: async (ctx) => {
@@ -131,7 +187,7 @@ const pinCommand: CommandDefinition = {
     const duration = String(ctx.args[0] || '').toLowerCase();
     const seconds = PIN_DURATIONS[duration];
 
-    if (!info?.stanzaId || !seconds) {
+    if (!info?.stanzaId || seconds === undefined) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
@@ -143,12 +199,7 @@ const pinCommand: CommandDefinition = {
     }
 
     try {
-      await ctx.sock.sendMessage(ctx.sender, {
-        pin: pinKey(ctx, info.stanzaId, info.participant),
-        type: 1,
-        time: seconds
-      });
-
+      await sendPin(ctx, pinKey(ctx, info.stanzaId, info.participant), 1, seconds);
       return undefined;
     } catch (err) {
       return failed(ctx, 'I could not pin that message.');
@@ -162,6 +213,7 @@ const unpinCommand: CommandDefinition = {
   description: 'Unpin the replied message',
   usage: 'unpin (reply to a pinned message)',
   adminOnly: true,
+  botAdmin: true,
   groupOnly: true,
   order: 35,
   handler: async (ctx) => {
@@ -177,12 +229,8 @@ const unpinCommand: CommandDefinition = {
     }
 
     try {
-      await ctx.sock.sendMessage(ctx.sender, {
-        pin: pinKey(ctx, info.stanzaId, info.participant),
-        type: 2
-      });
-
-      return undefined;
+      await sendPin(ctx, pinKey(ctx, info.stanzaId, info.participant), 2);
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Message unpinned.');
     } catch (err) {
       return failed(ctx, 'I could not unpin that message.');
     }
