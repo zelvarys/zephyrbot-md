@@ -273,7 +273,7 @@ function onConnectionOpen(sock, bot) {
     // Non-fatal
   }
 
-  console.log(`\n✅ ${config.botName} is CONNECTED and ready!`);
+  console.log(`\n✓ ${config.botName} is CONNECTED and ready!`);
   console.log(`Bot User ID: ${bot.botUserId}`);
   console.log(`Bot LID: ${bot.botLid || 'not yet available'}`);
   console.log(`Total users: ${Object.keys(global.userData).length}`);
@@ -422,7 +422,7 @@ async function sendOnlineNotification(sock) {
 
   for (const ownerJid of targets) {
     const sent = await sock.sendMessage(ownerJid, {
-      text: `${config.botName} is now ONLINE!`
+      text: `✓ ${config.botName} is now ONLINE!`
     });
     if (sent) return;
   }

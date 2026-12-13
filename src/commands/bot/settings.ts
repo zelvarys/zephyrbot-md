@@ -128,8 +128,10 @@ const cdxCommand: CommandDefinition = {
         ctx.msg,
         ctx.sender,
         formatter.panel('cdx', {
-          description: 'Show details for a command.',
-          body: `${registry.getCommandNames().length} commands are available.`,
+          body: [
+            'Show details for a command.',
+            `${registry.getCommandNames().length} commands are available.`
+          ].join('\n'),
           usage: `${config.prefix}cdx <command>`
         })
       );
@@ -156,8 +158,7 @@ const cdxCommand: CommandDefinition = {
       formatter.panel(command.name, {
         label: 'COMMAND',
         fields: { Category: command.category, Access: access },
-        description: command.description || 'No description.',
-        usage: `${config.prefix}${command.usage}`
+        description: command.description || 'No description.'
       })
     );
   }
