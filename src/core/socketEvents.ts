@@ -178,9 +178,6 @@ async function handleGroupParticipantsUpdate(sock, bot, update) {
   if (action !== 'add' && action !== 'remove') return;
 
   const settings = groupSettings.get(update.id);
-
-  if (settings.events === false) return;
-
   const entry = action === 'add' ? settings.welcome : settings.goodbye;
 
   if (!entry || entry.enabled !== true) return;
