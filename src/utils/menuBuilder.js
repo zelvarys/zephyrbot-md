@@ -66,12 +66,12 @@ function buildSection(title, lines) {
 
 function buildHeader(commandCount) {
   return buildSection(`${config.botName} MD`, [
-    `║│ ✰ *HOST:* ${getHost()}`,
-    `║│ ✰ *MODE:* ${String(global.botMode || 'public').toUpperCase()}`,
-    `║│ ✰ *PREFIX:* ${config.prefix}`,
-    `║│ ✰ *COMMANDS:* ${commandCount}`,
-    `║│ ✰ *UPTIME:* ${getUptime()}`,
-    `║│ ✰ *STORAGE:* ${formatStorage()}`
+    `║│ ✰ *Host:* ${getHost()}`,
+    `║│ ✰ *Mode:* ${String(global.botMode || 'public').toUpperCase()}`,
+    `║│ ✰ *Prefix:* ${config.prefix}`,
+    `║│ ✰ *Commands:* ${commandCount}`,
+    `║│ ✰ *Uptime:* ${getUptime()}`,
+    `║│ ✰ *Storage:* ${formatStorage()}`
   ]);
 }
 
