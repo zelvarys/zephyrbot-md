@@ -3,7 +3,7 @@ const config = require('../config');
 // Applies and removes emoji reactions on messages.
 // Reactions are cosmetic — failures are swallowed.
 
-const ALLOWED_REACTIONS = ['⚠️', '❌️', '✅️', '🔍', '⏳️'];
+const ALLOWED_REACTIONS = ['❌️', '✅️', '🔍', '⏳️'];
 
 function normalizeReaction(emoji) {
   const value = String(emoji ?? '').trim();
