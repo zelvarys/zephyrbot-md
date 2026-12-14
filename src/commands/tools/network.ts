@@ -59,13 +59,14 @@ const locationCommand: CommandDefinition = {
     const mapUrl = `https://www.google.com/maps?q=${place.latitude},${place.longitude}`;
     const lines = [
       `*Place:* ${place.name}`,
+      '',
       `*Region:* ${place.admin1 || 'N/A'}`,
       `*Country:* ${place.country || 'N/A'}`,
       `*Coordinates:* ${place.latitude}, ${place.longitude}`,
       `*Map:* ${mapUrl}`
     ];
 
-    return replies.reply(sock, msg, sender, lines.join('\n'));
+    return replies.rawReply(sock, msg, sender, lines.join('\n'));
   }
 };
 
@@ -73,7 +74,7 @@ const elementCommand: CommandDefinition = {
   name: 'element',
   category: 'Tools',
   description: 'Look up a chemical element',
-  usage: 'element <name|symbol|number>',
+  usage: 'element <name|symbol>',
   order: 18,
   handler: async ({ sock, msg, sender, fullText }: CommandContext) => {
     const query = (fullText || '').trim().toLowerCase();
@@ -83,7 +84,7 @@ const elementCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('element <name|symbol|number>', config.prefix)
+        replies.missingInput('element <name|symbol>', config.prefix)
       );
     }
 
@@ -109,20 +110,21 @@ const elementCommand: CommandDefinition = {
     }
 
     const lines = [
-      `*Name:* ${cell(row, nameIndex)}`,
-      `*Symbol:* ${cell(row, symbolIndex)}`,
+      `*Name:* ${cell(row, nameIndex)} (${cell(row, symbolIndex)})`,
+      '',
       `*Atomic Weight:* ${cell(row, findColumn(table.columns, 'AtomicWeight'))}`,
       `*Category:* ${cell(row, findColumn(table.columns, 'GroupBlock'))}`,
       `*Standard State:* ${cell(row, findColumn(table.columns, 'StandardState'))}`,
       `*Melting Point:* ${cell(row, findColumn(table.columns, 'MeltingPoint'))}`,
       `*Boiling Point:* ${cell(row, findColumn(table.columns, 'BoilingPoint'))}`,
+      '',
       `*Density:* ${cell(row, findColumn(table.columns, 'Density'))}`,
       `*Electron Configuration:* ${cell(row, findColumn(table.columns, 'ElectronConfiguration'))}`,
       `*Electronegativity:* ${cell(row, findColumn(table.columns, 'Electronegativity'))}`,
       `*Discovered:* ${cell(row, findColumn(table.columns, 'YearDiscovered'))}`
     ];
 
-    return replies.reply(sock, msg, sender, lines.join('\n'));
+    return replies.rawReply(sock, msg, sender, lines.join('\n'));
   }
 };
 

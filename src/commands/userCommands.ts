@@ -119,6 +119,16 @@ async function register(sock, msg, sender, userJid, args) {
 
 // -------------------- crypto --------------------
 
+const CRYPTO_DISPLAY_NAMES: Record<string, string> = {
+  bitcoin: 'Bitcoin',
+  ethereum: 'Ethereum',
+  bnb: 'BNB',
+  solana: 'Solana',
+  cardano: 'Cardano',
+  ripple: 'Ripple',
+  dogecoin: 'Dogecoin'
+};
+
 async function crypto(sock, msg, sender, userJid, args) {
   if (args.length === 0) {
     return sock.sendMessage(sender, {
@@ -156,18 +166,16 @@ async function crypto(sock, msg, sender, userJid, args) {
   const priceNGN = ngn.toLocaleString('en-US', { style: 'currency', currency: 'NGN' });
   const change = changeRaw.toFixed(2);
 
-  const text = `*Coin:* ${coin.toUpperCase()}
+  const text = `*Coin:* ${CRYPTO_DISPLAY_NAMES[coin] || coin}
 
 *USD:* ${priceUSD}
 *NGN:* ${priceNGN}
 *24h Change:* ${change}%
 
-*Market Info:*
-
 *Rank:* #${data.market_cap_rank || 'N/A'}
 *Updated:* ${new Date().toLocaleTimeString()}`;
 
-  await sock.sendMessage(sender, { text }, { quoted: msg });
+  await replies.rawReply(sock, msg, sender, text);
 }
 
 // -------------------- feedback --------------------

@@ -65,7 +65,7 @@ const animeCommand: CommandDefinition = {
     const start = attributes.startDate || 'N/A';
     const end = attributes.endDate || 'N/A';
 
-    const header = [`*${title}*`, short].filter(Boolean).join('\n');
+    const header = [`*${title}*`, short].filter(Boolean).join('\n\n');
     const details = [
       `*Total Episodes:* ${episodes}`,
       `*Rating:* ${rating}`,
