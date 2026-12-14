@@ -158,7 +158,7 @@ const cdxCommand: CommandDefinition = {
       formatter.panel(command.name, {
         label: 'COMMAND',
         fields: { Category: command.category, Access: access },
-        description: command.description || 'No description.'
+        description: `*Description:* ${command.description || 'No description.'}`
       })
     );
   }

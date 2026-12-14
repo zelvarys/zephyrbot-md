@@ -139,7 +139,11 @@ function panel(command, options = {}) {
   const usageBlock = usageLines(usage);
   if (usageBlock.length) {
     if (content.length) content.push('');
-    content.push('*Usage:*', ...usageBlock);
+    content.push(
+      '┌───>',
+      ...usageBlock.map((line) => `│ ${line}`),
+      '└────────────>'
+    );
   }
 
   return [title(command), '', ...content].join('\n').trim();
