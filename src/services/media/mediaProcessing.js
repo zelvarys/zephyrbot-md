@@ -53,8 +53,23 @@ async function createSticker(mediaBuffer, isVideo) {
 
 // -------------------- Compression --------------------
 
-// JPEG quality on ffmpeg runs from 2 (best) to 31 (worst). 5 is a
-// reasonable sweet spot: barely visible loss, often 60-80% smaller.
+// JPEG quality on ffmpeg runs from 2 (best) to 31 (worst). Try a few
+// qualities and keep the smallest result so compression never grows a file.
+async function encodeImage(inputPath, outputPath, quality) {
+  try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
+
+  await new Promise((resolve, reject) => {
+    ffmpeg(inputPath)
+      .outputOptions([`-q:v ${quality}`])
+      .output(outputPath)
+      .on('end', resolve)
+      .on('error', reject)
+      .run();
+  });
+
+  return fs.readFileSync(outputPath);
+}
+
 async function compressImage(inputBuffer) {
   ensureTemp();
 
@@ -65,25 +80,59 @@ async function compressImage(inputBuffer) {
   fs.writeFileSync(inputPath, inputBuffer);
 
   try {
-    await new Promise((resolve, reject) => {
-      ffmpeg(inputPath)
-        .outputOptions(['-q:v 5'])
-        .output(outputPath)
-        .on('end', resolve)
-        .on('error', reject)
-        .run();
-    });
+    let best = inputBuffer;
+    let encodedAny = false;
+    let firstError = null;
 
-    return fs.readFileSync(outputPath);
+    for (const quality of [5, 15, 25]) {
+      try {
+        const candidate = await encodeImage(inputPath, outputPath, quality);
+        encodedAny = true;
+
+        if (candidate.length < best.length) best = candidate;
+        if (best.length <= inputBuffer.length * 0.8) break;
+      } catch (err) {
+        if (!firstError) firstError = err;
+      }
+    }
+
+    if (!encodedAny && firstError) throw firstError;
+    return best;
   } finally {
     try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
     try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
   }
 }
 
-// Scale to a maximum of 640px on the shorter side. The previous version
-// forced 640px wide, which upscaled small videos and mangled portrait
-// clips.
+async function encodeVideo(inputPath, outputPath, attempt) {
+  try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
+
+  const scale = `scale=w='if(gt(iw,ih),min(${attempt.maxSide},iw),-2)':h='if(gt(iw,ih),-2,min(${attempt.maxSide},ih))'`;
+
+  await new Promise((resolve, reject) => {
+    ffmpeg(inputPath)
+      .videoCodec('libx264')
+      .audioCodec('aac')
+      .outputOptions([
+        `-crf ${attempt.crf}`,
+        '-preset veryfast',
+        '-vf',
+        scale,
+        '-b:a 64k',
+        '-pix_fmt yuv420p',
+        '-movflags +faststart'
+      ])
+      .output(outputPath)
+      .on('end', resolve)
+      .on('error', reject)
+      .run();
+  });
+
+  return fs.readFileSync(outputPath);
+}
+
+// Try progressively stronger settings, never upscaling, and keep the
+// smallest result. If nothing is smaller, the caller resends the original.
 async function compressVideo(inputBuffer) {
   ensureTemp();
 
@@ -94,18 +143,29 @@ async function compressVideo(inputBuffer) {
   fs.writeFileSync(inputPath, inputBuffer);
 
   try {
-    await new Promise((resolve, reject) => {
-      ffmpeg(inputPath)
-        .videoCodec('libx264')
-        .audioCodec('aac')
-        .outputOptions(['-crf 28', '-preset faster', '-vf', 'scale=640:-2'])
-        .output(outputPath)
-        .on('end', resolve)
-        .on('error', reject)
-        .run();
-    });
+    let best = inputBuffer;
+    let encodedAny = false;
+    let firstError = null;
+    const attempts = [
+      { crf: 28, maxSide: 640 },
+      { crf: 32, maxSide: 480 },
+      { crf: 36, maxSide: 360 }
+    ];
 
-    return fs.readFileSync(outputPath);
+    for (const attempt of attempts) {
+      try {
+        const candidate = await encodeVideo(inputPath, outputPath, attempt);
+        encodedAny = true;
+
+        if (candidate.length < best.length) best = candidate;
+        if (best.length <= inputBuffer.length * 0.85) break;
+      } catch (err) {
+        if (!firstError) firstError = err;
+      }
+    }
+
+    if (!encodedAny && firstError) throw firstError;
+    return best;
   } finally {
     try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
     try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}

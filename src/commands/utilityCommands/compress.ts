@@ -59,15 +59,24 @@ async function handle(sock, msg, sender) {
       ? await mediaProcessing.compressImage(originalBuffer)
       : await mediaProcessing.compressVideo(originalBuffer);
 
-    const compressedSize = compressedBuffer.length;
+    const finalBuffer = compressedBuffer.length < originalSize
+      ? compressedBuffer
+      : originalBuffer;
+    const finalSize = finalBuffer.length;
+    const didCompress = finalSize < originalSize;
+    const mediaType = isImage ? 'Image' : 'Video';
 
-    const caption = `✓ *${isImage ? 'Image' : 'Video'} Compressed!*
+    const caption = didCompress
+      ? `✓ *${mediaType} Compressed!*
 
 *Original:* ${formatBytes(originalSize)}
-*Final size:* ${formatBytes(compressedSize)}`;
+*Final size:* ${formatBytes(finalSize)}`
+      : `✓ *${mediaType} Already Optimized*
+
+*Size:* ${formatBytes(finalSize)}`;
 
     await sock.sendMessage(sender, {
-      [isImage ? 'image' : 'video']: compressedBuffer,
+      [isImage ? 'image' : 'video']: finalBuffer,
       caption,
       raw: true
     }, { quoted: msg });
