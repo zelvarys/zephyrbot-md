@@ -209,7 +209,6 @@ const MENU_ORDER = {
   'weekly': 30,
   'transcribe': 31,
   'withdraw': 31,
-  'setemoji': 25,
   'unlockgc': 32,
   'work': 32,
   'vcfgen': 33,

@@ -5,7 +5,7 @@ module.exports = [
   {
     name: 'broadcast',
     category: 'Owner',
-    description: 'Send a message to everyone active group the bot is in',
+    description: 'Send a message to every active group the bot is in',
     usage: 'broadcast <message>',
     order: 12,
     ownerOnly: true,

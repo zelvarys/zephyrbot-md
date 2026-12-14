@@ -287,7 +287,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] poststory
 - [x] restart
 - [x] select
-- [x] setemoji
 - [x] setpp
 - [x] shell
 - [x] shutdown

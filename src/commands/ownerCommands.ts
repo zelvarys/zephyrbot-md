@@ -12,7 +12,7 @@ async function broadcast(sock, msg, sender, userJid, args, fullText) {
   if (!args.length) {
     return sock.sendMessage(sender, {
       text: formatter.panel('broadcast', {
-        description: 'Send a message to every group the bot is in.',
+        description: 'Send a message to every active group the bot is in.',
         usage: `${config.prefix}broadcast <message>`
       })
     }, { quoted: msg });
@@ -50,16 +50,13 @@ async function broadcast(sock, msg, sender, userJid, args, fullText) {
         );
       }
     },
-    onCancel: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
-      await replies.plainReply(activeSock, activeMsg, activeSender, 'Broadcast cancelled.');
-    }
   });
 
   return confirmations.prompt(sock, msg, sender, {
     body: fullText,
     footer: `This message will be sent to ${groupCount} group(s).`,
     confirmText: 'Broadcast',
-    cancelText: 'Cancel',
+    cancelText: null,
     token
   });
 }
@@ -137,7 +134,7 @@ async function mode(sock, msg, sender, userJid, args) {
 // -------------------- restart --------------------
 
 async function restart(sock, msg, sender) {
-  await replies.plainReply(sock, msg, sender, 'Saving data and restarting...');
+  await replies.plainReply(sock, msg, sender, '✓ Saving data and restarting...');
 
   try {
     userModel.saveAll();

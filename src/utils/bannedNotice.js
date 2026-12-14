@@ -7,9 +7,13 @@ function userKey(jid) {
   return String(jid || '').split('@')[0].split(':')[0];
 }
 
+function xAscii() {
+  return renderBlockAscii('X');
+}
+
 function bannedMessage() {
   const name = config.botName || 'this bot';
-  return `${renderBlockAscii('X')}\n\n✗ You have been banned from using ${name}.`;
+  return `${xAscii()}\n\n✗ You have been banned from using ${name}.`;
 }
 
 async function notifyBannedUser(sock, jid) {
@@ -41,4 +45,4 @@ function clearBannedNotice(jid) {
   if (key) notified.delete(key);
 }
 
-module.exports = { bannedMessage, notifyBannedUser, clearBannedNotice };
+module.exports = { xAscii, bannedMessage, notifyBannedUser, clearBannedNotice };

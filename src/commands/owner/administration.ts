@@ -8,13 +8,12 @@ const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const botState = require('../../models/botStateModel');
 const groupHelpers = require('../../utils/groupHelpers');
-const registry = require('../../core/commandRegistry');
-const reactions = require('../../utils/messageReactions');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
 const deleteCmd = require('../utilityCommands/delete');
 const { markMessageRead } = require('../../utils/readReceipts');
-const { notifyBannedUser, clearBannedNotice } = require('../../utils/bannedNotice');
+const { xAscii, notifyBannedUser, clearBannedNotice } = require('../../utils/bannedNotice');
+const confirmations = require('../../utils/confirmations');
 
 const execPromise = util.promisify(exec);
 const execFilePromise = util.promisify(execFile);
@@ -58,6 +57,66 @@ async function targetNumber(ctx: CommandContext, target: string): Promise<string
   }
 
   return groupHelpers.jidToNumber(target);
+}
+
+async function groupPhoneMap(sock: any): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  let groups: any = global.groupData || {};
+
+  if (typeof sock.groupFetchAllParticipating === 'function') {
+    try {
+      groups = (await sock.groupFetchAllParticipating()) || groups;
+    } catch (err) {
+      // Fall back to cached group data.
+    }
+  }
+
+  for (const group of Object.values(groups || {})) {
+    for (const participant of (group as any)?.participants || []) {
+      const phone = groupHelpers.jidToNumber(
+        participant?.phoneNumber || participant?.phone || ''
+      );
+      if (!phone) continue;
+
+      const ids = [
+        participant?.id,
+        participant?.jid,
+        participant?.phoneNumber,
+        participant?.phone,
+        participant?.lid
+      ].filter(Boolean);
+
+      for (const id of ids) {
+        const digits = groupHelpers.jidToNumber(id);
+        if (digits) map.set(digits, phone);
+      }
+    }
+  }
+
+  return map;
+}
+
+async function resolveBannedNumber(
+  sock: any,
+  jid: string,
+  phoneMap: Map<string, string>
+): Promise<string> {
+  const digits = groupHelpers.jidToNumber(jid);
+  if (!digits) return '';
+
+  const mapped = phoneMap.get(digits);
+  if (mapped) return mapped;
+
+  for (const candidate of [jid, `${digits}@lid`]) {
+    try {
+      const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(candidate);
+      if (pn) return groupHelpers.jidToNumber(pn);
+    } catch (err) {
+      // Try the next identifier.
+    }
+  }
+
+  return digits;
 }
 
 function truncate(text: string, limit = 3500): string {
@@ -283,15 +342,29 @@ const banlistCommand: CommandDefinition = {
       : [];
 
     if (banned.length === 0) {
-      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, 'There are no banned users.');
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `${xAscii()}\n\nThere are no banned users.`
+      );
     }
+
+    const phoneMap = await groupPhoneMap(ctx.sock);
+    const numbers = [
+      ...new Set(
+        (await Promise.all(
+          banned.map((jid: string) => resolveBannedNumber(ctx.sock, jid, phoneMap))
+        )).filter(Boolean)
+      )
+    ];
 
     return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `*Banned users* (${banned.length})\n\n${banned
-        .map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`)
+      `*Banned users* (${numbers.length})\n\n${numbers
+        .map((number: string) => `• +${number}`)
         .join('\n')}`
     );
   }
@@ -586,15 +659,15 @@ const poststoryCommand: CommandDefinition = {
       let content: any;
 
       if (media?.type === 'image') {
-        content = { image: media.buffer, caption: text };
+        content = { image: media.buffer, caption: text, raw: true };
       } else if (media?.type === 'video') {
-        content = { video: media.buffer, caption: text };
+        content = { video: media.buffer, caption: text, raw: true };
       } else {
-        content = { text: text || ' ', backgroundColor: '#111827', font: 1 };
+        content = { text: text || ' ', backgroundColor: '#111827', font: 1, raw: true };
       }
 
       await ctx.sock.sendMessage('status@broadcast', content, { statusJidList });
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '✓ Status posted.');
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Status posted.');
     } catch (err) {
       return failed(ctx, 'I could not post the status.');
     }
@@ -618,60 +691,7 @@ const selectCommand: CommandDefinition = {
     }
 
     const jid = jidNormalizedUser(target) || target;
-    let participant = null;
-
-    try {
-      const metadata = await groupHelpers.getMetadata(ctx.sock, ctx.sender);
-      participant = groupHelpers.findParticipant(metadata, jid);
-    } catch (err) {
-      // Fall back to the JID itself if metadata is unavailable.
-    }
-
-    const name =
-      groupHelpers.contactNameFor(participant) ||
-      groupHelpers.contactNameFor({ id: jid });
-    const label =
-      name ||
-      groupHelpers.participantPhone(participant) ||
-      groupHelpers.jidToNumber(jid);
-
-    return ctx.sock.sendMessage(
-      ctx.sender,
-      { text: `✓ *Selected:* ${label} [${jid}]`, mentions: [jid] },
-      { quoted: ctx.msg }
-    );
-  }
-};
-
-const setemojiCommand: CommandDefinition = {
-  name: 'setemoji',
-  category: 'Owner',
-  description: 'Set the reaction emoji for a command',
-  usage: 'setemoji <command> <emoji>',
-  ownerOnly: true,
-  order: 32,
-  handler: async (ctx) => {
-    registry.loadAll();
-    const name = (ctx.args[0] || '').toLowerCase();
-    const emoji = ctx.args[1];
-
-    if (!name || !emoji) return missing(ctx, 'setemoji <command> <emoji>');
-
-    if (!registry.get(name)) return failed(ctx, 'I could not find that command.');
-
-    const reaction = reactions.normalizeReaction(emoji);
-    if (!reaction) {
-      return failed(ctx, `Use only: ${reactions.ALLOWED_REACTIONS.join(' ')}`);
-    }
-
-    botState.setCommandReaction(name, reaction);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✓ ${config.prefix}${name} now reacts with ${reaction}.`
-    );
+    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ *Selected:* ${jid}.`);
   }
 };
 
@@ -754,15 +774,27 @@ const shutdownCommand: CommandDefinition = {
   ownerOnly: true,
   order: 37,
   handler: async (ctx) => {
-    await replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Saving data and shutting down...');
+    const token = confirmations.create(ctx.sender, ctx.userJid, {
+      onConfirm: async ({ sock, msg, sender }) => {
+        await replies.plainReply(sock, msg, sender, '✓ Saving data and shutting down...');
 
-    try {
-      botState.save();
-    } catch (err) {
-      // Best-effort save.
-    }
+        try {
+          botState.save();
+        } catch (err) {
+          // Best-effort save.
+        }
 
-    setTimeout(() => process.exit(0), 500);
+        setTimeout(() => process.exit(0), 500);
+      }
+    });
+
+    return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
+      body: 'Shut down the bot?',
+      footer: 'The bot will stay offline until it is restarted.',
+      confirmText: 'Confirm',
+      cancelText: null,
+      token
+    });
   }
 };
 
@@ -780,14 +812,19 @@ const updateCommand: CommandDefinition = {
         maxBuffer: 1024 * 1024
       });
 
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `*Update*\n${truncate(`${stdout}\n${stderr}`)}`
+        `✓ ${truncate(`${stdout}\n${stderr}`)}`
       );
     } catch (err) {
-      return failed(ctx, `I could not update the code.\n${truncate((err as Error).message, 800)}`);
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✗ I could not update the code.\n${truncate((err as Error).message, 800)}`
+      );
     }
   }
 };
@@ -814,7 +851,6 @@ module.exports = [
   permitCommand,
   poststoryCommand,
   selectCommand,
-  setemojiCommand,
   setppCommand,
   shellCommand,
   shutdownCommand,
