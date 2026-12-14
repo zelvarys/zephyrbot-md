@@ -31,6 +31,11 @@ const EFFECTS: Effect[] = [
     filter: 'colorchannelmixer=rr=1.2:gg=0.6:bb=0.6,eq=contrast=1.2:brightness=-0.05'
   },
   {
+    name: 'hacker',
+    description: 'Apply a green hacker tint',
+    filter: 'colorchannelmixer=rr=0.5:gg=1.2:bb=0.5,eq=contrast=1.1:brightness=-0.02'
+  },
+  {
     name: 'fire',
     description: 'Apply a warm fire tint',
     filter: 'colorbalance=rs=0.25:gs=-0.1:bs=-0.2,eq=contrast=1.2:saturation=1.5'
@@ -39,11 +44,6 @@ const EFFECTS: Effect[] = [
     name: 'glitch',
     description: 'Apply a glitch effect',
     filter: 'rgbashift=rh=8:bh=-8,noise=alls=10:allf=t'
-  },
-  {
-    name: 'hacker',
-    description: 'Apply a green hacker tint',
-    filter: 'colorchannelmixer=rr=0.5:gg=1.2:bb=0.5,eq=contrast=1.1:brightness=-0.02'
   },
   {
     name: 'impressive',

@@ -248,9 +248,9 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] 1917
 - [x] blackpink
 - [x] devil
+- [x] hacker
 - [x] fire
 - [x] glitch
-- [x] hacker
 - [x] impressive
 - [x] leaves
 - [x] light
