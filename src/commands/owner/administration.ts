@@ -12,7 +12,7 @@ const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
 const deleteCmd = require('../utilityCommands/delete');
 const { markMessageRead } = require('../../utils/readReceipts');
-const { xAscii, notifyBannedUser, clearBannedNotice } = require('../../utils/bannedNotice');
+const { notifyBannedUser, clearBannedNotice } = require('../../utils/bannedNotice');
 const confirmations = require('../../utils/confirmations');
 
 const execPromise = util.promisify(exec);
@@ -346,7 +346,7 @@ const banlistCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `${xAscii()}\n\nThere are no banned users.`
+        '✗ There are no banned users.'
       );
     }
 
@@ -645,14 +645,14 @@ const poststoryCommand: CommandDefinition = {
   name: 'poststory',
   category: 'Owner',
   description: 'Post a text or media status',
-  usage: 'poststory <text> (or reply to media)',
+  usage: ['poststory <text>', 'poststory (reply to media)'],
   ownerOnly: true,
   order: 25,
   handler: async (ctx) => {
     const text = (ctx.fullText || '').trim();
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
-    if (!text && !media) return missing(ctx, 'poststory <text> (or reply to media)');
+    if (!text && !media) return missing(ctx, ['poststory <text>', 'poststory (reply to media)']);
 
     try {
       const statusJidList = await getStatusJidList(ctx.sock);

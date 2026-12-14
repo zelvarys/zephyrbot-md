@@ -1,5 +1,4 @@
 const config = require('../config');
-const { renderBlockAscii } = require('./asciiArt');
 
 const notified = new Set();
 
@@ -7,13 +6,9 @@ function userKey(jid) {
   return String(jid || '').split('@')[0].split(':')[0];
 }
 
-function xAscii() {
-  return renderBlockAscii('X');
-}
-
 function bannedMessage() {
   const name = config.botName || 'this bot';
-  return `${xAscii()}\n\n✗ You have been banned from using ${name}.`;
+  return `✗ You have been banned from using ${name}.`;
 }
 
 async function notifyBannedUser(sock, jid) {
@@ -45,4 +40,4 @@ function clearBannedNotice(jid) {
   if (key) notified.delete(key);
 }
 
-module.exports = { xAscii, bannedMessage, notifyBannedUser, clearBannedNotice };
+module.exports = { bannedMessage, notifyBannedUser, clearBannedNotice };
