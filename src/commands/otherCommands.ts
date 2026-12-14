@@ -108,7 +108,6 @@ async function stats(sock, sender) {
   const sys = collectSystemInfo();
 
   const body = [
-    '*SYSTEM*',
     `*Platform:* ${sys.platform} ${sys.arch}`,
     `*OS:* ${sys.type}`,
     `*CPU:* ${sys.cpuCores} cores`,
@@ -120,14 +119,12 @@ async function stats(sock, sender) {
     '*Environment:* Termux',
     `*Process Uptime:* ${formatUptime(sys.processUptimeSeconds * 1000)}`,
     '',
-    '*ACTIVITY*',
     `*Messages:* ${s.messagesReceived}`,
     `*Commands Executed:* ${s.commandsExecuted}`,
     `*Games Played:* ${s.gamesPlayed}`,
     `*Groups Joined:* ${Object.keys(global.groupData).length}`,
     `*Uptime:* ${formatUptime(uptimeMs)}`,
     '',
-    '*STATUS*',
     `*Status:* ${bot.isConnected ? 'Connected ✓' : 'Disconnected ✗'}`,
     `*Online Since:* ${bot.onlineSince ? new Date(bot.onlineSince).toLocaleTimeString() : 'Offline'}`,
     `*PID:* ${process.pid}`
