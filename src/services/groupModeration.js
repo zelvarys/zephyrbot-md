@@ -97,6 +97,12 @@ async function enforce(sock, msg, groupJid, userJid) {
     (Array.isArray(settings.bannedWords) && settings.bannedWords.length > 0);
 
   if (!hasAnti) return false;
+
+  if (containsBannedWord(text, settings.bannedWords)) {
+    await removeMessage(sock, msg);
+    return true;
+  }
+
   if (await isPrivileged(sock, groupJid, userJid)) return false;
 
   let reason = null;
@@ -105,8 +111,6 @@ async function enforce(sock, msg, groupJid, userJid) {
     reason = 'sticker';
   } else if (settings.antilink && LINK_RE.test(text)) {
     reason = 'link';
-  } else if (containsBannedWord(text, settings.bannedWords)) {
-    reason = 'banned word';
   } else if (settings.antigame && isGameCommand(text)) {
     reason = 'game command';
   } else if (settings.antispam && isSpam(groupJid, userJid, text)) {

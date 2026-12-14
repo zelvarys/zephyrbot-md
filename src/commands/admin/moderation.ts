@@ -245,9 +245,17 @@ const kickCommand: CommandDefinition = {
     if (!target) return missing(ctx, ['kick (reply to a member)', 'kick @mention']);
     if (isProtected(ctx, target)) return failed(ctx, 'I cannot kick that user.');
 
+    const metadata = await loadMetadata(ctx);
+    if (!metadata) return failed(ctx, 'I could not read the group members.');
+
+    const participant = groupHelpers.findParticipant(metadata, target);
+    if (groupHelpers.isAdmin(participant)) {
+      return failed(ctx, 'I cannot kick a group admin.');
+    }
+
     try {
       await ctx.sock.groupParticipantsUpdate(ctx.sender, [target], 'remove');
-      return taggedReply(ctx, `✓ Removed ${mention(target)}.`, target);
+      return undefined;
     } catch (err) {
       return failed(ctx, 'I could not remove that user.');
     }
@@ -275,7 +283,7 @@ const kickallCommand: CommandDefinition = {
     }
 
     const targets = (metadata.participants || [])
-      .filter((participant: any) => participant.admin !== 'superadmin')
+      .filter((participant: any) => !groupHelpers.isAdmin(participant))
       .map((participant: any) => groupHelpers.participantJid(participant))
       .filter((jid: string) => jid && !isProtected(ctx, jid));
 
@@ -286,7 +294,7 @@ const kickallCommand: CommandDefinition = {
         try {
           const live = await groupHelpers.getMetadata(sock, sender);
           const currentTargets = (live?.participants || [])
-            .filter((participant: any) => participant.admin !== 'superadmin')
+            .filter((participant: any) => !groupHelpers.isAdmin(participant))
             .map((participant: any) => groupHelpers.participantJid(participant))
             .filter((jid: string) => jid && !isProtected(ctx, jid));
 
