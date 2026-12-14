@@ -14,6 +14,7 @@ const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
 const deleteCmd = require('../utilityCommands/delete');
 const { markMessageRead } = require('../../utils/readReceipts');
+const { notifyBannedUser, clearBannedNotice } = require('../../utils/bannedNotice');
 
 const execPromise = util.promisify(exec);
 const execFilePromise = util.promisify(execFile);
@@ -33,6 +34,30 @@ function failed(ctx: CommandContext, reason?: string) {
 
 function targetFromArgs(ctx: CommandContext, index = 0): string | null {
   return groupHelpers.resolveTargetJid(ctx.msg, ctx.args[index]);
+}
+
+async function targetNumber(ctx: CommandContext, target: string): Promise<string> {
+  if (String(target || '').endsWith('@lid')) {
+    try {
+      const pn = await ctx.sock.signalRepository?.lidMapping?.getPNForLID?.(target);
+      if (pn) return groupHelpers.jidToNumber(pn);
+    } catch (err) {
+      // Fall back to group metadata below.
+    }
+  }
+
+  if (String(ctx.sender || '').endsWith('@g.us')) {
+    try {
+      const metadata = await groupHelpers.getMetadata(ctx.sock, ctx.sender);
+      const participant = groupHelpers.findParticipant(metadata, target);
+      const phone = groupHelpers.participantPhone(participant);
+      if (phone) return phone;
+    } catch (err) {
+      // Fall back to the JID itself.
+    }
+  }
+
+  return groupHelpers.jidToNumber(target);
 }
 
 function truncate(text: string, limit = 3500): string {
@@ -209,16 +234,15 @@ const banCommand: CommandDefinition = {
     const target = targetFromArgs(ctx);
     if (!target) return missing(ctx, ['ban <number>', 'ban @mention']);
 
+    const number = await targetNumber(ctx, target);
     const added = botState.banUser(target);
 
-    if (!added) return failed(ctx, 'That user is already banned.');
+    if (!added) {
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✗ That user is already banned.');
+    }
 
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✓ Banned +${groupHelpers.jidToNumber(target)}.`
-    );
+    await notifyBannedUser(ctx.sock, target);
+    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ Banned +${number}.`);
   }
 };
 
@@ -233,16 +257,16 @@ const unbanCommand: CommandDefinition = {
     const target = targetFromArgs(ctx);
     if (!target) return missing(ctx, ['unban <number>', 'unban @mention']);
 
+    const number = await targetNumber(ctx, target);
     const removed = botState.unbanUser(target);
 
-    if (!removed) return failed(ctx, 'That user is not banned.');
+    if (!removed) {
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✗ That user is not banned.');
+    }
 
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✓ Unbanned +${groupHelpers.jidToNumber(target)}.`
-    );
+    clearBannedNotice(target);
+    clearBannedNotice(`${number}@s.whatsapp.net`);
+    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `✓ Unbanned +${number}.`);
   }
 };
 
@@ -259,14 +283,14 @@ const banlistCommand: CommandDefinition = {
       : [];
 
     if (banned.length === 0) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no banned users.');
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, 'There are no banned users.');
     }
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `*Banned users* (${banned.length})\n${banned
+      `*Banned users* (${banned.length})\n\n${banned
         .map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`)
         .join('\n')}`
     );
@@ -383,11 +407,11 @@ const getprivacyCommand: CommandDefinition = {
         ([key, value]) => `• ${key}: ${value}`
       );
 
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        rows.length ? `*Privacy settings*\n${rows.join('\n')}` : 'No privacy settings returned.'
+        rows.length ? `*Privacy settings*\n\n${rows.join('\n')}` : 'No privacy settings returned.'
       );
     } catch (err) {
       return failed(ctx, 'I could not read the privacy settings.');

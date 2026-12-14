@@ -13,6 +13,7 @@ const reactions = require('../utils/messageReactions');
 const groupModeration = require('../services/groupModeration');
 const confirmations = require('../utils/confirmations');
 const { markMessageRead } = require('../utils/readReceipts');
+const { notifyBannedUser } = require('../utils/bannedNotice');
 
 function sameUser(first: string, second: string): boolean {
   const normalize = (value: string) => String(value || '').split('@')[0].split(':')[0];
@@ -37,6 +38,11 @@ async function routeMessage(sock, bot, msg, stats) {
 
   if (botState.getFlag('autoread') && !isSelf) {
     await markMessageRead(sock, msg.key);
+  }
+
+  if (botState.isBanned(userJid)) {
+    await notifyBannedUser(sock, isGroup ? userJid : sender);
+    return;
   }
 
   if (isGroup) {
@@ -68,8 +74,6 @@ async function routeMessage(sock, bot, msg, stats) {
       return;
     }
   }
-
-  if (botState.isBanned(userJid)) return;
 
   if (isGroup && !isSelf && await groupModeration.enforce(sock, msg, sender, userJid)) return;
 
