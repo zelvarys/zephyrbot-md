@@ -13,6 +13,7 @@ const reactions = require('../../utils/messageReactions');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
 const deleteCmd = require('../utilityCommands/delete');
+const { markMessageRead } = require('../../utils/readReceipts');
 
 const execPromise = util.promisify(exec);
 const execFilePromise = util.promisify(execFile);
@@ -77,6 +78,11 @@ function flagToggle(
       }
 
       botState.setFlag(flag, setting);
+
+      if (flag === 'autoread' && setting) {
+        await markMessageRead(ctx.sock, ctx.msg.key);
+      }
+
       return replies.plainReply(
         ctx.sock,
         ctx.msg,
@@ -106,16 +112,16 @@ const allgroupsCommand: CommandDefinition = {
 
       if (entries.length === 0) return failed(ctx, 'The bot is not in any groups.');
 
-      const rows = entries.slice(0, 80).map(([jid, group]: [string, any], index) => {
+      const rows = entries.slice(0, 80).map(([jid, group]: [string, any]) => {
         const count = Array.isArray(group?.participants) ? group.participants.length : 0;
-        return `${index + 1}. *${group?.subject || group?.name || 'Unknown'}*\n${jid} (${count} members)`;
+        return `• *${group?.subject || group?.name || 'Unknown'}*\n${jid} (${count} members)`;
       });
 
       let text = `*Total groups:* ${entries.length}\n\n${rows.join('\n\n')}`;
 
       if (entries.length > 80) text += `\n\n…and ${entries.length - 80} more.`;
 
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, text);
     } catch (err) {
       return failed(ctx, 'I could not list the groups.');
     }
@@ -147,16 +153,16 @@ const groupsCommand: CommandDefinition = {
       );
     }
 
-    const rows = entries.slice(0, 80).map(([jid, group]: [string, any], index) => {
+    const rows = entries.slice(0, 80).map(([jid, group]: [string, any]) => {
       const count = Array.isArray(group?.participants) ? group.participants.length : 0;
-      return `${index + 1}. *${group?.subject || group?.name || 'Unknown'}*\n${jid} (${count} members)`;
+      return `• *${group?.subject || group?.name || 'Unknown'}*\n${jid} (${count} members)`;
     });
 
     let text = `*Active groups*: ${entries.length}\n\n${rows.join('\n\n')}`;
 
     if (entries.length > 80) text += `\n\n…and ${entries.length - 80} more.`;
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
+    return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, text);
   }
 };
 
@@ -182,7 +188,7 @@ const ownerstatusCommand: CommandDefinition = {
 
     const rows = toggles.map(([name, enabled]) => `• *${name}:* ${enabled ? 'ON' : 'OFF'}`);
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, rows.join('\n'));
+    return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, rows.join('\n'));
   }
 };
 

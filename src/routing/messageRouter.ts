@@ -12,6 +12,7 @@ const permissions = require('../core/permissions');
 const reactions = require('../utils/messageReactions');
 const groupModeration = require('../services/groupModeration');
 const confirmations = require('../utils/confirmations');
+const { markMessageRead } = require('../utils/readReceipts');
 
 function sameUser(first: string, second: string): boolean {
   const normalize = (value: string) => String(value || '').split('@')[0].split(':')[0];
@@ -33,6 +34,10 @@ async function routeMessage(sock, bot, msg, stats) {
 
   const ctx = msg.message?.extendedTextMessage?.contextInfo;
   const repliedToMessageId = ctx?.stanzaId;
+
+  if (botState.getFlag('autoread') && !isSelf) {
+    await markMessageRead(sock, msg.key);
+  }
 
   if (isGroup) {
     if (global.groupData[sender]) {
@@ -72,14 +77,6 @@ async function routeMessage(sock, bot, msg, stats) {
   // mode, ban, and moderation gates, so summaries never include traffic the
   // bot should not have been reading in the first place.
   storeChatHistory(sender, userJid, text);
-
-  if (botState.getFlag('autoread') && typeof sock.readMessages === 'function') {
-    try {
-      await sock.readMessages([msg.key]);
-    } catch (err) {
-      // Read receipts are best-effort.
-    }
-  }
 
   await handleAfk(sock, msg, text, sender, userJid);
 
