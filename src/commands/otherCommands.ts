@@ -48,14 +48,15 @@ async function ping(sock, msg, sender) {
       else if (responseTime > 200) rating = 'Good';
     }
 
-    await sock.sendMessage(sender, {
-      text: formatter.panel('ping', {
-        fields: {
-          Ping: responseTime === null ? 'N/A' : `${responseTime}ms`,
-          Rating: rating
-        }
-      })
-    }, { quoted: msg });
+    const text = [
+      formatter.title('ping'),
+      '┌──>',
+      `│ *Ping:* ${responseTime === null ? 'N/A' : `${responseTime}ms`}`,
+      `│ *Rating:* ${rating}`,
+      '└──────────>'
+    ].join('\n');
+
+    await sock.sendMessage(sender, { text, raw: true }, { quoted: msg });
   } catch (err) {
     console.error('Ping command error:', (err as Error).message);
     await sock.sendMessage(sender, {
