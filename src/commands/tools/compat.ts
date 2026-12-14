@@ -7,8 +7,8 @@ module.exports = [
   {
     name: 'translate',
     category: 'Tools',
-    description: 'Translate a replied message to English',
-    usage: 'translate (reply to a message)',
+    description: 'Translates a message to English',
+    usage: 'translate (reply)',
     order: 1,
     handler: ({ sock, msg, sender, userJid, args }) =>
       ai.translate(sock, msg, sender, userJid, args)

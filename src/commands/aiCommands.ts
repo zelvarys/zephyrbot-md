@@ -16,10 +16,9 @@ async function translate(sock, msg, sender, userJid, args) {
 
   if (!quoted) {
     return sock.sendMessage(sender, {
-      text: replies.missingInput('translate', config.prefix, {
+      text: replies.missingInput('translate (reply)', config.prefix, {
         command: 'translate',
-        description: 'Translates the message you reply to into English.',
-        body: 'Reply to the message you want translated.'
+        description: 'Translates a message to English.'
       })
     }, { quoted: msg });
   }

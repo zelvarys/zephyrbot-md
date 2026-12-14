@@ -15,7 +15,7 @@ async function handle(sock, msg, sender, userJid, fullText) {
   try {
     const qrBuffer = await mediaProcessing.generateQrCode(fullText);
 
-    const caption = `*Content:* ${fullText.substring(0, 100)}${fullText.length > 100 ? '...' : ''}`;
+    const caption = `✓ *Content:* ${fullText.substring(0, 100)}${fullText.length > 100 ? '...' : ''}`;
 
     await sock.sendMessage(sender, {
       image: qrBuffer,
