@@ -10,7 +10,7 @@ async function handle(sock, msg, sender, userJid) {
 
   if (!repliedToId) {
     return sock.sendMessage(sender, {
-      text: replies.missingInput('del (reply to a bot message)', config.prefix, {
+      text: replies.missingInput('del (reply a bot message)', config.prefix, {
         command: 'del',
         description: 'Delete a message sent by the bot.'
       })

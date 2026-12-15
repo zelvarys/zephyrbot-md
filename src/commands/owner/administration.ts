@@ -459,7 +459,7 @@ const delCommand: CommandDefinition = {
   name: 'del',
   category: 'Owner',
   description: 'Delete a bot message',
-  usage: 'del (reply to a bot message)',
+  usage: 'del (reply a bot message)',
   ownerOnly: true,
   order: 16,
   handler: ({ sock, msg, sender, userJid }) =>
@@ -699,14 +699,14 @@ const setppCommand: CommandDefinition = {
   name: 'setpp',
   category: 'Owner',
   description: 'Set the bot profile picture from a replied image',
-  usage: 'setpp (reply to an image)',
+  usage: 'setpp (reply an image)',
   ownerOnly: true,
   order: 34,
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
     if (!media) {
-      return missing(ctx, 'setpp (reply to an image)');
+      return missing(ctx, 'setpp (reply an image)');
     }
 
     if (media.type !== 'image') {
