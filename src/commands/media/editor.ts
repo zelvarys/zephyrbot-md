@@ -32,8 +32,8 @@ const EFFECTS: Effect[] = [
   },
   {
     name: 'hacker',
-    description: 'Overlay green hacker code and scanlines on an image',
-    filter: "colorchannelmixer=rr=0.7:rg=0.1:rb=0.05:gr=0.2:gg=1.0:gb=0.15:br=0.05:bg=0.1:bb=0.7,eq=contrast=1.05:brightness=0.05,unsharp=5:5:0.8,geq=r='r(X,Y)*0.8':g='if(gt(random(1),0.985),230,g(X,Y)*0.95)':b='b(X,Y)*0.8',drawgrid=w=iw:h=3:t=1:c=black@0.15,drawgrid=w=14:h=ih:t=1:c=green@0.05,format=rgb24,noise=alls=4:allf=t"
+    description: 'Overlay faint green hacker codes on an image',
+    filter: "colorchannelmixer=rr=0.75:rg=0.1:rb=0.05:gr=0.2:gg=1.0:gb=0.15:br=0.05:bg=0.1:bb=0.75,eq=contrast=1.05:brightness=0.03,drawgrid=w=iw:h=3:t=1:c=black@0.12,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='01001010 11010011 10100101 01101010':fontcolor=0x00FF00@0.35:fontsize=22:x=24:y=30,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='1010 0110 1101 0010 0101 1011':fontcolor=0x00FF00@0.3:fontsize=18:x=w-tw-24:y=30,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='0x1A 0xF3 0x7C 0x02 0xB8':fontcolor=0x00FF00@0.32:fontsize=20:x=40:y=h*0.72,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='01101001 01101110 01110100 01100101 01110010':fontcolor=0x00FF00@0.28:fontsize=16:x=w*0.52:y=h*0.42,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='0xB4 0x7E 0x21 0x9C 0x5A 0x0F':fontcolor=0x00FF00@0.3:fontsize=18:x=w*0.18:y=h-42,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='11001010 00110111 10010110 01001101':fontcolor=0x00FF00@0.28:fontsize=16:x=w*0.08:y=h*0.45,format=rgb24,noise=alls=2:allf=t"
   },
   {
     name: 'fire',
@@ -51,19 +51,14 @@ const EFFECTS: Effect[] = [
     filter: "eq=contrast=1.28:saturation=1.22:brightness=0.01,curves=preset=medium_contrast,unsharp=7:7:1.2,split[a][b];[a]gblur=sigma=12[glow];[b][glow]blend=all_mode=softlight:all_opacity=0.18,format=rgb24,vignette=PI/6"
   },
   {
-    name: 'leaves',
-    description: 'Give an image a sunlit leaf-canopy look',
-    filter: "eq=contrast=1.1:saturation=1.35:brightness=0.03,colorbalance=rs=-0.1:gs=0.2:bs=-0.12:gm=0.12,curves=g='0/0 0.45/0.58 1/1',unsharp=5:5:0.6,split[a][b];[a]gblur=sigma=10[glow];[b][glow]blend=all_mode=screen:all_opacity=0.15,format=rgb24,vignette=PI/5,noise=alls=2:allf=t+u"
+    name: 'matrix',
+    description: 'Apply a faint green scanline filter to an image',
+    filter: "hue=s=0,colorchannelmixer=rr=0.05:gg=1:bb=0.05,eq=contrast=1.1:brightness=0.02,drawgrid=w=iw:h=3:t=1:c=black@0.12,format=rgb24"
   },
   {
     name: 'light',
     description: 'Fill an image with soft light and bloom',
     filter: "eq=brightness=0.12:contrast=0.95:saturation=1.1,split[a][b];[a]gblur=sigma=28[glow];[b][glow]blend=all_mode=screen:all_opacity=0.35,format=rgb24,curves=preset=lighter,vignette=PI/6"
-  },
-  {
-    name: 'matrix',
-    description: 'Turn an image into green digital rain',
-    filter: "hue=s=0,colorchannelmixer=rr=0.05:gg=1:bb=0.05,eq=contrast=1.1:brightness=0.03,geq=r='r(X,Y)*0.1':g='if(lt(mod(X,14),1)*lt(mod(Y+floor(X/14)*17,37),3),120+100*random(1),if(gt(random(1),0.97),200,g(X,Y)*0.8))':b='b(X,Y)*0.1',drawgrid=w=iw:h=4:t=1:c=black@0.15,format=rgb24,noise=alls=5:allf=t"
   },
   {
     name: 'metallic',
@@ -72,8 +67,8 @@ const EFFECTS: Effect[] = [
   },
   {
     name: 'neont',
-    description: 'Make an image glow with neon colors',
-    filter: "curves=r='0/0.05 0.5/0.65 1/1':g='0/0.05 0.5/0.15 1/0.5':b='0/0.3 0.5/0.7 1/1',eq=contrast=1.2:saturation=2.2:brightness=-0.08,unsharp=7:7:1.2,split[a][b];[a]gblur=sigma=20[glow];[b][glow]blend=all_mode=screen:all_opacity=0.35,format=rgb24,colorbalance=rs=0.15:bs=0.15,rgbashift=rh=3:bh=-3,vignette=PI/5,noise=alls=2:allf=t"
+    description: 'Make the original colors glow with a neon bloom',
+    filter: "eq=contrast=1.2:brightness=0.02,unsharp=7:7:1.2,split[a][b];[a]gblur=sigma=26[glow];[b][glow]blend=all_mode=screen:all_opacity=0.65,format=rgb24,vignette=PI/5,noise=alls=2:allf=t"
   },
   {
     name: 'purplet',
@@ -87,8 +82,8 @@ const EFFECTS: Effect[] = [
   },
   {
     name: 'thunder',
-    description: 'Strike an image with electric-blue lightning',
-    filter: "eq=contrast=1.35:brightness=-0.12:saturation=0.35,colorbalance=rs=-0.25:gs=-0.1:bs=0.4,geq=r='r(X,Y)+if(lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7))),3),60,0)+if(between(Y,0.2*H,0.42*H)*lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7)+0.18*(Y-0.2*H))),2),40,0)+if(between(Y,0.32*H,0.55*H)*lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7)-0.15*(Y-0.32*H))),2),30,0)+if(lt(abs(X-(0.25*W+0.1*Y+1.5*(abs(mod(Y,60)-30)-15)+4*sin(Y/5))),2),35,0)':g='g(X,Y)+if(lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7))),3),140,0)+if(between(Y,0.2*H,0.42*H)*lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7)+0.18*(Y-0.2*H))),2),100,0)+if(between(Y,0.32*H,0.55*H)*lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7)-0.15*(Y-0.32*H))),2),80,0)+if(lt(abs(X-(0.25*W+0.1*Y+1.5*(abs(mod(Y,60)-30)-15)+4*sin(Y/5))),2),90,0)':b='b(X,Y)+if(lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7))),3),255,0)+if(between(Y,0.2*H,0.42*H)*lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7)+0.18*(Y-0.2*H))),2),200,0)+if(between(Y,0.32*H,0.55*H)*lt(abs(X-(0.55*W+0.2*Y+2*(abs(mod(Y,80)-40)-20)+6*sin(Y/7)-0.15*(Y-0.32*H))),2),160,0)+if(lt(abs(X-(0.25*W+0.1*Y+1.5*(abs(mod(Y,60)-30)-15)+4*sin(Y/5))),2),180,0)',format=rgb24,split[a][b];[a]gblur=sigma=12[glow];[b][glow]blend=all_mode=screen:all_opacity=0.5,format=rgb24,vignette=PI/5,noise=alls=3:allf=t"
+    description: 'Electrify an image with electric-blue arcs and glow',
+    filter: "format=rgb24,eq=contrast=1.3:brightness=-0.1:saturation=0.5,colorbalance=rs=-0.3:gs=-0.1:bs=0.55,split[a][b];[a]format=gray,noise=alls=40:allf=t+u,edgedetect=low=0.03:high=0.1,gblur=sigma=1.0,colorchannelmixer=rr=0:gg=0.35:bb=1,format=rgb24[edge];[b]format=rgb24[base];[base][edge]blend=all_mode=screen:all_opacity=0.8,format=rgb24,split[c][d];[c]gblur=sigma=14[glow];[d][glow]blend=all_mode=screen:all_opacity=0.5,format=rgb24,vignette=PI/5,noise=alls=2:allf=t"
   }
 ];
 

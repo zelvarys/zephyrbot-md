@@ -252,9 +252,8 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] fire
 - [x] glitch
 - [x] impressive
-- [x] leaves
-- [x] light
 - [x] matrix
+- [x] light
 - [x] metallic
 - [x] neont
 - [x] purplet
