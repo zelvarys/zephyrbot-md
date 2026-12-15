@@ -3,7 +3,7 @@
 
 const MENU_ORDER = {
   '1917': 1,
-  'ownerstatus': 26,
+  'ownerstatus': 27,
   'addnote': 1,
   'advice': 1,
   'anagram': 1,
@@ -65,7 +65,7 @@ const MENU_ORDER = {
   'numguess': 5,
   'pinterest': 5,
   'antilink': 6,
-  'autostatus': 27,
+  'autostatus': 26,
   'buy': 6,
   'delgpp': 6,
   'delvar': 6,
