@@ -14,6 +14,28 @@ interface Effect {
   filter: string;
 }
 
+function buildHackerFilter(): string {
+  const font = '/system/fonts/DroidSansMono.ttf';
+  const patterns = [
+    '01001010 11010011 10100101 01101010 00110111 10010110 01001101 11001010 00110111 10010110 01001101 11001010 0011',
+    '0x1A 0xF3 0x7C 0x02 0xB8 0x4E 0x9A 0x11 0xC7 0x6D 0x05 0xE2 0x33 0x8F 0x70 0xA4 0x2B 0xD9 0x60 0x17',
+    '1010 0110 1101 0010 0101 1011 1110 0001 0111 1000 0010 1101 1011 0100 1110 0011 0101 1010 0111 1100 0010',
+    '01101001 01101110 01110100 01100101 01110010 01110000 01101111 01101100 01100001 01110100 01100101 00100000'
+  ];
+  const lines: string[] = [];
+
+  for (let i = 0; i < 16; i++) {
+    const text = patterns[i % patterns.length];
+    const y = 10 + i * 44;
+    const x = i % 2 === 0 ? 10 : 50;
+    lines.push(
+      `drawtext=fontfile=${font}:text='${text}':fontcolor=0x00FF00@0.42:fontsize=18:x=${x}:y=${y}`
+    );
+  }
+
+  return `hue=s=0,colorchannelmixer=rr=0.05:gg=1:bb=0.05,eq=contrast=1.12:brightness=0.02,${lines.join(',')},format=rgb24`;
+}
+
 const EFFECTS: Effect[] = [
   {
     name: '1917',
@@ -32,8 +54,8 @@ const EFFECTS: Effect[] = [
   },
   {
     name: 'hacker',
-    description: 'Overlay faint green hacker codes on an image',
-    filter: "colorchannelmixer=rr=0.75:rg=0.1:rb=0.05:gr=0.2:gg=1.0:gb=0.15:br=0.05:bg=0.1:bb=0.75,eq=contrast=1.05:brightness=0.03,drawgrid=w=iw:h=3:t=1:c=black@0.12,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='01001010 11010011 10100101 01101010':fontcolor=0x00FF00@0.35:fontsize=22:x=24:y=30,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='1010 0110 1101 0010 0101 1011':fontcolor=0x00FF00@0.3:fontsize=18:x=w-tw-24:y=30,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='0x1A 0xF3 0x7C 0x02 0xB8':fontcolor=0x00FF00@0.32:fontsize=20:x=40:y=h*0.72,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='01101001 01101110 01110100 01100101 01110010':fontcolor=0x00FF00@0.28:fontsize=16:x=w*0.52:y=h*0.42,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='0xB4 0x7E 0x21 0x9C 0x5A 0x0F':fontcolor=0x00FF00@0.3:fontsize=18:x=w*0.18:y=h-42,drawtext=fontfile=/system/fonts/DroidSansMono.ttf:text='11001010 00110111 10010110 01001101':fontcolor=0x00FF00@0.28:fontsize=16:x=w*0.08:y=h*0.45,format=rgb24,noise=alls=2:allf=t"
+    description: 'Give an image a green hacker-code look',
+    filter: buildHackerFilter()
   },
   {
     name: 'fire',
@@ -52,8 +74,8 @@ const EFFECTS: Effect[] = [
   },
   {
     name: 'matrix',
-    description: 'Apply a faint green scanline filter to an image',
-    filter: "hue=s=0,colorchannelmixer=rr=0.05:gg=1:bb=0.05,eq=contrast=1.1:brightness=0.02,drawgrid=w=iw:h=3:t=1:c=black@0.12,format=rgb24"
+    description: 'Give an image a green matrix-style look',
+    filter: "hue=s=0,colorchannelmixer=rr=0.05:gg=1:bb=0.05,eq=contrast=1.1:brightness=0.02,drawgrid=w=iw:h=4:t=1:c=green@0.3,format=rgb24"
   },
   {
     name: 'light',
@@ -67,8 +89,8 @@ const EFFECTS: Effect[] = [
   },
   {
     name: 'neont',
-    description: 'Make the original colors glow with a neon bloom',
-    filter: "eq=contrast=1.2:brightness=0.02,unsharp=7:7:1.2,split[a][b];[a]gblur=sigma=26[glow];[b][glow]blend=all_mode=screen:all_opacity=0.65,format=rgb24,vignette=PI/5,noise=alls=2:allf=t"
+    description: 'Give an image a neon glow',
+    filter: "format=rgb24,eq=contrast=1.15:brightness=0.02,unsharp=7:7:1.2,split[a][b];[a]format=rgb24,gblur=sigma=26[glow];[b]format=rgb24[base];[base][glow]blend=all_mode=screen:all_opacity=0.6,format=rgb24,vignette=PI/6"
   },
   {
     name: 'purplet',
@@ -82,8 +104,8 @@ const EFFECTS: Effect[] = [
   },
   {
     name: 'thunder',
-    description: 'Electrify an image with electric-blue arcs and glow',
-    filter: "format=rgb24,eq=contrast=1.3:brightness=-0.1:saturation=0.5,colorbalance=rs=-0.3:gs=-0.1:bs=0.55,split[a][b];[a]format=gray,noise=alls=40:allf=t+u,edgedetect=low=0.03:high=0.1,gblur=sigma=1.0,colorchannelmixer=rr=0:gg=0.35:bb=1,format=rgb24[edge];[b]format=rgb24[base];[base][edge]blend=all_mode=screen:all_opacity=0.8,format=rgb24,split[c][d];[c]gblur=sigma=14[glow];[d][glow]blend=all_mode=screen:all_opacity=0.5,format=rgb24,vignette=PI/5,noise=alls=2:allf=t"
+    description: 'Give an image an electric-blue thunder effect',
+    filter: "format=rgb24,eq=contrast=1.25:brightness=-0.08:saturation=0.4,colorbalance=rs=-0.35:gs=-0.15:bs=0.65,split[a][b];[a]format=gray,noise=alls=50:allf=t+u,edgedetect=low=0.02:high=0.08,gblur=sigma=1.0,colorchannelmixer=rr=0:gg=0.35:bb=1,format=rgb24[edge];[b]format=rgb24[base];[base][edge]blend=all_mode=screen:all_opacity=0.9,format=rgb24,split[c][d];[c]format=rgb24,gblur=sigma=14[glow];[d]format=rgb24[base2];[base2][glow]blend=all_mode=screen:all_opacity=0.6,format=rgb24,vignette=PI/5"
   }
 ];
 
