@@ -17,7 +17,7 @@ module.exports = [
     name: 'compress',
     category: 'Tools',
     description: 'Compress media to save space',
-    usage: 'compress (reply to media)',
+    usage: 'compress (reply)',
     order: 2,
     handler: ({ sock, msg, sender }) =>
       compressCmd.handle(sock, msg, sender)

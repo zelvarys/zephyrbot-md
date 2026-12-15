@@ -16,7 +16,7 @@ async function handle(sock, msg, sender) {
 
   if (!hasMedia) {
     return sock.sendMessage(sender, {
-      text: replies.missingInput('compress (reply to an image or video)', config.prefix, {
+      text: replies.missingInput('compress (reply)', config.prefix, {
         command: 'compress',
         description: 'Shrinks an image or video by 50–80%.'
       })
