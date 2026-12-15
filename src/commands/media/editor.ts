@@ -101,7 +101,7 @@ function createHandler(effect: Effect) {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.missingInput(`${effect.name} (reply)`, config.prefix)
+        replies.missingInput(`${effect.name} (reply an image)`, config.prefix)
       );
     }
 
@@ -135,7 +135,7 @@ const commands: CommandDefinition[] = EFFECTS.map((effect, index) => ({
   name: effect.name,
   category: 'Media Editor',
   description: effect.description,
-  usage: `${effect.name} (reply)`,
+  usage: `${effect.name} (reply an image)`,
   order: 10 + index,
   handler: createHandler(effect)
 }));
