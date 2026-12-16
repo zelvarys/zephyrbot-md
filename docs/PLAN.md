@@ -12,7 +12,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - Phase 3: complete.
 - Phase 4: complete.
 - Phase 5: complete.
-- Command coverage: 225 commands registered.
+- Command coverage: 223 commands registered.
 
 ## Goals
 
@@ -39,7 +39,7 @@ full planned menu, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- 225 registered commands across 13 menu categories.
+- 223 registered commands across 13 menu categories.
 - Source is a deliberate hybrid: newer feature modules are TypeScript, while
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
@@ -116,7 +116,7 @@ bot owner, sudo users, or the group creator.
 - Generated files: JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts, collage, PDF,
   Word, Excel, HTML-to-image, scan, table, diary, document.
 - ffmpeg-based media presets such as glitch, fire, matrix, metallic,
-  neon, purple, snow, thunder, and more.
+  neon, purple, snow, and more.
 
 ### Phase 5 - Games expansion
 
