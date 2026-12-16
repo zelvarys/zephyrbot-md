@@ -220,7 +220,8 @@ ${feedbackText}`;
   }
 
   await sock.sendMessage(sender, {
-    text: 'Thank you for your feedback! It has been delivered to the developer team.'
+    text: '✓ Thank you for your feedback! It has been delivered to the developer team.',
+    raw: true
   }, { quoted: msg });
 }
 
