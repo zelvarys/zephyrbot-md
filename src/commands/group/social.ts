@@ -509,17 +509,14 @@ const scanurlCommand: CommandDefinition = {
       }
 
       const lines = [
-        '*URL scan*',
-        `Status: ${response.status}`,
-        `Final URL: ${response.url || raw}`,
-        `Content type: ${response.headers.get('content-type') || 'Unknown'}`,
-        `Server: ${response.headers.get('server') || 'Unknown'}`,
+        `*Status:* ${response.status}`,
+        `*Final URL:* ${response.url || raw}`,
+        `*Content type:* ${response.headers.get('content-type') || 'Unknown'}`,
+        `*Server:* ${response.headers.get('server') || 'Unknown'}`,
         '',
         flags.length > 0
-          ? `Warnings:\n• ${flags.join('\n• ')}`
-          : 'Warnings: none obvious.',
-        '',
-        '_This is a basic check, not a full security scan._'
+          ? `*Warnings:*\n• ${flags.join('\n• ')}`
+          : '*Warnings:* none obvious.'
       ];
 
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, lines.join('\n'));
