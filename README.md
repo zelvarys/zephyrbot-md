@@ -26,7 +26,7 @@ document generation, media editing, group moderation, and everyday utilities.
   moderation, member management, and group tools.
 - **Owner and bot controls:** mode, sudo, permits, bans, broadcast, reactions,
   reload, shell, update, and shutdown.
-- **General, search, and tools:** notes, AFK, profile pictures, quotes, URL
+- **General, search, and tools:** notes, AFK, profile pictures, reposting, URL
   tools, encoding, decoding, hashing, passwords, translation, text-to-speech, weather,
   dictionary, anime search, QR codes, and stickers.
 
@@ -129,7 +129,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**220 commands** across the categories below.
+**219 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
@@ -141,7 +141,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Adventure | 33 |
 | Fun | 13 |
 | Games | 15 |
-| General | 24 |
+| General | 23 |
 | Media Editor | 9 |
 | Owner | 30 |
 | Search | 4 |

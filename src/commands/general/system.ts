@@ -39,7 +39,7 @@ const gcstatusCommand: CommandDefinition = {
       `*Description:* ${(metadata.desc || 'None').slice(0, 500)}`
     ];
 
-    return replies.reply(sock, msg, sender, `*GROUP STATUS*\n${lines.join('\n')}`);
+    return replies.reply(sock, msg, sender, lines.join('\n'));
   }
 };
 

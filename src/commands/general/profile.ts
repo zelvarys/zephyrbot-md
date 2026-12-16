@@ -27,7 +27,7 @@ const getppCommand: CommandDefinition = {
   name: 'getpp',
   category: 'General',
   description: "Get a user's profile picture",
-  usage: 'getpp (reply to a member)',
+  usage: 'getpp (reply)',
   order: 33,
   handler: async ({ sock, msg, sender }: CommandContext) => {
     const target = getContextInfo(msg)?.participant;
@@ -37,7 +37,7 @@ const getppCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('getpp (reply to a member)', config.prefix)
+        replies.missingInput('getpp (reply)', config.prefix)
       );
     }
 

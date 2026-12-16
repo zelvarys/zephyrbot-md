@@ -221,7 +221,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] menu
 - [x] owner
 - [x] ping
-- [x] quoted
 - [x] repost
 - [x] scanurl
 - [x] screenshot

@@ -5,47 +5,11 @@ const replies = require('../../utils/replyHelpers');
 const { getQuotedMessage } = require('../../utils/messageHelpers');
 const { getCaption, downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 
-const quotedCommand: CommandDefinition = {
-  name: 'quoted',
-  category: 'General',
-  description: 'Show the text of a quoted message',
-  usage: 'quoted (reply to a message)',
-  order: 37,
-  handler: async ({ sock, msg, sender }: CommandContext) => {
-    const quoted = getQuotedMessage(msg);
-
-    if (!quoted) {
-      return replies.reply(
-        sock,
-        msg,
-        sender,
-        replies.missingInput('quoted (reply to a message)', config.prefix)
-      );
-    }
-
-    const text =
-      quoted.conversation ||
-      quoted.extendedTextMessage?.text ||
-      getCaption(quoted);
-
-    if (!text) {
-      return replies.reply(sock, msg, sender, 'The quoted message has no text.');
-    }
-
-    const block = text
-      .split('\n')
-      .map((line: string) => `> ${line}`)
-      .join('\n');
-
-    return replies.reply(sock, msg, sender, block);
-  }
-};
-
 const repostCommand: CommandDefinition = {
   name: 'repost',
   category: 'General',
   description: 'Repost the replied message',
-  usage: 'repost (reply to a message)',
+  usage: 'repost (reply)',
   order: 38,
   handler: async ({ sock, msg, sender }: CommandContext) => {
     const quoted = getQuotedMessage(msg);
@@ -55,7 +19,7 @@ const repostCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('repost (reply to a message)', config.prefix)
+        replies.missingInput('repost (reply)', config.prefix)
       );
     }
 
@@ -71,7 +35,7 @@ const repostCommand: CommandDefinition = {
         return replies.reply(sock, msg, sender, replies.unavailable());
       }
 
-      return replies.reply(sock, msg, sender, text);
+      return replies.rawReply(sock, msg, sender, text);
     }
 
     try {
@@ -90,7 +54,7 @@ const repostCommand: CommandDefinition = {
 
       if (media.caption) payload.caption = media.caption;
 
-      return await sock.sendMessage(sender, payload, { quoted: msg });
+      return await sock.sendMessage(sender, { ...payload, raw: true }, { quoted: msg });
     } catch (err) {
       return replies.reply(sock, msg, sender, replies.unavailable());
     }
@@ -189,4 +153,4 @@ const urlCommand: CommandDefinition = {
   }
 };
 
-module.exports = [quotedCommand, repostCommand, urlCommand];
+module.exports = [repostCommand, urlCommand];

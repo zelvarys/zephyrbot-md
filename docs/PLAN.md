@@ -12,7 +12,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - Phase 3: complete.
 - Phase 4: complete.
 - Phase 5: complete.
-- Command coverage: 220 commands registered.
+- Command coverage: 219 commands registered.
 
 ## Goals
 
@@ -39,7 +39,7 @@ full planned menu, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- 220 registered commands across 13 menu categories.
+- 219 registered commands across 13 menu categories.
 - Source is a deliberate hybrid: newer feature modules are TypeScript, while
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
@@ -81,7 +81,7 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 
 ### Phase 1 - General, Tools, Search, Fun, AI, core Media
 
-- Notes, AFK, profile pictures, quoted/repost, runtime, uptime, URL tools.
+- Notes, AFK, profile pictures, repost, runtime, uptime, URL tools.
 - Encoding, hashing, morse, passwords, translation, IP and location helpers.
 - Wiki, dictionary, weather, anime search.
 - Fun responses, quotes, jokes, facts, compliments, roasts, ship.

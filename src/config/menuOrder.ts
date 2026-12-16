@@ -149,7 +149,6 @@ const MENU_ORDER = {
   'hidetag': 15,
   'html2img': 15,
   'hunt': 15,
-  'quoted': 15,
   'comcpp': 16,
   'del': 14,
   'demote': 16,
