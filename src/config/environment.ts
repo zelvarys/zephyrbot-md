@@ -42,11 +42,6 @@ if (!Number.isInteger(dailyAiLimit) || dailyAiLimit < 1) {
 module.exports = {
   ownerNumber: process.env.OWNER_NUMBER,
   ownerLid: process.env.OWNER_LID,
-  ownerName: process.env.OWNER_NAME,
-  ownerNickname: process.env.OWNER_NICKNAME,
-  ownerEmail: process.env.OWNER_EMAIL,
-  ownerGithub: process.env.OWNER_GITHUB,
-  ownerCountry: process.env.OWNER_COUNTRY,
   botName: process.env.BOT_NAME,
   botNumber: process.env.BOT_NUMBER,
   botVersion: process.env.BOT_VERSION,

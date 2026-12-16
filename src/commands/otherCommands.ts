@@ -144,42 +144,44 @@ async function stats(sock, sender) {
   });
 }
 
-async function ownerInfo(sock, msg, sender) {
-  const body = [
-    '*CAREER*',
-    '• Backend Developer',
-    '• Machine Learning Enthusiast',
-    '• Bot Developer',
-    '• Automation Expert',
-    '',
-    '*SKILLS*',
-    '• JavaScript/Node.js',
-    '• Python',
-    '• Machine Learning',
-    '• API Development',
-    '• Database Management'
-  ].join('\n');
+const OWNER_PROFILE = {
+  name: 'Osasan Olusola',
+  nickname: 'Incognito',
+  email: 'me.zelvarys@gmail.com',
+  github: 'github.com/zelvarys'
+};
 
+async function ownerInfo(sock, msg, sender) {
   const phone = config.ownerNumber
     ? `+${String(config.ownerNumber).replace(/\D/g, '')}`
-    : undefined;
+    : '';
 
-  const text = formatter.panel('owner', {
-    label: 'INFO',
-    fields: {
-      Name: config.ownerName,
-      Nickname: config.ownerNickname,
-      Phone: phone,
-      Country: config.ownerCountry,
-      WhatsApp: phone,
-      Email: config.ownerEmail,
-      Github: config.ownerGithub
-    },
-    body,
-    description: 'Developer contact information.'
-  });
+  const text = [
+    formatter.title('owner'),
+    '',
+    `*Name:* ${OWNER_PROFILE.name}`,
+    `*Nickname:* ${OWNER_PROFILE.nickname}`,
+    `*WhatsApp:* ${phone}`,
+    `*Email:* ${OWNER_PROFILE.email}`,
+    `*Github:* ${OWNER_PROFILE.github}`,
+    '',
+    '┌─ *Career*─>',
+    '│• Backend Developer',
+    '│• Machine Learning Enthusiast',
+    '│• Bot Developer',
+    '│• Automation Expert',
+    '│• Cloud Engineer (pending..)',
+    '└─────────────>',
+    '┌─ *Skills* ─>',
+    '│• JavaScript/Node.js',
+    '│• Python',
+    '│• Machine Learning',
+    '│• API Development',
+    '│• Database Management',
+    '└─────────────>'
+  ].join('\n');
 
-  await sock.sendMessage(sender, { text }, { quoted: msg });
+  await sock.sendMessage(sender, { text, raw: true }, { quoted: msg });
 }
 
 module.exports = {
