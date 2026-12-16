@@ -14,7 +14,7 @@ module.exports = [
   },
   {
     name: 'register',
-    category: 'General',
+    category: 'Adventure',
     description: 'Register a username',
     usage: 'register <username>',
     order: 4,

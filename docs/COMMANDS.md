@@ -154,6 +154,7 @@ link.
 - [x] petstore
 - [x] profile
 - [x] rank
+- [x] register
 - [x] roulette
 - [x] sell
 - [x] shop
@@ -221,7 +222,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] owner
 - [x] ping
 - [x] quoted
-- [x] register
 - [x] repost
 - [x] scanurl
 - [x] screenshot

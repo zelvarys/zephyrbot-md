@@ -138,10 +138,10 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Bot | 14 |
 | Document | 20 |
 | Downloader | 15 |
-| Adventure | 32 |
+| Adventure | 33 |
 | Fun | 13 |
 | Games | 15 |
-| General | 25 |
+| General | 24 |
 | Media Editor | 9 |
 | Owner | 30 |
 | Search | 4 |
