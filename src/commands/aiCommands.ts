@@ -119,7 +119,8 @@ async function summary(sock, msg, sender, userJid, args) {
     }
 
     await sock.sendMessage(sender, {
-      text: `Here is a summary of the last ${messages.length} messages:\n\n${summaryText}`
+      text: `Here is a summary of the last ${messages.length} messages:\n\n${summaryText}`,
+      raw: true
     }, { quoted: msg });
   } catch (err) {
     console.error('Summary command error:', (err as Error).message);
