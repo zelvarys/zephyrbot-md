@@ -87,7 +87,7 @@ const getnoteCommand: CommandDefinition = {
       return replies.reply(sock, msg, sender, replies.invalidInput(`There is no note named ${name}.`));
     }
 
-    return replies.rawReply(sock, msg, sender, `*Note: ${note.name}*\n${note.text}`);
+    return replies.rawReply(sock, msg, sender, `*Note: ${note.name}*\n\n${note.text}`);
   }
 };
 
@@ -145,7 +145,7 @@ const listnoteCommand: CommandDefinition = {
     }
 
     const visible = names.slice(0, 50);
-    const lines = [`*Notes (${names.length})*`, ...visible.map((name: string) => `- ${name}`)];
+    const lines = [`*Notes (${names.length})*`, '', ...visible.map((name: string) => `- ${name}`)];
 
     if (names.length > visible.length) {
       lines.push(`...and ${names.length - visible.length} more.`);
