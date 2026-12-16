@@ -13,7 +13,6 @@ const MENU_ORDER = {
   'codex': 1,
   'define': 1,
   'getfile': 1,
-  'afk': 2,
   'allgroups': 1,
   'groups': 2,
   'animesearch': 2,

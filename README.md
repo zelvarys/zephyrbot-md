@@ -26,7 +26,7 @@ document generation, media editing, group moderation, and everyday utilities.
   moderation, member management, and group tools.
 - **Owner and bot controls:** mode, sudo, permits, bans, broadcast, reactions,
   reload, shell, update, and shutdown.
-- **General, search, and tools:** notes, AFK, profile pictures, reposting, URL
+- **General, search, and tools:** notes, profile pictures, reposting, URL
   tools, encoding, decoding, hashing, passwords, translation, text-to-speech, weather,
   dictionary, anime search, QR codes, and stickers.
 
@@ -128,7 +128,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**219 commands** across the categories below.
+**218 commands** across the categories below.
 
 | Category | Count |
 | --- | ---: |
@@ -140,7 +140,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Adventure | 33 |
 | Fun | 13 |
 | Games | 15 |
-| General | 23 |
+| General | 22 |
 | Media Editor | 9 |
 | Owner | 30 |
 | Search | 4 |
@@ -157,7 +157,7 @@ Runtime state lives in `data/` and is gitignored:
   reactions, flags, bans, and permits
 - `group_settings.json` - per-group toggles, welcome/goodbye text, and
   moderation settings
-- `notes.json`, `afk.json` - notes and AFK status
+- `notes.json` - notes
 - `diary/` - generated diary entries
 
 Content that ships with the bot lives in `content/` and is committed:
