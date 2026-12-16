@@ -145,7 +145,7 @@ const urlCommand: CommandDefinition = {
         }
 
         const direct = String(uploaded).replace('https://tmpfiles.org/', 'https://tmpfiles.org/dl/');
-        return replies.reply(sock, msg, sender, `*Uploaded*\n${direct}`);
+        return replies.rawReply(sock, msg, sender, direct);
       } catch (err) {
         return replies.reply(sock, msg, sender, replies.unavailable());
       }
@@ -182,7 +182,7 @@ const urlCommand: CommandDefinition = {
         return replies.reply(sock, msg, sender, replies.unavailable());
       }
 
-      return replies.reply(sock, msg, sender, `*Short URL*\n${short}`);
+      return replies.rawReply(sock, msg, sender, short);
     } catch (err) {
       return replies.reply(sock, msg, sender, replies.unavailable());
     }

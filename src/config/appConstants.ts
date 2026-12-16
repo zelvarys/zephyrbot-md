@@ -85,7 +85,7 @@ const commandReactions = {
   crypto: '🔍',
   flag: '🔍',
   getpp: '🔍',
-  url: '🔍'
+  url: '⏳️'
 };
 
 const categoryReactions = {
