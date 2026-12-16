@@ -9,8 +9,8 @@ const { getQuotedText } = require('../../utils/messageHelpers');
 const NAME_PATTERN = /^[a-z0-9_-]{1,30}$/i;
 const MAX_TEXT = 2000;
 
-function normalizeName(value: string): string {
-  return (value || '').trim().toLowerCase();
+function cleanName(value: string): string {
+  return (value || '').trim();
 }
 
 const addnoteCommand: CommandDefinition = {
@@ -20,7 +20,7 @@ const addnoteCommand: CommandDefinition = {
   usage: 'addnote <name> <text>',
   order: 40,
   handler: async ({ sock, msg, sender, userJid, args }: CommandContext) => {
-    const name = normalizeName(args[0]);
+    const name = cleanName(args[0]);
 
     if (!NAME_PATTERN.test(name)) {
       return replies.reply(
@@ -51,12 +51,14 @@ const addnoteCommand: CommandDefinition = {
       );
     }
 
-    const existed = notes.add(sender, name, text, userJid);
-    return replies.reply(
+    const saved = notes.add(sender, name, text, userJid);
+    return replies.rawReply(
       sock,
       msg,
       sender,
-      existed ? `Note *${name}* updated.` : `Note *${name}* saved.`
+      saved.existed
+        ? `✓ Note *${saved.name}* updated.`
+        : `✓ Note *${saved.name}* saved.`
     );
   }
 };
@@ -68,7 +70,7 @@ const getnoteCommand: CommandDefinition = {
   usage: 'getnote <name>',
   order: 41,
   handler: async ({ sock, msg, sender, args }: CommandContext) => {
-    const name = normalizeName(args[0]);
+    const name = cleanName(args[0]);
 
     if (!name) {
       return replies.reply(
@@ -85,7 +87,7 @@ const getnoteCommand: CommandDefinition = {
       return replies.reply(sock, msg, sender, replies.invalidInput(`There is no note named ${name}.`));
     }
 
-    return replies.reply(sock, msg, sender, `*Note: ${name}*\n${note.text}`);
+    return replies.rawReply(sock, msg, sender, `*Note: ${note.name}*\n${note.text}`);
   }
 };
 
@@ -96,7 +98,7 @@ const delnoteCommand: CommandDefinition = {
   usage: 'delnote <name>',
   order: 42,
   handler: async ({ sock, msg, sender, userJid, args, isGroup }: CommandContext) => {
-    const name = normalizeName(args[0]);
+    const name = cleanName(args[0]);
 
     if (!name) {
       return replies.reply(
@@ -125,8 +127,8 @@ const delnoteCommand: CommandDefinition = {
       );
     }
 
-    notes.remove(sender, name);
-    return replies.reply(sock, msg, sender, `Note *${name}* deleted.`);
+    notes.remove(sender, note.name);
+    return replies.rawReply(sock, msg, sender, `✓ Note *${note.name}* deleted.`);
   }
 };
 
@@ -149,7 +151,7 @@ const listnoteCommand: CommandDefinition = {
       lines.push(`...and ${names.length - visible.length} more.`);
     }
 
-    return replies.reply(sock, msg, sender, lines.join('\n'));
+    return replies.rawReply(sock, msg, sender, lines.join('\n'));
   }
 };
 

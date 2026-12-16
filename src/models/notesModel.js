@@ -20,30 +20,41 @@ function getChatNotes(chatJid) {
   return global.notes[chatJid];
 }
 
+function findKey(chatJid, name) {
+  const target = String(name || '').trim().toLowerCase();
+  if (!target) return null;
+
+  const notes = getChatNotes(chatJid);
+  return Object.keys(notes).find((key) => key.toLowerCase() === target) || null;
+}
+
 function add(chatJid, name, text, author) {
   const notes = getChatNotes(chatJid);
-  const existed = Boolean(notes[name]);
+  const key = findKey(chatJid, name) || name;
+  const existed = Boolean(notes[key]);
 
-  notes[name] = {
+  notes[key] = {
     text,
     author,
     updatedAt: new Date().toISOString()
   };
 
   saveAll();
-  return existed;
+  return { existed, name: key };
 }
 
 function get(chatJid, name) {
-  return getChatNotes(chatJid)[name] || null;
+  const key = findKey(chatJid, name);
+  if (!key) return null;
+
+  return { name: key, ...getChatNotes(chatJid)[key] };
 }
 
 function remove(chatJid, name) {
-  const notes = getChatNotes(chatJid);
+  const key = findKey(chatJid, name);
+  if (!key) return false;
 
-  if (!notes[name]) return false;
-
-  delete notes[name];
+  delete getChatNotes(chatJid)[key];
   saveAll();
   return true;
 }

@@ -286,7 +286,7 @@ async function listPresence(ctx: CommandContext, online: boolean) {
       return `• @${groupHelpers.jidToNumber(jid)}`;
     });
 
-    let text = `*${online ? 'Online' : 'Offline'} members* (${matches.length})\n${rows.join('\n')}`;
+    let text = `*${online ? 'Online' : 'Offline'} members* (${matches.length})\n\n${rows.join('\n')}`;
 
     if (matches.length > 60) {
       text += `\n…and ${matches.length - 60} more.`;
@@ -296,7 +296,7 @@ async function listPresence(ctx: CommandContext, online: boolean) {
 
     return ctx.sock.sendMessage(
       ctx.sender,
-      { text, mentions },
+      { text, mentions, raw: true },
       { quoted: ctx.msg }
     );
   } catch (err) {
@@ -384,7 +384,7 @@ const transcribeCommand: CommandDefinition = {
   name: 'transcribe',
   category: 'General',
   description: 'Transcribe a replied audio or video message',
-  usage: 'transcribe (reply to audio/video)',
+  usage: 'transcribe (reply)',
   order: 41,
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
@@ -394,9 +394,7 @@ const transcribeCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.missingInput('transcribe', config.prefix, {
-          body: 'Reply to the audio or video message you want to transcribe.'
-        })
+        replies.missingInput('transcribe (reply)', config.prefix)
       );
     }
 
@@ -519,7 +517,7 @@ const scanurlCommand: CommandDefinition = {
           : '*Warnings:* none obvious.'
       ];
 
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, lines.join('\n'));
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, lines.join('\n'));
     } catch (err) {
       return failed(ctx, 'I could not reach that URL.');
     } finally {
