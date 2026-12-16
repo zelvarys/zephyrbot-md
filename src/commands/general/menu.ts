@@ -18,14 +18,15 @@ module.exports = {
         return await sock.sendMessage(sender, {
           image,
           mimetype: 'image/jpeg',
-          caption: text
+          caption: text,
+          raw: true
         }, { quoted: msg });
       }
     } catch (err) {
       // Fall back to the text menu if the image cannot be sent.
     }
 
-    return sock.sendMessage(sender, { text }, { quoted: msg });
+    return sock.sendMessage(sender, { text, raw: true }, { quoted: msg });
   }
 };
 

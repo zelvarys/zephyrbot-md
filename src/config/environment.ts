@@ -46,7 +46,6 @@ module.exports = {
   botNumber: process.env.BOT_NUMBER,
   botVersion: process.env.BOT_VERSION,
   botRepositoryUrl: process.env.BOT_REPOSITORY_URL,
-  botHost: process.env.BOT_HOST || '',
   prefix: process.env.BOT_PREFIX,
   geminiApiKeys,
   dailyAiLimit,

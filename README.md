@@ -69,7 +69,6 @@ Copy `.env.example` to `.env` and fill in:
 - `BOT_NAME` - bot display name
 - `BOT_NUMBER` - bot phone number used for pairing
 - `BOT_PREFIX` - command prefix, usually `/`
-- `BOT_HOST` - optional menu host label
 - `DEVELOPERS` - comma-separated names for the menu's Developers section
 - `GEMINI_API_KEY_1` through `_5` - at least one is required
 - `DAILY_AI_LIMIT` - max AI requests per user per day

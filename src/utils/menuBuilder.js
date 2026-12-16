@@ -1,7 +1,8 @@
 const fs = require('fs');
-const os = require('os');
 const config = require('../config');
 const registry = require('../core/commandRegistry');
+
+const MENU_DEVELOPER = 'I\u0336n\u0336c\u0336o\u0336g\u0336n\u0336i\u0336t\u0336o\u0336\u30b7\ufe0e\uaa04\ufe0e';
 
 function toGigabytes(bytes) {
   return (bytes / (1024 ** 3)).toFixed(1);
@@ -45,15 +46,6 @@ function getUptime() {
   return formatUptimeDetailed(process.uptime() * 1000);
 }
 
-function getHost() {
-  if (config.botHost) return config.botHost;
-
-  const termuxPrefix = process.env.PREFIX || '';
-  if (termuxPrefix.includes('com.termux')) return 'Termux';
-
-  return os.hostname() || 'Termux';
-}
-
 function buildSection(title, lines) {
   return [
     `╔═══〔 ✰ *${title}* ✰ 〕═══❒`,
@@ -66,7 +58,7 @@ function buildSection(title, lines) {
 
 function buildHeader(commandCount) {
   return buildSection(`${config.botName} MD`, [
-    `║│ ✰ *Host:* ${getHost()}`,
+    `║│ ✰ *Developer:*  ${MENU_DEVELOPER}`,
     `║│ ✰ *Mode:* ${String(global.botMode || 'public').toUpperCase()}`,
     `║│ ✰ *Prefix:* ${config.prefix}`,
     `║│ ✰ *Commands:* ${commandCount}`,
@@ -106,7 +98,6 @@ function buildMenu() {
 
 module.exports = {
   buildMenu,
-  getHost,
   getUptime,
   formatStorage
 };
