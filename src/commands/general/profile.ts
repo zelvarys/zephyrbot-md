@@ -1,9 +1,10 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
+const pino = require('pino');
+const { downloadMediaMessage, downloadContentFromMessage } = require('@whiskeysockets/baileys');
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const { getContextInfo } = require('../../utils/targetHelpers');
-const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const {
   unwrapMessage,
   extractText,
@@ -60,6 +61,78 @@ const getppCommand: CommandDefinition = {
   }
 };
 
+function getViewOnceMedia(inner: any) {
+  if (inner?.imageMessage) return { type: 'image', content: inner.imageMessage };
+  if (inner?.videoMessage) return { type: 'video', content: inner.videoMessage };
+  if (inner?.audioMessage) return { type: 'audio', content: inner.audioMessage };
+  return null;
+}
+
+async function collectStream(stream: any): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+
+  for await (const chunk of stream) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+
+  return Buffer.concat(chunks);
+}
+
+async function downloadViewOnceBuffer(
+  sock: any,
+  msg: any,
+  raw: any,
+  media: any
+): Promise<Buffer | null> {
+  const contextInfo = getContextInfo(msg) || {};
+  const key = {
+    remoteJid: msg.key.remoteJid,
+    fromMe: false,
+    id: contextInfo.stanzaId,
+    participant: contextInfo.participant
+  };
+  const ctx: any = { logger: pino({ level: 'silent' }) };
+
+  if (typeof sock.updateMediaMessage === 'function') {
+    ctx.reuploadRequest = (message: any) => sock.updateMediaMessage(message);
+  }
+
+  const candidates = [
+    { key, message: raw },
+    { key, message: { [`${media.type}Message`]: media.content } }
+  ];
+  let lastError: any = null;
+
+  for (const candidate of candidates) {
+    try {
+      const buffer = typeof sock.downloadMediaMessage === 'function'
+        ? await sock.downloadMediaMessage(candidate, 'buffer', {}, ctx)
+        : await downloadMediaMessage(candidate, 'buffer', {}, ctx);
+
+      if (buffer?.length) return buffer;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  try {
+    const stream = typeof sock.downloadContentFromMessage === 'function'
+      ? await sock.downloadContentFromMessage(media.content, media.type, {})
+      : await downloadContentFromMessage(media.content, media.type, {});
+    const buffer = await collectStream(stream);
+
+    if (buffer.length) return buffer;
+  } catch (err) {
+    lastError = err;
+  }
+
+  if (lastError) {
+    console.error('View-once media download failed:', lastError?.message || lastError);
+  }
+
+  return null;
+}
+
 async function getViewOncePayload(sock: any, msg: any) {
   const raw = getRawQuotedMessage(msg);
 
@@ -69,34 +142,33 @@ async function getViewOncePayload(sock: any, msg: any) {
   }
 
   const inner = unwrapMessage(raw);
-  let media = null;
-
-  try {
-    media = await downloadQuotedMedia(sock, msg);
-  } catch (err) {
-    media = null;
-  }
+  const media = getViewOnceMedia(inner);
 
   if (media) {
-    const caption = media.caption || 'View-once media';
+    const buffer = await downloadViewOnceBuffer(sock, msg, raw, media);
 
-    if (media.type === 'image') return { payload: { image: media.buffer, caption } };
-    if (media.type === 'video') return { payload: { video: media.buffer, caption } };
-    if (media.type === 'audio') {
-      return {
-        payload: {
-          audio: media.buffer,
-          mimetype: media.quoted.audioMessage?.mimetype || 'audio/ogg; codecs=opus',
-          ptt: !!media.quoted.audioMessage?.ptt
-        }
-      };
+    if (!buffer) {
+      return { error: 'I could not download that view-once media.' };
     }
 
-    return { error: 'That view-once message type is not supported.' };
-  }
+    if (media.type === 'image' || media.type === 'video') {
+      const payload: any = {
+        [media.type]: buffer,
+        caption: media.content.caption || 'View-once media'
+      };
 
-  if (inner?.imageMessage || inner?.videoMessage || inner?.audioMessage) {
-    return { error: 'I could not download that view-once media.' };
+      if (media.content.mimetype) payload.mimetype = media.content.mimetype;
+
+      return { payload };
+    }
+
+    return {
+      payload: {
+        audio: buffer,
+        mimetype: media.content.mimetype || 'audio/ogg; codecs=opus',
+        ptt: media.content.ptt !== false
+      }
+    };
   }
 
   const text = extractText(inner);
@@ -109,7 +181,7 @@ const vvCommand: CommandDefinition = {
   name: 'vv',
   category: 'General',
   description: 'Reveal a view-once message',
-  usage: 'vv (reply to a view-once message)',
+  usage: 'vv (reply message)',
   order: 32,
   handler: async ({ sock, msg, sender }: CommandContext) => {
     const result = await getViewOncePayload(sock, msg);
@@ -119,7 +191,7 @@ const vvCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('vv (reply to a view-once message)', config.prefix)
+        replies.missingInput('vv (reply message)', config.prefix)
       );
     }
 
@@ -139,7 +211,7 @@ const vvpCommand: CommandDefinition = {
   name: 'vvp',
   category: 'General',
   description: 'Reveal a view-once message in private',
-  usage: 'vvp (reply to a view-once message)',
+  usage: 'vvp (reply message)',
   order: 35,
   handler: async ({ sock, msg, sender, userJid, isGroup }: CommandContext) => {
     const result = await getViewOncePayload(sock, msg);
@@ -149,7 +221,7 @@ const vvpCommand: CommandDefinition = {
         sock,
         msg,
         sender,
-        replies.missingInput('vvp (reply to a view-once message)', config.prefix)
+        replies.missingInput('vvp (reply message)', config.prefix)
       );
     }
 
