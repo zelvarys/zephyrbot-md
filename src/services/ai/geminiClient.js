@@ -23,9 +23,10 @@ const CHATBOT_MODELS = [
 function baseGenerationConfig(overrides = {}) {
   return {
     temperature: 0.7,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 4096,
     topP: 0.95,
     topK: 40,
+    thinkingConfig: { thinkingBudget: 0 },
     ...overrides
   };
 }
@@ -34,8 +35,7 @@ async function tryGenerate(apiKey, modelName, prompt, generationConfig) {
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
     model: modelName,
-    generationConfig,
-    thinkingConfig: { thinkingBudget: 0 }
+    generationConfig
   });
 
   const result = await model.generateContent(prompt);
@@ -45,10 +45,11 @@ async function tryGenerate(apiKey, modelName, prompt, generationConfig) {
 // Some model/config combinations reject thinkingConfig. Retrying without
 // it is cheaper than tracking which models currently support it.
 async function tryGenerateWithoutThinking(apiKey, modelName, prompt, generationConfig) {
+  const { thinkingConfig, ...configWithoutThinking } = generationConfig;
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
     model: modelName,
-    generationConfig
+    generationConfig: configWithoutThinking
   });
 
   const result = await model.generateContent(prompt);

@@ -45,14 +45,13 @@ async function handle(sock, msg, sender) {
 
     if (!mediaBuffer || !mediaBuffer.length) throw new Error('Empty media');
 
-    const stickerBuffer = await mediaProcessing.createSticker(mediaBuffer, !!isVideo);
+    const stickerBuffer = await mediaProcessing.createSticker(mediaBuffer, !!isVideo, {
+      packName: config.botName,
+      publisher: config.botName
+    });
 
     await sock.sendMessage(sender, {
-      sticker: stickerBuffer,
-      stickerMetadata: {
-        packName: config.botName,
-        packPublish: config.botName
-      }
+      sticker: stickerBuffer
     }, { quoted: msg });
   } catch (err) {
     console.error('Sticker command error:', (err as Error).message);

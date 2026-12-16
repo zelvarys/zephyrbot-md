@@ -14,9 +14,119 @@ function ensureTemp() {
   if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR, { recursive: true });
 }
 
+function buildStickerExif(packName, publisher) {
+  const data = Buffer.from(JSON.stringify({
+    'sticker-pack-id': 'com.zephyrbot.stickers',
+    'sticker-pack-name': packName,
+    'sticker-pack-publisher': publisher,
+    emojis: []
+  }), 'utf8');
+
+  const exif = Buffer.from([
+    0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00,
+    0x01, 0x00, 0x41, 0x57, 0x07, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x16, 0x00, 0x00, 0x00
+  ]);
+
+  exif.writeUInt32LE(data.length, 14);
+  return Buffer.concat([exif, data]);
+}
+
+function webpCanvasSize(chunk, fourcc) {
+  const payload = 8;
+
+  if (fourcc === 'VP8 ') {
+    if (chunk.length < payload + 10) return null;
+    if (chunk[payload + 3] !== 0x9d || chunk[payload + 4] !== 0x01 || chunk[payload + 5] !== 0x2a) {
+      return null;
+    }
+    return {
+      width: chunk.readUInt16LE(payload + 6) & 0x3fff,
+      height: chunk.readUInt16LE(payload + 8) & 0x3fff
+    };
+  }
+
+  if (fourcc === 'VP8L') {
+    if (chunk.length < payload + 5 || chunk[payload] !== 0x2f) return null;
+    const bits = chunk.readUInt32LE(payload + 1);
+    return {
+      width: (bits & 0x3fff) + 1,
+      height: ((bits >> 14) & 0x3fff) + 1
+    };
+  }
+
+  return null;
+}
+
+function addStickerMetadata(buffer, metadata = {}) {
+  const packName = String(metadata.packName || '').trim();
+  if (!packName) return buffer;
+  if (
+    buffer.length < 12 ||
+    buffer.toString('ascii', 0, 4) !== 'RIFF' ||
+    buffer.toString('ascii', 8, 12) !== 'WEBP'
+  ) {
+    return buffer;
+  }
+
+  const chunks = [];
+  let offset = 12;
+
+  while (offset + 8 <= buffer.length) {
+    const fourcc = buffer.toString('ascii', offset, offset + 4);
+    const size = buffer.readUInt32LE(offset + 4);
+    const end = offset + 8 + size + (size % 2);
+    if (end > buffer.length) return buffer;
+    chunks.push({ fourcc, data: buffer.subarray(offset, end) });
+    offset = end;
+  }
+
+  if (offset !== buffer.length) return buffer;
+
+  const cleaned = chunks.filter((chunk) => chunk.fourcc !== 'EXIF');
+  const existingVp8x = cleaned.find((chunk) => chunk.fourcc === 'VP8X');
+
+  if (existingVp8x) {
+    const copy = Buffer.from(existingVp8x.data);
+    copy[8] |= 0x08;
+    existingVp8x.data = copy;
+  } else {
+    const imageChunk = cleaned.find((chunk) => chunk.fourcc === 'VP8 ' || chunk.fourcc === 'VP8L');
+    if (!imageChunk) return buffer;
+
+    const dims = webpCanvasSize(imageChunk.data, imageChunk.fourcc);
+    if (!dims) return buffer;
+
+    const vp8x = Buffer.alloc(18);
+    vp8x.write('VP8X', 0, 4, 'ascii');
+    vp8x.writeUInt32LE(10, 4);
+    vp8x[8] = 0x08;
+    vp8x.writeUIntLE(dims.width - 1, 12, 3);
+    vp8x.writeUIntLE(dims.height - 1, 15, 3);
+    cleaned.unshift({ fourcc: 'VP8X', data: vp8x });
+  }
+
+  const exif = buildStickerExif(packName, String(metadata.publisher || packName).trim());
+  const exifChunk = Buffer.concat([
+    Buffer.from('EXIF'),
+    Buffer.from([0x00, 0x00, 0x00, 0x00]),
+    exif,
+    exif.length % 2 === 0 ? Buffer.alloc(0) : Buffer.from([0])
+  ]);
+  exifChunk.writeUInt32LE(exif.length, 4);
+
+  const result = Buffer.concat([
+    buffer.subarray(0, 12),
+    ...cleaned.map((chunk) => chunk.data),
+    exifChunk
+  ]);
+  result.writeUInt32LE(result.length - 8, 4);
+  return result;
+}
+
 // -------------------- Sticker --------------------
 
-async function createSticker(mediaBuffer, isVideo) {
+async function createSticker(mediaBuffer, isVideo, metadata = {}) {
   ensureTemp();
 
   const stamp = Date.now();
@@ -44,7 +154,8 @@ async function createSticker(mediaBuffer, isVideo) {
         .run();
     });
 
-    return fs.readFileSync(outputPath);
+    const sticker = fs.readFileSync(outputPath);
+    return addStickerMetadata(sticker, metadata);
   } finally {
     try { if (fs.existsSync(inputPath)) fs.unlinkSync(inputPath); } catch {}
     try { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); } catch {}
@@ -325,7 +436,6 @@ async function convertToImage(inputBuffer, inputExtension, outputFormat = 'png')
         }
 
         await runFfmpeg(['-i', pngPath, '-frames:v', '1', outputPath]);
-        return fs.readFileSync(outputPath);
       } finally {
         cleanupFiles([pngPath]);
       }
