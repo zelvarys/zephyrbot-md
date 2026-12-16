@@ -21,19 +21,9 @@ const EFFECTS: Effect[] = [
     filter: "hue=s=0,eq=contrast=1.28:brightness=-0.06:gamma=0.95,curves=preset=medium_contrast,unsharp=5:5:0.8,vignette=PI/4,noise=alls=8:allf=t+u,format=gray,format=rgb24"
   },
   {
-    name: 'blackpink',
-    description: 'Give an image a black-and-pink glow',
-    filter: "eq=contrast=1.15:saturation=1.4,colorbalance=rs=0.25:gs=-0.2:bs=0.18:rm=0.15:bm=0.12,split[a][b];[a]gblur=sigma=14[glow];[b][glow]blend=all_mode=screen:all_opacity=0.28,format=rgb24,vignette=PI/4,noise=alls=3:allf=t"
-  },
-  {
-    name: 'devil',
-    description: 'Give an image a hellish red glow',
-    filter: "eq=contrast=1.3:brightness=-0.06:saturation=1.35,colorbalance=rs=0.3:gs=-0.18:bs=-0.22:rm=0.2:bm=-0.15,split[a][b];[a]gblur=sigma=16[glow];[b][glow]blend=all_mode=screen:all_opacity=0.22,format=rgb24,curves=r='0/0 0.5/0.65 1/1':g='0/0 0.5/0.28 1/0.75':b='0/0 0.5/0.22 1/0.7',vignette=PI/3.8,noise=alls=5:allf=t"
-  },
-  {
     name: 'fire',
     description: 'Set an image ablaze with fiery glow',
-    filter: "eq=contrast=1.3:saturation=1.6:brightness=-0.02,colorbalance=rs=0.4:gs=-0.12:bs=-0.3:rm=0.2:bm=-0.15,curves=r='0/0 0.45/0.65 1/1':g='0/0 0.45/0.35 1/0.85':b='0/0 0.45/0.12 1/0.6',split[a][b];[a]gblur=sigma=18[glow];[b][glow]blend=all_mode=screen:all_opacity=0.3,format=rgb24,vignette=PI/3.8,noise=alls=6:allf=t+u"
+    filter: "eq=contrast=1.3:brightness=-0.06:saturation=1.35,colorbalance=rs=0.3:gs=-0.18:bs=-0.22:rm=0.2:bm=-0.15,split[a][b];[a]gblur=sigma=16[glow];[b][glow]blend=all_mode=screen:all_opacity=0.22,format=rgb24,curves=r='0/0 0.5/0.65 1/1':g='0/0 0.5/0.28 1/0.75':b='0/0 0.5/0.22 1/0.7',vignette=PI/3.8,noise=alls=5:allf=t"
   },
   {
     name: 'glitch',
@@ -59,11 +49,6 @@ const EFFECTS: Effect[] = [
     name: 'metallic',
     description: 'Give an image a brushed-metal finish',
     filter: "hue=s=0.15,eq=contrast=1.45:brightness=0.02,curves=preset=strong_contrast,split[a][b];[a]format=gray,edgedetect=low=0.05:high=0.2,gblur=sigma=0.8,format=rgb24[edge];[b]format=rgb24[base];[base][edge]blend=all_mode=overlay:all_opacity=0.35,format=rgb24,colorbalance=rs=-0.06:gs=0.02:bs=0.1,unsharp=5:5:1.5,noise=alls=3:allf=t+u"
-  },
-  {
-    name: 'neont',
-    description: 'Make an image glow with neon colors',
-    filter: "format=rgb24,eq=contrast=1.15:brightness=0.02,unsharp=7:7:1.2,split[a][b];[a]format=rgb24,gblur=sigma=18,format=rgb24,eq=brightness=0.18,format=rgb24[glow];[b]format=rgb24[base];[base][glow]blend=all_mode=screen:all_opacity=1.0,format=rgb24,vignette=PI/6"
   },
   {
     name: 'purplet',
