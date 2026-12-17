@@ -256,7 +256,7 @@ const vvpCommand: CommandDefinition = {
       await sock.sendMessage(userJid || sender, result.payload, { quoted: msg });
 
       if (isGroup) {
-        return replies.plainReply(sock, msg, sender, 'Done');
+        return replies.plainReply(sock, msg, sender, '✓ Done');
       }
 
       return undefined;
