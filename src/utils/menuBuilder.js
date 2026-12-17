@@ -75,11 +75,6 @@ function buildCategorySection(category, commands) {
   return buildSection(category.toUpperCase(), lines);
 }
 
-function buildDevelopersSection() {
-  const lines = config.developers.map((name) => `║│ ✰ ${name}`);
-  return buildSection('DEVELOPERS', lines);
-}
-
 function buildMenu() {
   registry.loadAll();
 
@@ -87,11 +82,8 @@ function buildMenu() {
   const sections = [buildHeader(commands.length)];
 
   for (const entry of registry.menuCategories()) {
-    if (entry.category === 'Developers') continue;
     sections.push(buildCategorySection(entry.category, entry.commands));
   }
-
-  if (config.developers.length > 0) sections.push(buildDevelopersSection());
 
   return sections.join('\n\n');
 }

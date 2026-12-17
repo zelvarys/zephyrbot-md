@@ -48,10 +48,6 @@ module.exports = {
   botRepositoryUrl: process.env.BOT_REPOSITORY_URL,
   prefix: process.env.BOT_PREFIX,
   geminiApiKeys,
-  dailyAiLimit,
-  developers: (process.env.DEVELOPERS || '')
-    .split(',')
-    .map((name) => name.trim())
-    .filter(Boolean)
+  dailyAiLimit
 };
 export {};

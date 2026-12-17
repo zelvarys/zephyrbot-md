@@ -101,8 +101,7 @@ const categoryReactions = {
   'Media Editor': '⏳️',
   Owner: '⏳️',
   Search: '🔍',
-  Tools: '⏳️',
-  Developers: '⏳️'
+  Tools: '⏳️'
 };
 
 

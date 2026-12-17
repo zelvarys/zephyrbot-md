@@ -20,8 +20,7 @@ const CATEGORY_ORDER = [
   'Media Editor',
   'Owner',
   'Search',
-  'Tools',
-  'Developers'
+  'Tools'
 ];
 
 const commands = new Map<string, any>();

@@ -142,7 +142,6 @@ The menu command reads the registry and renders the configured menu layout:
 - Host: `os.hostname()` or `Termux`.
 - Mode, prefix, live command count, uptime, storage.
 - Categories in `menuOrder.ts` order.
-- A Developers section.
 
 Storage is calculated with `fs.statfsSync`. Uptime comes from the bot instance.
 
