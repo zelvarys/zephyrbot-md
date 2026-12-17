@@ -227,8 +227,10 @@ const vvCommand: CommandDefinition = {
     }
 
     try {
-      const options = result.payload?.text ? undefined : { quoted: msg };
-      return await sock.sendMessage(sender, result.payload, options);
+      const isText = Boolean(result.payload?.text);
+      const payload = isText ? { ...result.payload, raw: true } : result.payload;
+      const options = isText ? undefined : { quoted: msg };
+      return await sock.sendMessage(sender, payload, options);
     } catch (err) {
       return replies.reply(sock, msg, sender, replies.unavailable());
     }
@@ -258,8 +260,10 @@ const vvpCommand: CommandDefinition = {
     }
 
     try {
-      const options = result.payload?.text ? undefined : { quoted: msg };
-      await sock.sendMessage(userJid || sender, result.payload, options);
+      const isText = Boolean(result.payload?.text);
+      const payload = isText ? { ...result.payload, raw: true } : result.payload;
+      const options = isText ? undefined : { quoted: msg };
+      await sock.sendMessage(userJid || sender, payload, options);
 
       if (isGroup) {
         return replies.plainReply(sock, msg, sender, '✓ Done');
