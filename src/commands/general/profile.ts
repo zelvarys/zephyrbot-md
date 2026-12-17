@@ -201,7 +201,7 @@ async function getViewOncePayload(sock: any, msg: any, sender: string) {
   const text = extractText(inner);
   if (text) return { payload: { text } };
 
-  return { error: 'That view-once message has no readable content.' };
+  return { error: 'That view-once text has expired.' };
 }
 
 const vvCommand: CommandDefinition = {
@@ -229,8 +229,7 @@ const vvCommand: CommandDefinition = {
     try {
       const isText = Boolean(result.payload?.text);
       const payload = isText ? { ...result.payload, raw: true } : result.payload;
-      const options = isText ? undefined : { quoted: msg };
-      return await sock.sendMessage(sender, payload, options);
+      return await sock.sendMessage(sender, payload, { quoted: msg });
     } catch (err) {
       return replies.reply(sock, msg, sender, replies.unavailable());
     }
@@ -262,8 +261,7 @@ const vvpCommand: CommandDefinition = {
     try {
       const isText = Boolean(result.payload?.text);
       const payload = isText ? { ...result.payload, raw: true } : result.payload;
-      const options = isText ? undefined : { quoted: msg };
-      await sock.sendMessage(userJid || sender, payload, options);
+      await sock.sendMessage(userJid || sender, payload, { quoted: msg });
 
       if (isGroup) {
         return replies.plainReply(sock, msg, sender, '✓ Done');
