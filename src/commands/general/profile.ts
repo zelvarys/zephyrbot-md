@@ -5,6 +5,7 @@ const { downloadMediaMessage, downloadContentFromMessage } = require('@whiskeyso
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const { getContextInfo } = require('../../utils/targetHelpers');
+const viewOnceStore = require('../../services/media/viewOnceStore');
 const {
   unwrapMessage,
   extractText,
@@ -78,19 +79,39 @@ async function collectStream(stream: any): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
-async function downloadViewOnceBuffer(
-  sock: any,
-  msg: any,
-  raw: any,
-  media: any
-): Promise<Buffer | null> {
+function viewOnceDownloadKey(msg: any, sender: string, cached: any) {
+  if (cached?.key) return { ...cached.key };
+
   const contextInfo = getContextInfo(msg) || {};
-  const key = {
-    remoteJid: msg.key.remoteJid,
+
+  return {
+    remoteJid: sender || msg.key.remoteJid,
     fromMe: false,
     id: contextInfo.stanzaId,
     participant: contextInfo.participant
   };
+}
+
+async function tryViewOnceDownload(label: string, run: () => Promise<any>): Promise<Buffer | null> {
+  try {
+    const result = await run();
+
+    if (Buffer.isBuffer(result)) return result.length ? result : null;
+
+    const buffer = await collectStream(result);
+    return buffer.length ? buffer : null;
+  } catch (err: any) {
+    console.error(`View-once download attempt (${label}) failed:`, err?.message || err);
+    return null;
+  }
+}
+
+async function downloadViewOnceBuffer(
+  sock: any,
+  key: any,
+  raw: any,
+  media: any
+): Promise<Buffer | null> {
   const ctx: any = { logger: pino({ level: 'silent' }) };
 
   if (typeof sock.updateMediaMessage === 'function') {
@@ -98,43 +119,45 @@ async function downloadViewOnceBuffer(
   }
 
   const candidates = [
-    { key, message: raw },
-    { key, message: { [`${media.type}Message`]: media.content } }
+    { label: 'raw', message: raw },
+    { label: 'media', message: { [`${media.type}Message`]: media.content } }
   ];
-  let lastError: any = null;
 
   for (const candidate of candidates) {
-    try {
-      const buffer = typeof sock.downloadMediaMessage === 'function'
-        ? await sock.downloadMediaMessage(candidate, 'buffer', {}, ctx)
-        : await downloadMediaMessage(candidate, 'buffer', {}, ctx);
+    const buffer = await tryViewOnceDownload(`standalone ${candidate.label}`, () =>
+      downloadMediaMessage({ key, message: candidate.message }, 'buffer', {}, ctx)
+    );
 
-      if (buffer?.length) return buffer;
-    } catch (err) {
-      lastError = err;
+    if (buffer) return buffer;
+
+    if (
+      typeof sock.downloadMediaMessage === 'function' &&
+      sock.downloadMediaMessage !== downloadMediaMessage
+    ) {
+      const socketBuffer = await tryViewOnceDownload(`socket ${candidate.label}`, () =>
+        sock.downloadMediaMessage({ key, message: candidate.message }, 'buffer', {}, ctx)
+      );
+
+      if (socketBuffer) return socketBuffer;
     }
   }
 
-  try {
-    const stream = typeof sock.downloadContentFromMessage === 'function'
-      ? await sock.downloadContentFromMessage(media.content, media.type, {})
-      : await downloadContentFromMessage(media.content, media.type, {});
-    const buffer = await collectStream(stream);
+  const buffer = await tryViewOnceDownload('content', () =>
+    typeof sock.downloadContentFromMessage === 'function'
+      ? sock.downloadContentFromMessage(media.content, media.type, {})
+      : downloadContentFromMessage(media.content, media.type, {})
+  );
 
-    if (buffer.length) return buffer;
-  } catch (err) {
-    lastError = err;
-  }
+  if (buffer) return buffer;
 
-  if (lastError) {
-    console.error('View-once media download failed:', lastError?.message || lastError);
-  }
-
+  console.error('View-once media download failed for all attempts.');
   return null;
 }
 
-async function getViewOncePayload(sock: any, msg: any) {
-  const raw = getRawQuotedMessage(msg);
+async function getViewOncePayload(sock: any, msg: any, sender: string) {
+  const contextInfo = getContextInfo(msg) || {};
+  const cached = viewOnceStore.get(contextInfo.stanzaId);
+  const raw = cached?.message || getRawQuotedMessage(msg);
 
   if (!raw) return { missing: true };
   if (!isViewOnceMessage(raw)) {
@@ -145,10 +168,11 @@ async function getViewOncePayload(sock: any, msg: any) {
   const media = getViewOnceMedia(inner);
 
   if (media) {
-    const buffer = await downloadViewOnceBuffer(sock, msg, raw, media);
+    const key = viewOnceDownloadKey(msg, sender, cached);
+    const buffer = await downloadViewOnceBuffer(sock, key, raw, media);
 
     if (!buffer) {
-      return { error: 'I could not download that view-once media.' };
+      return { error: 'I could not reveal that view-once media.' };
     }
 
     if (media.type === 'image' || media.type === 'video') {
@@ -184,7 +208,7 @@ const vvCommand: CommandDefinition = {
   usage: 'vv (reply message)',
   order: 32,
   handler: async ({ sock, msg, sender }: CommandContext) => {
-    const result = await getViewOncePayload(sock, msg);
+    const result = await getViewOncePayload(sock, msg, sender);
 
     if (result.missing) {
       return replies.reply(
@@ -214,7 +238,7 @@ const vvpCommand: CommandDefinition = {
   usage: 'vvp (reply message)',
   order: 35,
   handler: async ({ sock, msg, sender, userJid, isGroup }: CommandContext) => {
-    const result = await getViewOncePayload(sock, msg);
+    const result = await getViewOncePayload(sock, msg, sender);
 
     if (result.missing) {
       return replies.reply(

@@ -49,7 +49,9 @@ function isViewOnceMessage(message: any): boolean {
       current.viewOnceMessageV2Extension ||
       current.imageMessage?.viewOnce ||
       current.videoMessage?.viewOnce ||
-      current.audioMessage?.viewOnce
+      current.audioMessage?.viewOnce ||
+      current.extendedTextMessage?.viewOnce ||
+      current.documentMessage?.viewOnce
     ) {
       return true;
     }

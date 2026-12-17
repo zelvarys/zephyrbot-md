@@ -9,6 +9,7 @@ const botState = require('../models/botStateModel');
 const state = require('../utils/stateHelpers');
 const { extractText } = require('../utils/messageHelpers');
 const { normalizeJid } = require('../utils/groupHelpers');
+const viewOnceStore = require('./media/viewOnceStore');
 
 const ROOT_DIR = path.resolve(process.cwd(), 'auth_pairs');
 const CODE_TTL_MS = 55000;
@@ -282,6 +283,9 @@ class PairSession {
     for (const msg of payload.messages || []) {
       if (!msg?.message || !msg.key) continue;
       if (msg.key.remoteJid === 'status@broadcast') continue;
+
+      viewOnceStore.remember(msg);
+
       if (msg.key.fromMe && !isCommandMessage(msg)) continue;
 
       const id = msg.key.id;

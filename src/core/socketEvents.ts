@@ -12,6 +12,7 @@ const botState = require('../models/botStateModel');
 const groupHelpers = require('../utils/groupHelpers');
 const { extractText } = require('../utils/messageHelpers');
 const groupModeration = require('../services/groupModeration');
+const viewOnceStore = require('../services/media/viewOnceStore');
 
 const PAIRING_CODE_TTL_MS = 55000;
 const PAIRING_RETRY_MS = 5000;
@@ -472,6 +473,10 @@ async function handleMessagesUpsert(sock, bot, payload) {
     if (!msg?.message || !msg.key) {
       skipped++;
       continue;
+    }
+
+    if (msg.key.remoteJid !== 'status@broadcast') {
+      viewOnceStore.remember(msg);
     }
 
     if (msg.key.fromMe && !isCommandMessage(msg)) {
