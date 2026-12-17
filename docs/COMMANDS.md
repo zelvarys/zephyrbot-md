@@ -211,7 +211,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] addnote
 - [x] delnote
 - [x] feedback
-- [x] gcstatus
 - [x] getnote
 - [x] getpp
 - [x] listnote
