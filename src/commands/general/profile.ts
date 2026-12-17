@@ -161,7 +161,7 @@ async function getViewOncePayload(sock: any, msg: any, sender: string) {
 
   if (!raw) return { missing: true };
   if (!isViewOnceMessage(raw)) {
-    return { error: 'The replied message is not a view-once message.' };
+    return { error: 'The replied message is not a view-once media.' };
   }
 
   const inner = unwrapMessage(raw);
@@ -177,8 +177,7 @@ async function getViewOncePayload(sock: any, msg: any, sender: string) {
 
     if (media.type === 'image' || media.type === 'video') {
       const payload: any = {
-        [media.type]: buffer,
-        caption: media.content.caption || 'View-once media'
+        [media.type]: buffer
       };
 
       if (media.content.mimetype) payload.mimetype = media.content.mimetype;
@@ -257,7 +256,7 @@ const vvpCommand: CommandDefinition = {
       await sock.sendMessage(userJid || sender, result.payload, { quoted: msg });
 
       if (isGroup) {
-        return replies.plainReply(sock, msg, sender, '✓ Sent to your DM.');
+        return replies.plainReply(sock, msg, sender, 'Done');
       }
 
       return undefined;
