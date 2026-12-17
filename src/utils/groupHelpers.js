@@ -42,7 +42,13 @@ function contactNameFor(participant) {
     if (cached) return cached;
   }
 
-  return participant.name || participant.notify || participant.verifiedName || '';
+  return (
+    participant.name ||
+    participant.notify ||
+    participant.username ||
+    participant.verifiedName ||
+    ''
+  );
 }
 
 function participantName(participant) {
