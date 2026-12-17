@@ -1,0 +1,42 @@
+diff --git a/node_modules/@whiskeysockets/baileys/lib/Socket/socket.js b/node_modules/@whiskeysockets/baileys/lib/Socket/socket.js
+index 4700944..28caf95 100644
+--- a/node_modules/@whiskeysockets/baileys/lib/Socket/socket.js
++++ b/node_modules/@whiskeysockets/baileys/lib/Socket/socket.js
+@@ -1119,7 +1119,9 @@ export const makeSocket = (config) => {
+                     {
+                         tag: 'companion_platform_display',
+                         attrs: {},
+-                        content: `${browser[1]} (${browser[0]})`
++                        content: browser[1].toLocaleLowerCase().includes('android')
++                            ? `${browser[0]} (${browser[1]})`
++                            : `${browser[1]} (${browser[0]})`
+                     },
+                     {
+                         tag: 'link_code_pairing_nonce',
+diff --git a/node_modules/@whiskeysockets/baileys/lib/Utils/companion-reg-client-utils.js b/node_modules/@whiskeysockets/baileys/lib/Utils/companion-reg-client-utils.js
+index 5d21825..d70834f 100644
+--- a/node_modules/@whiskeysockets/baileys/lib/Utils/companion-reg-client-utils.js
++++ b/node_modules/@whiskeysockets/baileys/lib/Utils/companion-reg-client-utils.js
+@@ -23,7 +23,8 @@ export const getCompanionWebClientType = ([os, browserName]) => {
+     if (browserName === 'Desktop') {
+         return os === 'Windows' ? CompanionWebClientType.UWP : CompanionWebClientType.ELECTRON;
+     }
+-    return BROWSER_TO_COMPANION_WEB_CLIENT[browserName] || CompanionWebClientType.OTHER_WEB_CLIENT;
++    const name = browserName.toLocaleLowerCase().includes('android') ? os : browserName;
++    return BROWSER_TO_COMPANION_WEB_CLIENT[name] || CompanionWebClientType.OTHER_WEB_CLIENT;
+ };
+ export const getCompanionPlatformId = (browser) => {
+     return getCompanionWebClientType(browser).toString();
+diff --git a/node_modules/@whiskeysockets/baileys/lib/Utils/validate-connection.js b/node_modules/@whiskeysockets/baileys/lib/Utils/validate-connection.js
+index df42198..6b2b63e 100644
+--- a/node_modules/@whiskeysockets/baileys/lib/Utils/validate-connection.js
++++ b/node_modules/@whiskeysockets/baileys/lib/Utils/validate-connection.js
+@@ -18,7 +18,7 @@ const getUserAgent = (config) => {
+             : proto.ClientPayload.UserAgent.Platform.WEB,
+         releaseChannel: proto.ClientPayload.UserAgent.ReleaseChannel.RELEASE,
+         osVersion: '0.1',
+-        device: 'Desktop',
++        device: config.browser[1].toLocaleLowerCase().includes('android') ? 'Android' : 'Desktop',
+         osBuildNumber: '0.1',
+         localeLanguageIso6391: 'en',
+         mnc: '000',

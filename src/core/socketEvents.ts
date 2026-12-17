@@ -50,7 +50,7 @@ function rememberContacts(contacts) {
 
 function attach(sock, bot, saveCreds) {
   sock.ev.on('creds.update', saveCreds);
-  sock.ev.on('connection.update', (update) => handleConnectionUpdate(sock, bot, update));
+  sock.ev.on('connection.update', (update) => handleConnectionUpdate(sock, bot, update, saveCreds));
   sock.ev.on('messages.upsert', (payload) => handleMessagesUpsert(sock, bot, payload));
   sock.ev.on('contacts.upsert', rememberContacts);
   sock.ev.on('contacts.update', rememberContacts);
@@ -221,7 +221,7 @@ function clearPairingTimer(bot) {
   }
 }
 
-async function handleConnectionUpdate(sock, bot, update) {
+async function handleConnectionUpdate(sock, bot, update, saveCreds) {
   if (bot.sock !== sock) return;
 
   const { connection, lastDisconnect, qr } = update;
@@ -241,7 +241,7 @@ async function handleConnectionUpdate(sock, bot, update) {
   }
 
   if (connection === 'close') {
-    handleConnectionClose(sock, bot, lastDisconnect);
+    handleConnectionClose(sock, bot, lastDisconnect, saveCreds);
   }
 }
 
@@ -287,7 +287,7 @@ function onConnectionOpen(sock, bot) {
   }, 30000);
 }
 
-function handleConnectionClose(sock, bot, lastDisconnect) {
+function handleConnectionClose(sock, bot, lastDisconnect, saveCreds) {
   if (bot.sock !== sock) return;
 
   clearPairingTimer(bot);
@@ -321,6 +321,12 @@ function handleConnectionClose(sock, bot, lastDisconnect) {
   const alreadyRegistered = sock.authState.creds.registered;
 
   if (!alreadyRegistered) {
+    const creds = sock.authState?.creds;
+    if (creds?.me || creds?.pairingCode) {
+      delete creds.me;
+      delete creds.pairingCode;
+      Promise.resolve(saveCreds()).catch(() => {});
+    }
     console.log('🔄 Reconnecting to request a new pairing code...');
     setTimeout(() => bot.connect(), 3000);
     return;

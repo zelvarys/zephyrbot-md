@@ -23,7 +23,7 @@ async function createSocket(authDir = './auth_info') {
       creds: state.creds,
       keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'fatal' }))
     },
-    browser: Browsers.macOS('Chrome'),
+    browser: Browsers.android('Chrome'),
     markOnlineOnConnect: false,
     generateHighQualityLinkPreview: false,
     syncFullHistory: false,

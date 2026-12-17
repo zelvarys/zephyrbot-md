@@ -11,6 +11,7 @@
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "smoke": "node -r ts-node/register/transpile-only scripts/smoke.ts",
     "setup": "npm install",
+    "postinstall": "node node_modules/patch-package/index.js",
     "clean": "rm -rf node_modules package-lock.json",
     "reinstall": "rm -rf node_modules package-lock.json && npm install",
     "pm2": "node \"$(npm root -g)/pm2/bin/pm2\" start ecosystem.config.js && node \"$(npm root -g)/pm2/bin/pm2\" save && node \"$(npm root -g)/pm2/bin/pm2\" log zephyrbot-md",
@@ -33,7 +34,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "patch-package": "^8.0.1"
   },
   "engines": {
     "node": ">=20.0.0"
