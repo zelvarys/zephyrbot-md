@@ -168,6 +168,10 @@ async function getViewOncePayload(sock: any, msg: any, sender: string) {
   const media = getViewOnceMedia(inner);
 
   if (media) {
+    if (!media.content?.url && !media.content?.directPath) {
+      return { error: 'That view-once media has expired.' };
+    }
+
     const key = viewOnceDownloadKey(msg, sender, cached);
     const buffer = await downloadViewOnceBuffer(sock, key, raw, media);
 
@@ -223,7 +227,8 @@ const vvCommand: CommandDefinition = {
     }
 
     try {
-      return await sock.sendMessage(sender, result.payload, { quoted: msg });
+      const options = result.payload?.text ? undefined : { quoted: msg };
+      return await sock.sendMessage(sender, result.payload, options);
     } catch (err) {
       return replies.reply(sock, msg, sender, replies.unavailable());
     }
@@ -253,7 +258,8 @@ const vvpCommand: CommandDefinition = {
     }
 
     try {
-      await sock.sendMessage(userJid || sender, result.payload, { quoted: msg });
+      const options = result.payload?.text ? undefined : { quoted: msg };
+      await sock.sendMessage(userJid || sender, result.payload, options);
 
       if (isGroup) {
         return replies.plainReply(sock, msg, sender, '✓ Done');
