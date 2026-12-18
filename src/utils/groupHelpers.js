@@ -31,10 +31,43 @@ function participantJid(participant) {
   return participant.id || participant.jid || '';
 }
 
-function participantPhone(participant) {
+function participantPnJid(participant) {
   if (!participant) return '';
-  const phone = participant.phoneNumber || participant.phone || participantJid(participant);
-  return jidToNumber(phone);
+
+  const candidates = [
+    participant.phoneNumber,
+    participant.phone,
+    participantJid(participant)
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const value = String(candidate);
+    if (/@lid$/i.test(value)) continue;
+    if (/@(?:s\.whatsapp\.net|c\.us)$/i.test(value)) return value;
+    if (/^\+?\d+$/.test(value)) return `${value.replace(/\D/g, '')}@s.whatsapp.net`;
+  }
+
+  return '';
+}
+
+function participantLidJid(participant) {
+  if (!participant) return '';
+
+  const candidates = [participant.lid, participantJid(participant)];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const value = String(candidate);
+    if (/@lid$/i.test(value)) return value;
+  }
+
+  return '';
+}
+
+function participantPhone(participant) {
+  const pn = participantPnJid(participant);
+  if (pn) return jidToNumber(pn);
+  return jidToNumber(participantJid(participant));
 }
 
 function contactNameFor(participant) {
@@ -144,6 +177,8 @@ module.exports = {
   phoneToJid,
   jidToNumber,
   participantJid,
+  participantPnJid,
+  participantLidJid,
   participantPhone,
   contactNameFor,
   participantName,
