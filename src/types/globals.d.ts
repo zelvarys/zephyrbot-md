@@ -29,6 +29,7 @@ declare global {
 
   var groupData: Record<string, any>;
   var groupSettings: Record<string, any>;
+  var contactNames: Record<string, string>;
   var presences: Record<string, any>;
   var chatHistory: Record<string, any[]>;
 

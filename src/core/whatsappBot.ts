@@ -7,6 +7,7 @@ const userModel = require('../models/userModel');
 const gameStatsModel = require('../models/gameStatsModel');
 const botState = require('../models/botStateModel');
 const groupSettings = require('../models/groupSettingsModel');
+const contactNameModel = require('../models/contactNameModel');
 const housekeeping = require('../utils/housekeepingTasks');
 const state = require('../utils/stateHelpers');
 
@@ -90,8 +91,10 @@ class WhatsAppBot {
     gameStatsModel.loadAll();
     botState.load();
     groupSettings.loadAll();
+    const nameCount = contactNameModel.loadAll();
 
     console.log(`Loaded user data for ${userCount} users ✅`);
+    console.log(`Loaded contact names for ${nameCount} contacts ✅`);
     console.log(`Bot mode: ${global.botMode.toUpperCase()}`);
     console.log(`ChatBot state: ${global.chatbotState ? 'ACTIVE ✅' : 'INACTIVE ❌'}`);
   }

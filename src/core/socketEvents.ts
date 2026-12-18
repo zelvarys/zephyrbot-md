@@ -13,6 +13,7 @@ const groupHelpers = require('../utils/groupHelpers');
 const { extractText } = require('../utils/messageHelpers');
 const groupModeration = require('../services/groupModeration');
 const viewOnceStore = require('../services/media/viewOnceStore');
+const contactNameModel = require('../models/contactNameModel');
 
 const PAIRING_CODE_TTL_MS = 55000;
 const PAIRING_RETRY_MS = 5000;
@@ -28,24 +29,38 @@ const activePresenceChats = new Set<string>();
 
 // Wires all socket-level events.
 
-function rememberContact(contact) {
-  if (!contact) return;
-
-  const name = contact.name || contact.notify || contact.verifiedName || contact.username;
-  if (!name) return;
-
-  global.contactNames = global.contactNames || {};
-
-  for (const jid of [contact.id, contact.lid, contact.phoneNumber]) {
-    if (!jid) continue;
-    const key = groupHelpers.normalizeJid(jid);
-    if (key) global.contactNames[key] = name;
-  }
+function rememberContacts(contacts) {
+  contactNameModel.rememberContacts(contacts);
 }
 
-function rememberContacts(contacts) {
-  if (!Array.isArray(contacts)) return;
-  for (const contact of contacts) rememberContact(contact);
+function rememberPushName(key, pushName) {
+  if (!key || !pushName || key.fromMe) return;
+
+  const senderJid = key.participant || key.remoteJid;
+  if (!senderJid || /@(?:g\.us|broadcast|newsletter)$/i.test(senderJid)) return;
+
+  const senderAlt = key.participantAlt || key.remoteJidAlt;
+  contactNameModel.rememberContact({
+    id: senderJid,
+    phoneNumber: senderAlt,
+    lid: senderAlt,
+    notify: pushName
+  });
+}
+
+function handleHistorySync(payload) {
+  if (!payload) return;
+
+  if (Array.isArray(payload.contacts)) {
+    rememberContacts(payload.contacts);
+  }
+
+  if (Array.isArray(payload.messages)) {
+    for (const msg of payload.messages) {
+      if (!msg?.key || !msg.pushName) continue;
+      rememberPushName(msg.key, msg.pushName);
+    }
+  }
 }
 
 function attach(sock, bot, saveCreds) {
@@ -54,6 +69,7 @@ function attach(sock, bot, saveCreds) {
   sock.ev.on('messages.upsert', (payload) => handleMessagesUpsert(sock, bot, payload));
   sock.ev.on('contacts.upsert', rememberContacts);
   sock.ev.on('contacts.update', rememberContacts);
+  sock.ev.on('messaging-history.set', handleHistorySync);
   sock.ev.on('presence.update', handlePresenceUpdate);
   sock.ev.on('call', (calls) => handleCalls(sock, calls));
   sock.ev.on('group-participants.update', (update) =>
@@ -274,6 +290,18 @@ function onConnectionOpen(sock, bot) {
     // Non-fatal
   }
 
+  try {
+    const me = sock.authState?.creds?.me;
+    const ownId = sock.user?.id || me?.id;
+    const ownLid = sock.user?.lid || me?.lid;
+    const ownName = sock.user?.name || me?.name;
+    if (ownId && ownName) {
+      contactNameModel.rememberContact({ id: ownId, lid: ownLid, notify: ownName });
+    }
+  } catch (err) {
+    // Non-fatal
+  }
+
   console.log(`\n✓ ${config.botName} is CONNECTED and ready!`);
   console.log(`Bot User ID: ${bot.botUserId}`);
   console.log(`Bot LID: ${bot.botLid || 'not yet available'}`);
@@ -481,6 +509,10 @@ async function handleMessagesUpsert(sock, bot, payload) {
       continue;
     }
 
+    if (msg.pushName) {
+      rememberPushName(msg.key, msg.pushName);
+    }
+
     if (msg.key.remoteJid !== 'status@broadcast') {
       viewOnceStore.remember(msg);
     }
@@ -545,12 +577,6 @@ async function handleMessagesUpsert(sock, bot, payload) {
     }
 
     if (msg.key.id) rememberProcessedMessageId(msg.key.id);
-
-    if (msg.pushName) {
-      const senderJid = msg.key.participant || msg.key.remoteJid;
-      const senderAlt = msg.key.participantAlt || msg.key.remoteJidAlt;
-      rememberContact({ id: senderJid, phoneNumber: senderAlt, notify: msg.pushName });
-    }
 
     bot.stats.messagesReceived++;
 

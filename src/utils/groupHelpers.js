@@ -7,6 +7,15 @@ function normalizeJid(jid) {
   return jid.split('@')[0].split(':')[0];
 }
 
+function isUsableContactName(value) {
+  if (typeof value !== 'string') return false;
+  const name = value.trim();
+  if (!name) return false;
+  if (/^[+\d\s().-]+$/.test(name)) return false;
+  if (/@(?:s\.whatsapp\.net|lid|g\.us|c\.us)$/i.test(name)) return false;
+  return true;
+}
+
 function phoneToJid(value) {
   const digits = String(value || '').replace(/\D/g, '');
   if (!digits) return null;
@@ -39,16 +48,22 @@ function contactNameFor(participant) {
 
   for (const jid of ids) {
     const cached = names[normalizeJid(jid)];
-    if (cached) return cached;
+    if (isUsableContactName(cached)) return cached.trim();
   }
 
-  return (
-    participant.name ||
-    participant.notify ||
-    participant.username ||
-    participant.verifiedName ||
-    ''
-  );
+  const candidates = [
+    participant.name,
+    participant.display_name,
+    participant.notify,
+    participant.verifiedName,
+    participant.username
+  ];
+
+  for (const candidate of candidates) {
+    if (isUsableContactName(candidate)) return candidate.trim();
+  }
+
+  return '';
 }
 
 function participantName(participant) {
@@ -125,6 +140,7 @@ function onOff(value) {
 
 module.exports = {
   normalizeJid,
+  isUsableContactName,
   phoneToJid,
   jidToNumber,
   participantJid,

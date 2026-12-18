@@ -1,3 +1,33 @@
+diff --git a/node_modules/@whiskeysockets/baileys/lib/Socket/groups.js b/node_modules/@whiskeysockets/baileys/lib/Socket/groups.js
+index 74eea4d..00d9ddd 100644
+--- a/node_modules/@whiskeysockets/baileys/lib/Socket/groups.js
++++ b/node_modules/@whiskeysockets/baileys/lib/Socket/groups.js
+@@ -365,6 +365,9 @@ export const extractGroupMetadata = (result) => {
+                 phoneNumber: isLidUser(attrs.jid) && isPnUser(attrs.phone_number) ? attrs.phone_number : undefined,
+                 lid: isPnUser(attrs.jid) && isLidUser(attrs.lid) ? attrs.lid : undefined,
+                 username: attrs.participant_username || attrs.username || undefined,
++                display_name: attrs.display_name || undefined,
++                notify: attrs.notify || undefined,
++                name: attrs.display_name || attrs.name || undefined,
+                 admin: (attrs.type || null)
+             };
+         }),
+diff --git a/node_modules/@whiskeysockets/baileys/lib/Socket/messages-send.js b/node_modules/@whiskeysockets/baileys/lib/Socket/messages-send.js
+index 8aeb13a..6808967 100644
+--- a/node_modules/@whiskeysockets/baileys/lib/Socket/messages-send.js
++++ b/node_modules/@whiskeysockets/baileys/lib/Socket/messages-send.js
+@@ -448,7 +448,10 @@ export const makeMessagesSocket = (config, pendingMessageAcks = new Map(), newsl
+         const msgId = await relayMessage(meJid, protocolMessage, {
+             additionalAttributes: {
+                 category: 'peer',
+-                push_priority: 'high_force'
++                push_priority: 'high_force',
++                ...(pdoMessage.peerDataOperationRequestType === proto.Message.PeerDataOperationRequestType.HISTORY_SYNC_ON_DEMAND
++                    ? { privacy_sensitive: '1' }
++                    : {})
+             },
+             additionalNodes: [
+                 {
 diff --git a/node_modules/@whiskeysockets/baileys/lib/Socket/socket.js b/node_modules/@whiskeysockets/baileys/lib/Socket/socket.js
 index 4700944..28caf95 100644
 --- a/node_modules/@whiskeysockets/baileys/lib/Socket/socket.js

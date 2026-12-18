@@ -1,6 +1,6 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
-const { generateWAMessageFromContent } = require('@whiskeysockets/baileys');
+const { generateWAMessageFromContent, proto } = require('@whiskeysockets/baileys');
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
@@ -332,6 +332,56 @@ function vcardEscape(value: string): string {
     .replace(/,/g, '\\,');
 }
 
+const historyRequestTimes = new Map<string, number>();
+
+function timestampToSeconds(value: any): number {
+  if (typeof value === 'number') return Math.floor(value);
+  if (value && typeof value.toNumber === 'function') return Math.floor(value.toNumber());
+  if (value && typeof value.low === 'number') return Math.floor(value.low);
+  const numeric = Number(value);
+  if (Number.isFinite(numeric) && numeric > 0) return Math.floor(numeric);
+  return Math.floor(Date.now() / 1000);
+}
+
+async function hydrateGroupNames(ctx: CommandContext) {
+  const sock = ctx.sock as any;
+  const key = ctx.msg?.key;
+  if (!sock || typeof sock.fetchMessageHistory !== 'function' || !key?.id) return;
+
+  const lastAttempt = historyRequestTimes.get(ctx.sender) || 0;
+  if (Date.now() - lastAttempt < 15000) return;
+  historyRequestTimes.set(ctx.sender, Date.now());
+
+  await new Promise<void>((resolve) => {
+    let settled = false;
+    let settleTimer: any = null;
+    let timeout: any = null;
+
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (timeout) clearTimeout(timeout);
+      if (settleTimer) clearTimeout(settleTimer);
+      sock.ev?.off?.('messaging-history.set', onHistory);
+      resolve();
+    };
+
+    const onHistory = (payload: any) => {
+      if (!payload) return;
+      if (payload.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND) return;
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(finish, 1000);
+    };
+
+    timeout = setTimeout(finish, 4000);
+    sock.ev.on('messaging-history.set', onHistory);
+
+    Promise.resolve(
+      sock.fetchMessageHistory(50, key, timestampToSeconds(ctx.msg?.messageTimestamp))
+    ).catch(finish);
+  });
+}
+
 const vcfgenCommand: CommandDefinition = {
   name: 'vcfgen',
   category: 'General',
@@ -344,6 +394,10 @@ const vcfgenCommand: CommandDefinition = {
       const participants = await groupParticipants(ctx);
 
       if (participants.length === 0) return failed(ctx, 'I could not read the group members.');
+
+      if (participants.some((participant: any) => !groupHelpers.contactNameFor(participant))) {
+        await hydrateGroupNames(ctx);
+      }
 
       const cards = participants
         .map((participant: any) => {
