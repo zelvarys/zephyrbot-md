@@ -7,8 +7,6 @@ const jid = require('../utils/jidHelpers');
 const FIXED_TAG_REPLY = 'Hey, how can I help you?';
 
 async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyToBot, isTagged, stats) {
-  if (!botState.isChatbotEnabled()) return;
-
   // Private chats: respond to every non-empty message when DM replies are
   // enabled.
   if (!isGroup) {
@@ -22,6 +20,8 @@ async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyTo
     }
     return;
   }
+
+  if (!botState.isChatbotEnabled()) return;
 
   // Group chats: engage only when tagged or replying to the bot.
   if (!isTagged && !isReplyToBot) return;
