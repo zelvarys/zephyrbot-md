@@ -21,6 +21,7 @@ const clearchatCommand: CommandDefinition = {
     }
 
     const token = confirmations.create(sender, userJid, {
+      command: 'clearchat',
       onConfirm: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
         const targets = entries;
         let deleted = 0;

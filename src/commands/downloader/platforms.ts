@@ -412,6 +412,7 @@ const apkCommand: CommandDefinition = {
     const icon = await fetchPreviewImage(iconUrl);
 
     const token = confirmations.create(ctx.sender, ctx.userJid, {
+      command: 'apk',
       onConfirm: async ({ sock, msg, sender }: any) => {
         const fetchFn = (globalThis as any).fetch;
 

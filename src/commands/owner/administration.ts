@@ -775,6 +775,7 @@ const shutdownCommand: CommandDefinition = {
   order: 37,
   handler: async (ctx) => {
     const token = confirmations.create(ctx.sender, ctx.userJid, {
+      command: 'shutdown',
       onConfirm: async ({ sock, msg, sender }) => {
         await replies.plainReply(sock, msg, sender, '✓ Saving data and shutting down...');
 

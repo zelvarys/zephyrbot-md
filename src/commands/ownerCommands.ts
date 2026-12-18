@@ -30,6 +30,7 @@ async function broadcast(sock, msg, sender, userJid, args, fullText) {
   }
 
   const token = confirmations.create(sender, userJid, {
+    command: 'broadcast',
     onConfirm: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
       try {
         await replies.plainReply(activeSock, activeMsg, activeSender, 'Broadcasting...');

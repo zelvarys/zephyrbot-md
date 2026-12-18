@@ -4,22 +4,20 @@ const replies = require('./replyHelpers');
 const TTL_MS = 10 * 60 * 1000;
 const pending = new Map();
 
-function keyFor(chatJid, userJid) {
-  return `${chatJid}:${userJid}`;
-}
-
 function prune() {
   const now = Date.now();
-  for (const [key, entry] of pending.entries()) {
-    if (entry.expiresAt <= now) pending.delete(key);
+  for (const [token, entry] of pending.entries()) {
+    if (entry.expiresAt <= now) pending.delete(token);
   }
 }
 
 function create(chatJid, userJid, action) {
   prune();
   const token = crypto.randomBytes(8).toString('hex');
-  pending.set(keyFor(chatJid, userJid), {
+  pending.set(token, {
     token,
+    chatJid,
+    userJid,
     action,
     expiresAt: Date.now() + TTL_MS
   });
@@ -27,22 +25,52 @@ function create(chatJid, userJid, action) {
 }
 
 function discard(chatJid, userJid) {
-  pending.delete(keyFor(chatJid, userJid));
+  for (const [token, entry] of pending.entries()) {
+    if (entry.chatJid === chatJid && entry.userJid === userJid) {
+      pending.delete(token);
+    }
+  }
 }
 
-function take(chatJid, userJid, token) {
-  const key = keyFor(chatJid, userJid);
-  const entry = pending.get(key);
+function getEntry(chatJid, token) {
+  prune();
+  const entry = pending.get(token);
+  if (!entry || entry.chatJid !== chatJid) return null;
+  return entry;
+}
 
-  if (!entry) return null;
-  if (entry.expiresAt <= Date.now()) {
-    pending.delete(key);
-    return null;
+async function checkScope(action, context) {
+  if (!action) return { ok: true };
+
+  if (action.command) {
+    const registry = require('../core/commandRegistry');
+    const permissions = require('../core/permissions');
+    let command = registry.get(action.command);
+
+    if (!command) {
+      registry.loadAll();
+      command = registry.get(action.command);
+    }
+
+    if (command) {
+      const access = await permissions.authorize(command, {
+        sock: context.sock,
+        sender: context.sender,
+        userJid: context.userJid,
+        isGroup: String(context.sender || '').endsWith('@g.us'),
+        bot: global.botInstance
+      });
+
+      if (!access.ok) return access;
+    }
   }
-  if (entry.token !== token) return null;
 
-  pending.delete(key);
-  return entry.action;
+  if (typeof action.authorize === 'function') {
+    const access = await action.authorize(context);
+    if (access && access.ok === false) return access;
+  }
+
+  return { ok: true };
 }
 
 function parseId(value) {
@@ -88,9 +116,9 @@ async function handleResponse(sock, msg, sender, userJid, response) {
   const parsed = parseId(response && response.id);
   if (!parsed) return false;
 
-  const action = take(sender, userJid, parsed.token);
+  const entry = getEntry(sender, parsed.token);
 
-  if (!action) {
+  if (!entry) {
     await replies.plainReply(
       sock,
       msg,
@@ -99,6 +127,31 @@ async function handleResponse(sock, msg, sender, userJid, response) {
     );
     return true;
   }
+
+  const access = await checkScope(entry.action, { sock, msg, sender, userJid });
+
+  if (!access.ok) {
+    await replies.plainReply(
+      sock,
+      msg,
+      sender,
+      access.message || replies.noPermission()
+    );
+    return true;
+  }
+
+  if (entry.userJid !== userJid) {
+    await replies.plainReply(
+      sock,
+      msg,
+      sender,
+      '✗ This confirmation expired. Run the command again.'
+    );
+    return true;
+  }
+
+  pending.delete(parsed.token);
+  const action = entry.action;
 
   if (parsed.decision === 'cancel') {
     if (typeof action.onCancel === 'function') {

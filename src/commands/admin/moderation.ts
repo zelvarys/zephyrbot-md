@@ -40,6 +40,22 @@ async function loadMetadata(ctx: CommandContext) {
   }
 }
 
+async function loadMetadataFrom(sock: any, sender: string) {
+  try {
+    return await groupHelpers.getMetadata(sock, sender);
+  } catch (err) {
+    return null;
+  }
+}
+
+function canKickAll(metadata: any, userJid: string): boolean {
+  return (
+    permissions.isOwner(userJid) ||
+    permissions.isSudo(userJid) ||
+    isGroupCreator(metadata, userJid)
+  );
+}
+
 function isProtected(ctx: CommandContext, jid: string): boolean {
   const id = groupHelpers.normalizeJid(jid);
   const botIds = [
@@ -273,12 +289,7 @@ const kickallCommand: CommandDefinition = {
     const metadata = await loadMetadata(ctx);
     if (!metadata) return failed(ctx, 'I could not read the group members.');
 
-    const allowed =
-      permissions.isOwner(ctx.userJid) ||
-      permissions.isSudo(ctx.userJid) ||
-      isGroupCreator(metadata, ctx.userJid);
-
-    if (!allowed) {
+    if (!canKickAll(metadata, ctx.userJid)) {
       return failed(ctx, 'Only the bot owner or this group creator can use that command.');
     }
 
@@ -290,6 +301,17 @@ const kickallCommand: CommandDefinition = {
     if (targets.length === 0) return failed(ctx, 'There are no members I can remove.');
 
     const token = confirmations.create(ctx.sender, ctx.userJid, {
+      command: 'kickall',
+      authorize: async ({ sock, sender, userJid }: any) => {
+        const metadata = await loadMetadataFrom(sock, sender);
+        if (!canKickAll(metadata, userJid)) {
+          return {
+            ok: false,
+            message: replies.invalidInput('Only the bot owner or this group creator can use that command.')
+          };
+        }
+        return { ok: true };
+      },
       onConfirm: async ({ sock, msg, sender }: any) => {
         try {
           const live = await groupHelpers.getMetadata(sock, sender);

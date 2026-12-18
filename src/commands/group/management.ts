@@ -121,6 +121,7 @@ const exitCommand: CommandDefinition = {
   order: 8,
   handler: async (ctx) => {
     const token = confirmations.create(ctx.sender, ctx.userJid, {
+      command: 'exit',
       onConfirm: async ({ sock, sender }: any) => {
         try {
           await sock.groupLeave(sender);
