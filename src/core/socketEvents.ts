@@ -243,7 +243,7 @@ async function handleConnectionUpdate(sock, bot, update, saveCreds) {
   const { connection, lastDisconnect, qr } = update;
 
   if (connection === 'connecting') {
-    console.log(`🔗 Socket connecting (registered: ${sock.authState.creds.registered})`);
+    console.log(`✓ Socket connecting (registered: ${sock.authState.creds.registered})`);
   }
 
   if (qr && !sock.authState.creds.registered && !bot.pairingRequested) {
@@ -332,10 +332,10 @@ function handleConnectionClose(sock, bot, lastDisconnect, saveCreds) {
         ? 'connection replaced'
         : 'other';
 
-  console.log(`🔌 Closed. Status: ${statusCode} (${label})`);
+  console.log(`✗ Closed. Status: ${statusCode} (${label})`);
 
   if (isLoggedOut) {
-    console.log('❌ Logged out. Delete ./auth_info and restart to re-pair.');
+    console.log('✗ Logged out. Delete ./auth_info and restart to re-pair.');
     process.exit(1);
     return;
   }
@@ -355,13 +355,13 @@ function handleConnectionClose(sock, bot, lastDisconnect, saveCreds) {
       delete creds.pairingCode;
       Promise.resolve(saveCreds()).catch(() => {});
     }
-    console.log('🔄 Reconnecting to request a new pairing code...');
+    console.log('✓ Reconnecting to request a new pairing code...');
     setTimeout(() => bot.connect(), 3000);
     return;
   }
 
   if (isConnectionReplaced) {
-    console.log('⚠️ Another process or WhatsApp session replaced this connection.');
+    console.log('✗ Another process or WhatsApp session replaced this connection.');
     setTimeout(() => bot.connect(), 10000);
     return;
   }
@@ -371,7 +371,7 @@ function handleConnectionClose(sock, bot, lastDisconnect, saveCreds) {
     ? 3000
     : Math.min(5000 + bot.reconnectAttempts * 2000, 30000);
 
-  console.log(`🔄 Reconnecting in ${delay / 1000}s...`);
+  console.log(`✓ Reconnecting in ${delay / 1000}s...`);
   setTimeout(() => bot.connect(), delay);
 }
 
@@ -384,17 +384,17 @@ async function requestPairing(sock, bot) {
     if (!bot.phoneNumber) {
       bot.phoneNumber = await askPhoneNumber();
       if (!bot.phoneNumber || bot.phoneNumber.length < 8) {
-        console.error('❌ Invalid phone number. Restart the bot.');
+        console.error('✗ Invalid phone number. Restart the bot.');
         process.exit(1);
       }
     }
 
-    console.log(`⏳ Waiting for the pairing socket to be ready...`);
+    console.log(`✓ Waiting for the pairing socket to be ready...`);
     await new Promise((resolve) => setTimeout(resolve, PAIRING_READY_DELAY_MS));
 
     if (bot.sock !== sock || sock.authState.creds.registered) return;
 
-    console.log(`⏳ Requesting pairing code for ${bot.phoneNumber}...`);
+    console.log(`✓ Requesting pairing code for ${bot.phoneNumber}...`);
 
     const code = await sock.requestPairingCode(bot.phoneNumber);
     if (bot.sock !== sock) return;
@@ -415,7 +415,7 @@ async function requestPairing(sock, bot) {
       bot.pairingTimer = null;
       if (bot.sock !== sock || sock.authState.creds.registered) return;
 
-      console.log('\n⌛ Pairing code expired. Requesting a new code...');
+      console.log('\n✗ Pairing code expired. Requesting a new code...');
       bot.pairingRequested = false;
       bot.pairingCodeShown = false;
       requestPairing(sock, bot);
@@ -423,13 +423,13 @@ async function requestPairing(sock, bot) {
   } catch (err) {
     if (bot.sock !== sock) return;
 
-    console.error('❌ Pairing request failed:', (err as Error).message || err);
+    console.error('✗ Pairing request failed:', (err as Error).message || err);
     bot.pairingRequested = false;
     bot.pairingCodeShown = false;
 
     const ws = sock.ws;
     if (ws && !ws.isClosed && !ws.isClosing) {
-      console.log(`🔄 Retrying pairing in ${PAIRING_RETRY_MS / 1000}s...`);
+      console.log(`✓ Retrying pairing in ${PAIRING_RETRY_MS / 1000}s...`);
       bot.pairingTimer = setTimeout(() => {
         bot.pairingTimer = null;
         requestPairing(sock, bot);
@@ -590,7 +590,7 @@ async function handleMessagesUpsert(sock, bot, payload) {
 
   if (process.env.DEBUG === 'true') {
     console.log(
-      `📩 upsert type=${type || 'unknown'} count=${messages.length} ` +
+      `✓ upsert type=${type || 'unknown'} count=${messages.length} ` +
       `processed=${processed} skipped=${skipped}`
     );
   }

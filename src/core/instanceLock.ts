@@ -45,7 +45,7 @@ function acquireInstanceLock(): boolean {
       if (pid === process.pid) return true;
 
       if (isProcessAlive(pid)) {
-        console.error(`❌ Another bot instance is already running (PID ${pid}).`);
+        console.error(`✗ Another bot instance is already running (PID ${pid}).`);
         console.error('Stop it before starting another instance.');
         return false;
       }
@@ -56,7 +56,7 @@ function acquireInstanceLock(): boolean {
     }
   }
 
-  console.error('❌ Could not acquire the bot instance lock.');
+  console.error('✗ Could not acquire the bot instance lock.');
   return false;
 }
 

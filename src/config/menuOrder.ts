@@ -9,7 +9,6 @@ const MENU_ORDER = {
   'getpp': 6,
   'listnote': 7,
   'menu': 8,
-  'listonline': 9,
   'listoffline': 10,
   'owner': 11,
   'ping': 12,

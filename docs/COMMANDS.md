@@ -215,7 +215,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] getpp
 - [x] listnote
 - [x] listoffline
-- [x] listonline
 - [x] menu
 - [x] owner
 - [x] ping

@@ -171,7 +171,7 @@ class PairSession {
       this.clearCleanup();
       ensureSudo(this.number);
 
-      console.log(`✅ Paired session connected: +${this.number}`);
+      console.log(`✓ Paired session connected: +${this.number}`);
       return;
     }
 
@@ -189,7 +189,7 @@ class PairSession {
     const statusCode = new Boom(lastDisconnect?.error)?.output?.statusCode;
 
     if (statusCode === DisconnectReason.loggedOut) {
-      console.log(`❌ Paired session logged out: +${this.number}`);
+      console.log(`✗ Paired session logged out: +${this.number}`);
       this.dispose(true);
       return;
     }
@@ -208,7 +208,7 @@ class PairSession {
     this.reconnectAttempts++;
     const delay = Math.min(5000 + this.reconnectAttempts * 2000, 30000);
 
-    console.log(`🔄 Reconnecting paired session +${this.number} in ${delay / 1000}s...`);
+    console.log(`✓ Reconnecting paired session +${this.number} in ${delay / 1000}s...`);
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       this.start().catch((err: Error) => {
@@ -265,7 +265,7 @@ class PairSession {
     this.cleanupTimer = setTimeout(() => {
       this.cleanupTimer = null;
       if (!this.isConnected) {
-        console.log(`⌛ Pairing session expired: +${this.number}`);
+        console.log(`✗ Pairing session expired: +${this.number}`);
         this.dispose(true);
       }
     }, UNLINKED_TIMEOUT_MS);

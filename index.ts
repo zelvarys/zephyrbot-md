@@ -18,10 +18,10 @@ process.on('SIGTERM', () => housekeeping.handleShutdown('SIGTERM'));
 
 // Last-resort logging for crashes we didn't catch.
 process.on('unhandledRejection', (reason) => {
-  console.error('❌ Unhandled promise rejection:', reason);
+  console.error('✗ Unhandled promise rejection:', reason);
 });
 
 process.on('uncaughtException', (err) => {
-  console.error('❌ Uncaught exception:', err);
+  console.error('✗ Uncaught exception:', err);
 });
 export {};

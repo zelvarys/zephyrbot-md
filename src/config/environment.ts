@@ -15,7 +15,7 @@ const required = [
 const missing = required.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
-  console.error(`❌ Missing required environment variables: ${missing.join(', ')}`);
+  console.error(`✗ Missing required environment variables: ${missing.join(', ')}`);
   process.exit(1);
 }
 
@@ -28,14 +28,14 @@ const geminiApiKeys = [
 ].filter((key) => key && key !== 'your_gemini_api_key');
 
 if (geminiApiKeys.length === 0) {
-  console.error('❌ No valid Gemini API keys found. At least one is required.');
+  console.error('✗ No valid Gemini API keys found. At least one is required.');
   process.exit(1);
 }
 
 const dailyAiLimit = Number.parseInt(process.env.DAILY_AI_LIMIT, 10);
 
 if (!Number.isInteger(dailyAiLimit) || dailyAiLimit < 1) {
-  console.error('❌ DAILY_AI_LIMIT must be a positive integer.');
+  console.error('✗ DAILY_AI_LIMIT must be a positive integer.');
   process.exit(1);
 }
 

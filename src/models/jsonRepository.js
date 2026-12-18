@@ -11,7 +11,7 @@ function readJson(filePath, fallback = {}) {
     if (!raw.trim()) return fallback;
     return JSON.parse(raw);
   } catch (err) {
-    console.error(`❌ Failed to read ${filePath}:`, err.message);
+    console.error(`✗ Failed to read ${filePath}:`, err.message);
     return fallback;
   }
 }
@@ -27,7 +27,7 @@ function writeJson(filePath, data) {
     fs.writeFileSync(tempPath, JSON.stringify(data, null, 2));
     fs.renameSync(tempPath, filePath);
   } catch (err) {
-    console.error(`❌ Failed to write ${filePath}:`, err.message);
+    console.error(`✗ Failed to write ${filePath}:`, err.message);
   }
 }
 

@@ -20,9 +20,9 @@ function loadWords() {
         .filter(Boolean)
     );
 
-    console.log(`📖 Word validator loaded ${wordSet.size} words`);
+    console.log(`✓ Word validator loaded ${wordSet.size} words`);
   } catch (err) {
-    console.error('❌ Failed to load word list:', err.message);
+    console.error('✗ Failed to load word list:', err.message);
     wordSet = new Set();
   }
 

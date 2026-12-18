@@ -63,7 +63,7 @@ class WhatsAppBot {
         console.error('Failed to load paired sessions:', (err as Error).message);
       }
     } catch (err) {
-      console.error('❌ Startup error:', (err as Error).message);
+      console.error('✗ Startup error:', (err as Error).message);
       setTimeout(() => this.start(), 5000);
     }
   }
@@ -81,7 +81,7 @@ class WhatsAppBot {
     for (const dir of dirs) {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
-        console.log(`📁 Created directory: ${dir}`);
+        console.log(`✓ Created directory: ${dir}`);
       }
     }
   }
@@ -93,10 +93,10 @@ class WhatsAppBot {
     groupSettings.loadAll();
     const nameCount = contactNameModel.loadAll();
 
-    console.log(`Loaded user data for ${userCount} users ✅`);
-    console.log(`Loaded contact names for ${nameCount} contacts ✅`);
+    console.log(`Loaded user data for ${userCount} users ✓`);
+    console.log(`Loaded contact names for ${nameCount} contacts ✓`);
     console.log(`Bot mode: ${global.botMode.toUpperCase()}`);
-    console.log(`ChatBot state: ${global.chatbotState ? 'ACTIVE ✅' : 'INACTIVE ❌'}`);
+    console.log(`ChatBot state: ${global.chatbotState ? 'ACTIVE ✓' : 'INACTIVE ✗'}`);
   }
 
   async connect() {

@@ -304,16 +304,6 @@ async function listPresence(ctx: CommandContext, online: boolean) {
   }
 }
 
-const listonlineCommand: CommandDefinition = {
-  name: 'listonline',
-  category: 'General',
-  description: 'List online group members',
-  usage: 'listonline',
-  groupOnly: true,
-  order: 37,
-  handler: (ctx) => listPresence(ctx, true)
-};
-
 const listofflineCommand: CommandDefinition = {
   name: 'listoffline',
   category: 'General',
@@ -435,6 +425,23 @@ const vcfgenCommand: CommandDefinition = {
   }
 };
 
+function cleanTranscript(value: string): string {
+  let text = String(value || '').replace(/\r\n?/g, '\n').trim();
+  text = text.replace(/^#{1,6}\s+[^\n]*(?:\n+|$)/, '');
+  text = text.replace(
+    /^(?:sure,?\s*)?(?:\*\*|__)?\s*(?:here(?:'s| is)\s+)?(?:the\s+)?(?:audio\s+)?transcript(?:ion)?(?:\s+of\s+(?:the\s+)?audio)?\s*(?:\*\*|__)?\s*:?\s*/i,
+    ''
+  );
+  return text.trim();
+}
+
+function hasNoSpeech(value: string): boolean {
+  return (
+    !value ||
+    /^(?:i (?:could not|couldn't|cannot|can't) (?:detect|find) (?:any )?speech|there (?:is|was) no (?:audible )?speech|no (?:audible )?speech(?: was)? (?:detected|found))\b/i.test(value)
+  );
+}
+
 const transcribeCommand: CommandDefinition = {
   name: 'transcribe',
   category: 'General',
@@ -498,7 +505,18 @@ const transcribeCommand: CommandDefinition = {
 
       if (!text) return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
 
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
+      const transcript = cleanTranscript(text);
+
+      if (hasNoSpeech(transcript)) {
+        return replies.plainReply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          replies.invalidInput('No speech detected.')
+        );
+      }
+
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, transcript);
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
@@ -587,7 +605,6 @@ module.exports = [
   tagadminCommand,
   pinCommand,
   unpinCommand,
-  listonlineCommand,
   listofflineCommand,
   vcfgenCommand,
   transcribeCommand,
