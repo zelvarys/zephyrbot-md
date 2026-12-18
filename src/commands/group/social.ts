@@ -334,21 +334,13 @@ function vcardEscape(value: string): string {
 
 const historyRequestTimes = new Map<string, number>();
 
-const HISTORY_REQUEST_COUNT = 300;
-const HISTORY_REQUEST_TIMEOUT_MS = 12000;
-const HISTORY_SETTLE_MS = 1200;
-
-function timestampToMilliseconds(value: any): number {
-  let seconds: number;
-
-  if (typeof value === 'number') seconds = value;
-  else if (value && typeof value.toNumber === 'function') seconds = value.toNumber();
-  else if (value && typeof value.low === 'number') seconds = value.low;
-  else seconds = Number(value);
-
-  if (!Number.isFinite(seconds) || seconds <= 0) seconds = Date.now() / 1000;
-  if (seconds > 1e12) return Math.floor(seconds);
-  return Math.floor(seconds * 1000);
+function timestampToSeconds(value: any): number {
+  if (typeof value === 'number') return Math.floor(value);
+  if (value && typeof value.toNumber === 'function') return Math.floor(value.toNumber());
+  if (value && typeof value.low === 'number') return Math.floor(value.low);
+  const numeric = Number(value);
+  if (Number.isFinite(numeric) && numeric > 0) return Math.floor(numeric);
+  return Math.floor(Date.now() / 1000);
 }
 
 async function hydrateGroupNames(ctx: CommandContext) {
@@ -359,8 +351,6 @@ async function hydrateGroupNames(ctx: CommandContext) {
   const lastAttempt = historyRequestTimes.get(ctx.sender) || 0;
   if (Date.now() - lastAttempt < 15000) return;
   historyRequestTimes.set(ctx.sender, Date.now());
-
-  let sawHistory = false;
 
   await new Promise<void>((resolve) => {
     let settled = false;
@@ -379,92 +369,23 @@ async function hydrateGroupNames(ctx: CommandContext) {
     const onHistory = (payload: any) => {
       if (!payload) return;
       if (payload.syncType !== proto.HistorySync.HistorySyncType.ON_DEMAND) return;
-
-      sawHistory = true;
       if (settleTimer) clearTimeout(settleTimer);
-
-      if (payload.isLatest || payload.progress === 100) {
-        finish();
-        return;
-      }
-
-      settleTimer = setTimeout(finish, HISTORY_SETTLE_MS);
+      settleTimer = setTimeout(finish, 1000);
     };
 
-    timeout = setTimeout(finish, HISTORY_REQUEST_TIMEOUT_MS);
+    timeout = setTimeout(finish, 4000);
     sock.ev.on('messaging-history.set', onHistory);
 
     Promise.resolve(
-      sock.fetchMessageHistory(
-        HISTORY_REQUEST_COUNT,
-        key,
-        timestampToMilliseconds(ctx.msg?.messageTimestamp)
-      )
+      sock.fetchMessageHistory(50, key, timestampToSeconds(ctx.msg?.messageTimestamp))
     ).catch(finish);
   });
-
-  if (!sawHistory) historyRequestTimes.delete(ctx.sender);
-}
-
-function normalizedUserJid(jid: string): string {
-  const digits = groupHelpers.jidToNumber(jid);
-  return digits ? `${digits}@s.whatsapp.net` : '';
-}
-
-async function resolveParticipantIds(sock: any, participant: any) {
-  let pnJid = groupHelpers.participantPnJid(participant);
-  let lidJid = groupHelpers.participantLidJid(participant);
-
-  if (pnJid) pnJid = normalizedUserJid(pnJid);
-
-  if (!pnJid && lidJid) {
-    try {
-      const pn = await sock?.signalRepository?.lidMapping?.getPNForLID?.(lidJid);
-      if (pn) pnJid = String(pn);
-    } catch {}
-  }
-
-  if (pnJid && !lidJid) {
-    try {
-      const lid = await sock?.signalRepository?.lidMapping?.getLIDForPN?.(pnJid, {
-        useUSync: false
-      });
-      if (lid) lidJid = String(lid);
-    } catch {}
-  }
-
-  return { pnJid, lidJid };
-}
-
-async function buildVcfEntries(ctx: CommandContext, participants: any[]) {
-  const sock = ctx.sock as any;
-  const entries = new Map<string, { number: string; name: string }>();
-
-  for (const participant of participants) {
-    const { pnJid, lidJid } = await resolveParticipantIds(sock, participant);
-    const number = groupHelpers.jidToNumber(pnJid);
-    if (!number) continue;
-
-    const lookup = {
-      ...participant,
-      id: groupHelpers.participantJid(participant) || pnJid,
-      phoneNumber: pnJid,
-      lid: lidJid || participant.lid
-    };
-    const name = groupHelpers.contactNameFor(lookup);
-    const current = entries.get(number);
-
-    if (!current) entries.set(number, { number, name });
-    else if (!current.name && name) current.name = name;
-  }
-
-  return [...entries.values()];
 }
 
 const vcfgenCommand: CommandDefinition = {
   name: 'vcfgen',
   category: 'General',
-  description: 'Export group members as a vCard file',
+  description: 'Export active group members as a vCard file',
   usage: 'vcfgen',
   groupOnly: true,
   order: 40,
@@ -474,28 +395,28 @@ const vcfgenCommand: CommandDefinition = {
 
       if (participants.length === 0) return failed(ctx, 'I could not read the group members.');
 
-      let entries = await buildVcfEntries(ctx, participants);
-
-      if (entries.length === 0) return failed(ctx, 'I could not read any phone numbers.');
-
-      if (entries.some((entry) => !entry.name)) {
+      if (participants.some((participant: any) => !groupHelpers.contactNameFor(participant))) {
         await hydrateGroupNames(ctx);
-        entries = await buildVcfEntries(ctx, participants);
       }
 
-      const cards = entries.map(({ number, name }) => {
-        const displayName = name || number;
+      const cards = participants
+        .map((participant: any) => {
+          const name = groupHelpers.contactNameFor(participant);
+          if (!name) return null;
+          const number = groupHelpers.participantPhone(participant);
+          if (!number) return null;
 
-        return [
-          'BEGIN:VCARD',
-          'VERSION:3.0',
-          `FN:${vcardEscape(displayName)}`,
-          `TEL;TYPE=CELL:+${number}`,
-          'END:VCARD'
-        ].join('\r\n');
-      });
+          return [
+            'BEGIN:VCARD',
+            'VERSION:3.0',
+            `FN:${vcardEscape(name)}`,
+            `TEL;TYPE=CELL:+${number}`,
+            'END:VCARD'
+          ].join('\r\n');
+        })
+        .filter(Boolean);
 
-      if (cards.length === 0) return failed(ctx, 'I could not read any phone numbers.');
+      if (cards.length === 0) return failed(ctx, 'I could not find any named group members.');
 
       const buffer = Buffer.from(cards.join('\r\n'), 'utf8');
 
