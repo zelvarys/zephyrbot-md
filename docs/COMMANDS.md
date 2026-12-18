@@ -246,11 +246,11 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] metallic
 - [x] fire
 - [x] glitch
-- [x] impressive
-- [x] matrix
-- [x] light
 - [x] purplet
+- [x] light
 - [x] snow
+- [x] dramatic
+- [x] matrix
 
 ## Owner
 

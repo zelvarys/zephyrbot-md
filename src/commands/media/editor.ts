@@ -31,7 +31,7 @@ const EFFECTS: Effect[] = [
     filter: 'rgbashift=rh=8:bh=-8,noise=alls=10:allf=t'
   },
   {
-    name: 'impressive',
+    name: 'dramatic',
     description: 'Give an image a punchy cinematic finish',
     filter: "eq=contrast=1.28:saturation=1.22:brightness=0.01,curves=preset=medium_contrast,unsharp=7:7:1.2,split[a][b];[a]gblur=sigma=12[glow];[b][glow]blend=all_mode=softlight:all_opacity=0.18,format=rgb24,vignette=PI/6"
   },
