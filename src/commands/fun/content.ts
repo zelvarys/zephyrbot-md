@@ -3,13 +3,18 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 const replies = require('../../utils/replyHelpers');
 const { getJson } = require('../../services/external/httpClient');
 const { load } = require('../../utils/contentLoader');
+const { quotedTarget } = require('../../utils/replyTarget');
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
 function send(ctx: CommandContext, text: string) {
-  return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, text);
+  return ctx.sock.sendMessage(
+    ctx.sender,
+    { text: String(text ?? '').trim(), raw: true },
+    { quoted: quotedTarget(ctx) }
+  );
 }
 
 function formatProverb(entry: string): string {
@@ -96,19 +101,15 @@ const numberfactCommand: CommandDefinition = {
   description: 'Get facts about a number',
   usage: 'numberfact [number]',
   order: 28,
-  handler: async ({ sock, msg, sender, args }: CommandContext) => {
+  handler: async (ctx) => {
+    const { args } = ctx;
     const parsed = parseInt(args[0], 10);
     const number = Number.isFinite(parsed)
       ? Math.max(1, Math.abs(parsed))
       : Math.floor(Math.random() * 10000) + 1;
 
     if (number > 1000000000) {
-      return replies.plainReply(
-        sock,
-        msg,
-        sender,
-        replies.invalidInput('Please use a number below one billion.')
-      );
+      return send(ctx, replies.invalidInput('Please use a number below one billion.'));
     }
 
     const divisors: number[] = [];
@@ -136,7 +137,7 @@ const numberfactCommand: CommandDefinition = {
       `Hexadecimal: ${hex}`
     ];
 
-    return replies.plainReply(sock, msg, sender, lines.join('\n'));
+    return send(ctx, lines.join('\n'));
   }
 };
 
