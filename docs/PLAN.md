@@ -84,7 +84,7 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 - Notes, profile pictures, repost, runtime, uptime, URL tools.
 - Encoding, hashing, morse, passwords, translation, IP and location helpers.
 - Wiki, dictionary, weather, anime search.
-- Fun responses, quotes, jokes, facts, compliments, roasts, ship.
+- Fun responses, quotes, facts, compliments, roasts.
 - Gemini-backed `/codex`, `/deepseek`, and `/claude`.
 - toimg, tomp3, togif, tojpeg, tts, attp, meme.
 

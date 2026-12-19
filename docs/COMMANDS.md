@@ -169,16 +169,15 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 ## Fun
 
 - [x] advice
+- [x] roast
 - [x] hug
-- [x] ascii
 - [x] compliment
 - [x] fact
 - [x] proverb
 - [x] slap
 - [x] quote
-- [x] roast
-- [x] ship
-- [x] numberfact
+- [x] ascii
+- [x] numberfx
 - [x] truth
 
 ## Games

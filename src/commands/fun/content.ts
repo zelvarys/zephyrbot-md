@@ -9,11 +9,11 @@ function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
-function send(ctx: CommandContext, text: string) {
+function send(ctx: CommandContext, text: string, quoteReplied = false) {
   return ctx.sock.sendMessage(
     ctx.sender,
     { text: String(text ?? '').trim(), raw: true },
-    { quoted: quotedTarget(ctx) }
+    { quoted: quoteReplied ? quotedTarget(ctx) : ctx.msg }
   );
 }
 
@@ -30,7 +30,8 @@ function localCommand(
   description: string,
   contentName: TextContent,
   order: number,
-  format: (entry: string) => string = (entry) => entry
+  format: (entry: string) => string = (entry) => entry,
+  quoteReplied = false
 ): CommandDefinition {
   return {
     name,
@@ -40,9 +41,9 @@ function localCommand(
     handler: async (ctx) => {
       const items = load(contentName) as string[];
       if (!Array.isArray(items) || items.length === 0) {
-        return send(ctx, replies.unavailable());
+        return send(ctx, replies.unavailable(), quoteReplied);
       }
-      return send(ctx, format(pick(items)));
+      return send(ctx, format(pick(items)), quoteReplied);
     }
   };
 }
@@ -55,8 +56,8 @@ const adviceCommand: CommandDefinition = {
   handler: async (ctx) => {
     const response = await getJson('https://api.adviceslip.com/advice');
     const advice = response.success ? (response.data as any)?.slip?.advice : null;
-    if (!advice) return send(ctx, replies.unavailable());
-    return send(ctx, advice);
+    if (!advice) return send(ctx, replies.unavailable(), true);
+    return send(ctx, advice, true);
   }
 };
 
@@ -91,15 +92,22 @@ const factCommand: CommandDefinition = {
 };
 
 const proverbCommand = localCommand('proverb', 'Get a random proverb', 'proverbs', 24, formatProverb);
-const complimentCommand = localCommand('compliment', 'Compliment someone', 'compliments', 25);
-const roastCommand = localCommand('roast', 'Playfully roast someone', 'roasts', 26);
+const complimentCommand = localCommand(
+  'compliment',
+  'Compliment someone',
+  'compliments',
+  25,
+  (entry) => entry,
+  true
+);
+const roastCommand = localCommand('roast', 'Roast someone', 'roasts', 26, (entry) => entry, true);
 const truthCommand = localCommand('truth', 'Ask a truth question', 'truths', 27);
 
-const numberfactCommand: CommandDefinition = {
-  name: 'numberfact',
+const numberfxCommand: CommandDefinition = {
+  name: 'numberfx',
   category: 'Fun',
   description: 'Get facts about a number',
-  usage: 'numberfact [number]',
+  usage: 'numberfx [number]',
   order: 28,
   handler: async (ctx) => {
     const { args } = ctx;
@@ -137,7 +145,7 @@ const numberfactCommand: CommandDefinition = {
       `Hexadecimal: ${hex}`
     ];
 
-    return send(ctx, lines.join('\n'));
+    return send(ctx, `*Number Fact*\n\n${lines.join('\n')}`);
   }
 };
 
@@ -149,5 +157,5 @@ module.exports = [
   complimentCommand,
   roastCommand,
   truthCommand,
-  numberfactCommand
+  numberfxCommand
 ];
