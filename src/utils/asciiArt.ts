@@ -1,3 +1,5 @@
+const { execFileSync } = require('child_process');
+
 const HEIGHT = 4;
 const MAX_LINE_CHARS = 8;
 
@@ -90,6 +92,22 @@ function renderBlockAscii(value: string): string {
     .join('\n\n');
 }
 
-module.exports = { renderBlockAscii };
+function renderSmallAscii(value: string): string {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+
+  try {
+    const output = execFileSync(
+      'figlet',
+      ['-f', 'small', '-w', '38', text],
+      { encoding: 'utf8', timeout: 5000, maxBuffer: 1024 * 1024 }
+    );
+    return String(output || '').replace(/\s+$/, '');
+  } catch (err) {
+    return renderBlockAscii(text);
+  }
+}
+
+module.exports = { renderBlockAscii, renderSmallAscii };
 
 export {};

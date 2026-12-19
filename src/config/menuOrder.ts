@@ -84,7 +84,6 @@ const MENU_ORDER = {
   'delgpp': 6,
   'delvar': 6,
   'encode': 1,
-  'joke': 6,
   'play': 6,
   'riddle': 6,
   'xml': 6,

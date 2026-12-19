@@ -2,7 +2,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
-const { renderBlockAscii } = require('../../utils/asciiArt');
+const { renderSmallAscii } = require('../../utils/asciiArt');
 
 const asciiCommand: CommandDefinition = {
   name: 'ascii',
@@ -21,7 +21,7 @@ const asciiCommand: CommandDefinition = {
       return replies.reply(sock, msg, sender, replies.invalidInput('Please keep it under 40 characters.'));
     }
 
-    const art = renderBlockAscii(text);
+    const art = renderSmallAscii(text);
     return replies.plainReply(sock, msg, sender, `\`\`\`\n${art}\n\`\`\``);
   }
 };

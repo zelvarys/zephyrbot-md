@@ -173,7 +173,6 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 - [x] ascii
 - [x] compliment
 - [x] fact
-- [x] joke
 - [x] proverb
 - [x] slap
 - [x] quote

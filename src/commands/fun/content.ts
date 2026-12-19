@@ -48,24 +48,6 @@ const adviceCommand: CommandDefinition = {
   }
 };
 
-const jokeCommand: CommandDefinition = {
-  name: 'joke',
-  category: 'Fun',
-  description: 'Get a random joke',
-  order: 21,
-  handler: async (ctx) => {
-    const response = await getJson(
-      'https://v2.jokeapi.dev/joke/Any?blacklistFlags=nsfw,religious,political,racist,sexist,explicit'
-    );
-    const data = response.success ? (response.data as any) : null;
-
-    if (!data || data.error) return send(ctx, replies.unavailable());
-
-    const text = data.type === 'single' ? data.joke : `${data.setup}\n\n${data.delivery}`;
-    return send(ctx, `*Joke*\n${text}`);
-  }
-};
-
 const quoteCommand: CommandDefinition = {
   name: 'quote',
   category: 'Fun',
@@ -153,7 +135,6 @@ const numberfactCommand: CommandDefinition = {
 
 module.exports = [
   adviceCommand,
-  jokeCommand,
   quoteCommand,
   factCommand,
   proverbCommand,
