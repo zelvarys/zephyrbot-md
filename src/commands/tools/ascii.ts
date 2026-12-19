@@ -6,7 +6,7 @@ const { renderSmallAscii } = require('../../utils/asciiArt');
 
 const asciiCommand: CommandDefinition = {
   name: 'ascii',
-  category: 'Fun',
+  category: 'Tools',
   description: 'Turn text into ASCII art',
   usage: 'ascii <text>',
   order: 32,

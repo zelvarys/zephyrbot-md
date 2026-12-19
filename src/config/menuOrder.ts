@@ -46,7 +46,7 @@ const MENU_ORDER = {
   'hug': 3,
   'json': 2,
   'alwaysonline': 3,
-  'ascii': 9,
+  'ascii': 14,
   'bankbalance': 3,
   'cdx': 3,
   'chatbot': 5,

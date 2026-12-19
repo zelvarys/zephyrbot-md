@@ -176,7 +176,6 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 - [x] proverb
 - [x] slap
 - [x] quote
-- [x] ascii
 - [x] numberfx
 - [x] truth
 
@@ -308,3 +307,4 @@ message. Owner details are available from `owner`.
 - [x] morse
 - [x] qrcode
 - [x] translate
+- [x] ascii
