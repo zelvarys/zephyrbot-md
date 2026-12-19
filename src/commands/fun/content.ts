@@ -9,7 +9,13 @@ function pick<T>(items: T[]): T {
 }
 
 function send(ctx: CommandContext, text: string) {
-  return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
+  return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, text);
+}
+
+function formatProverb(entry: string): string {
+  const match = String(entry || '').trim().match(/^([\s\S]*?)\s*\(([^()]+)\)\s*$/);
+  if (!match) return String(entry || '').trim();
+  return `"${match[1].trim()}"\n\n— ${match[2].trim()}`;
 }
 
 type TextContent = 'proverbs' | 'compliments' | 'roasts' | 'truths';
@@ -18,7 +24,8 @@ function localCommand(
   name: string,
   description: string,
   contentName: TextContent,
-  order: number
+  order: number,
+  format: (entry: string) => string = (entry) => entry
 ): CommandDefinition {
   return {
     name,
@@ -30,7 +37,7 @@ function localCommand(
       if (!Array.isArray(items) || items.length === 0) {
         return send(ctx, replies.unavailable());
       }
-      return send(ctx, pick(items));
+      return send(ctx, format(pick(items)));
     }
   };
 }
@@ -44,7 +51,7 @@ const adviceCommand: CommandDefinition = {
     const response = await getJson('https://api.adviceslip.com/advice');
     const advice = response.success ? (response.data as any)?.slip?.advice : null;
     if (!advice) return send(ctx, replies.unavailable());
-    return send(ctx, `*Advice*\n${advice}`);
+    return send(ctx, advice);
   }
 };
 
@@ -59,7 +66,7 @@ const quoteCommand: CommandDefinition = {
 
     if (!quote?.q) return send(ctx, replies.unavailable());
 
-    return send(ctx, `*Quote*\n"${quote.q}"\n\n- ${quote.a || 'Unknown'}`);
+    return send(ctx, `"${quote.q}"\n\n— ${quote.a || 'Unknown'}`);
   }
 };
 
@@ -74,11 +81,11 @@ const factCommand: CommandDefinition = {
     );
     const fact = response.success ? (response.data as any)?.text : null;
     if (!fact) return send(ctx, replies.unavailable());
-    return send(ctx, `*Fact*\n${fact}`);
+    return send(ctx, fact);
   }
 };
 
-const proverbCommand = localCommand('proverb', 'Get a random proverb', 'proverbs', 24);
+const proverbCommand = localCommand('proverb', 'Get a random proverb', 'proverbs', 24, formatProverb);
 const complimentCommand = localCommand('compliment', 'Compliment someone', 'compliments', 25);
 const roastCommand = localCommand('roast', 'Playfully roast someone', 'roasts', 26);
 const truthCommand = localCommand('truth', 'Ask a truth question', 'truths', 27);
@@ -96,7 +103,7 @@ const numberfactCommand: CommandDefinition = {
       : Math.floor(Math.random() * 10000) + 1;
 
     if (number > 1000000000) {
-      return replies.reply(
+      return replies.plainReply(
         sock,
         msg,
         sender,
@@ -120,16 +127,16 @@ const numberfactCommand: CommandDefinition = {
     const hex = number.toString(16).toUpperCase();
 
     const lines = [
-      `*Number:* ${number}`,
-      `*Parity:* ${parity}`,
-      `*Prime:* ${isPrime ? 'Yes' : 'No'}`,
-      `*Perfect Square:* ${isSquare ? 'Yes' : 'No'}`,
-      `*Divisors:* ${divisors.length}`,
-      `*Binary:* ${binary}`,
-      `*Hexadecimal:* ${hex}`
+      `Number: ${number}`,
+      `Parity: ${parity}`,
+      `Prime: ${isPrime ? 'Yes' : 'No'}`,
+      `Perfect Square: ${isSquare ? 'Yes' : 'No'}`,
+      `Divisors: ${divisors.length}`,
+      `Binary: ${binary}`,
+      `Hexadecimal: ${hex}`
     ];
 
-    return replies.reply(sock, msg, sender, `*NUMBER FACT*\n${lines.join('\n')}`);
+    return replies.plainReply(sock, msg, sender, lines.join('\n'));
   }
 };
 

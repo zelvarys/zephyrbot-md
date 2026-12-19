@@ -474,6 +474,32 @@ async function convertToGif(inputBuffer, inputExtension) {
   }
 }
 
+
+async function convertGifToVideo(inputBuffer) {
+  ensureTemp();
+
+  const inputPath = uniquePath('gifvideo_in', 'gif');
+  const outputPath = uniquePath('gifvideo_out', 'mp4');
+  fs.writeFileSync(inputPath, inputBuffer);
+
+  try {
+    await runFfmpeg([
+      '-i', inputPath,
+      '-vf', 'fps=15,scale=480:480:force_original_aspect_ratio=decrease:force_divisible_by=2',
+      '-an',
+      '-c:v', 'libx264',
+      '-preset', 'veryfast',
+      '-crf', '24',
+      '-pix_fmt', 'yuv420p',
+      '-movflags', '+faststart',
+      outputPath
+    ]);
+    return fs.readFileSync(outputPath);
+  } finally {
+    cleanupFiles([inputPath, outputPath]);
+  }
+}
+
 async function convertToMp3(inputBuffer, inputExtension) {
   ensureTemp();
 
@@ -614,6 +640,7 @@ module.exports = {
   generateQrCode,
   convertToImage,
   convertToGif,
+  convertGifToVideo,
   convertToMp3,
   createMeme,
   createAttpSticker,
