@@ -169,12 +169,11 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 ## Fun
 
 - [x] advice
-- [x] roast
-- [x] hug
-- [x] compliment
 - [x] fact
-- [x] proverb
+- [x] compliment
+- [x] roast
 - [x] slap
+- [x] proverb
 - [x] quote
 - [x] numberfx
 - [x] truth
@@ -295,6 +294,7 @@ message. Owner details are available from `owner`.
 ## Tools
 
 - [x] encode
+- [x] ascii
 - [x] compress
 - [x] crypto
 - [x] decode
@@ -305,6 +305,5 @@ message. Owner details are available from `owner`.
 - [x] location
 - [x] password
 - [x] morse
-- [x] qrcode
 - [x] translate
-- [x] ascii
+- [x] qrcode
