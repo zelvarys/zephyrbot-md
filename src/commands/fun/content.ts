@@ -103,52 +103,6 @@ const complimentCommand = localCommand(
 const roastCommand = localCommand('roast', 'Roast someone', 'roasts', 26, (entry) => entry, true);
 const truthCommand = localCommand('truth', 'Ask a truth question', 'truths', 27);
 
-const numberfxCommand: CommandDefinition = {
-  name: 'numberfx',
-  category: 'Fun',
-  description: 'Get facts about a number',
-  usage: 'numberfx [number]',
-  order: 28,
-  handler: async (ctx) => {
-    const { args } = ctx;
-    const parsed = parseInt(args[0], 10);
-    const number = Number.isFinite(parsed)
-      ? Math.max(1, Math.abs(parsed))
-      : Math.floor(Math.random() * 10000) + 1;
-
-    if (number > 1000000000) {
-      return send(ctx, replies.invalidInput('Please use a number below one billion.'));
-    }
-
-    const divisors: number[] = [];
-    for (let i = 1; i <= Math.sqrt(number); i++) {
-      if (number % i === 0) {
-        divisors.push(i);
-        if (i !== number / i) divisors.push(number / i);
-      }
-    }
-    divisors.sort((a, b) => a - b);
-
-    const isPrime = number > 1 && divisors.length === 2;
-    const isSquare = Math.sqrt(number) % 1 === 0;
-    const parity = number % 2 === 0 ? 'even' : 'odd';
-    const binary = number.toString(2);
-    const hex = number.toString(16).toUpperCase();
-
-    const lines = [
-      `Number: ${number}`,
-      `Parity: ${parity}`,
-      `Prime: ${isPrime ? 'Yes' : 'No'}`,
-      `Perfect Square: ${isSquare ? 'Yes' : 'No'}`,
-      `Divisors: ${divisors.length}`,
-      `Binary: ${binary}`,
-      `Hexadecimal: ${hex}`
-    ];
-
-    return send(ctx, `*Number Fact*\n\n${lines.join('\n')}`);
-  }
-};
-
 module.exports = [
   adviceCommand,
   quoteCommand,
@@ -156,6 +110,5 @@ module.exports = [
   proverbCommand,
   complimentCommand,
   roastCommand,
-  truthCommand,
-  numberfxCommand
+  truthCommand
 ];
