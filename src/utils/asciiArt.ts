@@ -99,7 +99,7 @@ function renderSmallAscii(value: string): string {
   try {
     const output = execFileSync(
       'figlet',
-      ['-f', 'small', '-w', '38', text],
+      ['-f', 'small', '-w', '1000', text],
       { encoding: 'utf8', timeout: 5000, maxBuffer: 1024 * 1024 }
     );
     return String(output || '').replace(/\s+$/, '');
