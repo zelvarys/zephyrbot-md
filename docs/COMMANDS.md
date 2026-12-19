@@ -32,7 +32,6 @@ Legend:
 - [x] promote
 - [x] setgpp
 - [x] tagadmin
-- [x] tagall
 - [x] unlockgc
 - [x] unpin
 

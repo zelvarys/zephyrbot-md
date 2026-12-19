@@ -31,6 +31,27 @@ async function groupParticipants(ctx: CommandContext) {
   return Array.isArray(metadata?.participants) ? metadata.participants : [];
 }
 
+function quotedTarget(ctx: CommandContext) {
+  const info = groupHelpers.contextInfo(ctx.msg);
+  if (!info?.stanzaId || !info?.quotedMessage) return ctx.msg;
+
+  const participant = info.participant || '';
+  const fromMe = Boolean(
+    participant && botIdentities(ctx).has(groupHelpers.normalizeJid(participant))
+  );
+
+  return {
+    key: {
+      remoteJid: ctx.sender,
+      fromMe,
+      id: info.stanzaId,
+      ...(participant ? { participant } : {})
+    },
+    message: info.quotedMessage,
+    ...(participant ? { participant } : {})
+  };
+}
+
 async function sendTagged(ctx: CommandContext, text: string, hideTags: boolean) {
   const participants = await groupParticipants(ctx);
   const jids = participants
@@ -45,20 +66,10 @@ async function sendTagged(ctx: CommandContext, text: string, hideTags: boolean) 
 
   const body = hideTags ? text : text ? `*${text}*\n\n${labels}` : labels;
   const content: Record<string, any> = { text: body, mentions: jids, raw: true };
+  const quoted = hideTags && !text ? quotedTarget(ctx) : ctx.msg;
 
-  return ctx.sock.sendMessage(ctx.sender, content, { quoted: ctx.msg });
+  return ctx.sock.sendMessage(ctx.sender, content, { quoted });
 }
-
-const tagallCommand: CommandDefinition = {
-  name: 'tagall',
-  category: 'Admin',
-  description: 'Mention everyone in the group',
-  usage: 'tagall [message]',
-  adminOnly: true,
-  groupOnly: true,
-  order: 30,
-  handler: (ctx) => sendTagged(ctx, (ctx.fullText || '').trim(), false)
-};
 
 const hidetagCommand: CommandDefinition = {
   name: 'hidetag',
@@ -600,7 +611,6 @@ const scanurlCommand: CommandDefinition = {
 };
 
 module.exports = [
-  tagallCommand,
   hidetagCommand,
   tagadminCommand,
   pinCommand,

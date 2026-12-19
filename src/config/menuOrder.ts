@@ -200,7 +200,6 @@ const MENU_ORDER = {
   'tagadmin': 29,
   'treasure': 29,
   'select': 24,
-  'tagall': 30,
   'weekly': 30,
   'withdraw': 31,
   'unlockgc': 32,
