@@ -111,8 +111,8 @@ bot owner, sudo users, or the group creator.
 
 ### Phase 4 - Downloader, Document, Media Editor
 
-- yt-dlp wrappers for YouTube, TikTok, Facebook, Twitter, Reddit, Pinterest,
-  SoundCloud, Spotify metadata, CapCut, APK, Drive, and git clone.
+- yt-dlp wrappers for YouTube, TikTok, Facebook, Pinterest, Spotify metadata,
+  CapCut, APK, Drive, and git clone.
 - Generated files: JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts, collage, PDF,
   Word, Excel, HTML-to-image, scan, table, diary, document.
 - ffmpeg-based media presets such as glitch, fire, matrix, metallic,

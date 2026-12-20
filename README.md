@@ -15,9 +15,8 @@ document generation, media editing, group moderation, and everyday utilities.
 - **Games:** hangman, trivia, riddles, number guessing, word scramble, anagram,
   eye test, word chain, Wordle, would-you-rather, tic-tac-toe, bombshell, and
   cluster.
-- **Downloader:** YouTube, TikTok, Facebook, Reddit, Twitter/X, Pinterest,
-  Threads, SoundCloud, Spotify metadata, CapCut, Google Drive, Android apps,
-  and GitHub repositories.
+- **Downloader:** YouTube, TikTok, Facebook, Pinterest, Threads, Spotify
+  metadata, CapCut, Google Drive, Android apps, and GitHub repositories.
 - **Documents:** PDF, Word, Excel, JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts,
   tables, collages, HTML-to-image, text extraction, and diary entries.
 - **Media editor:** image and video filters and conversion presets backed by

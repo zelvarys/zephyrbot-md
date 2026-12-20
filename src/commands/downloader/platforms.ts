@@ -125,21 +125,6 @@ const yturldCommand: CommandDefinition = {
   }
 };
 
-const soundcloudCommand: CommandDefinition = {
-  name: 'soundcloud',
-  category: 'Downloader',
-  description: 'Download audio from SoundCloud',
-  usage: 'soundcloud <url>',
-  order: 12,
-  handler: async (ctx) => {
-    const url = readUrl(ctx, 'soundcloud <url>');
-    if (!url) return missing(ctx, 'soundcloud <url>');
-
-    const result = await ytdlp.downloadAudio(url);
-    return sendResult(ctx, result, 'SoundCloud Audio');
-  }
-};
-
 function genericCommand(
   name: string,
   description: string,
@@ -162,7 +147,6 @@ function genericCommand(
   };
 }
 
-const twitterCommand = genericCommand('twitter', 'Download from Twitter/X', 13);
 const threadsCommand = genericCommand('threads', 'Download from Threads', 15);
 
 const pinterestCommand: CommandDefinition = {
@@ -573,8 +557,6 @@ const playCommand: CommandDefinition = {
   }
 };
 
-const redditCommand = genericCommand('reddit', 'Download from Reddit', 22);
-
 const tiktokCommand: CommandDefinition = {
   name: 'tiktok',
   category: 'Downloader',
@@ -622,8 +604,6 @@ const ytCommand: CommandDefinition = {
 
 module.exports = [
   yturldCommand,
-  soundcloudCommand,
-  twitterCommand,
   pinterestCommand,
   threadsCommand,
   capcutCommand,
@@ -633,7 +613,6 @@ module.exports = [
   apkCommand,
   playCommand,
   tiktokCommand,
-  redditCommand,
   fbCommand,
   ytCommand
 ];

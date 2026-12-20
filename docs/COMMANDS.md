@@ -112,17 +112,14 @@ to extract text or QR content from a replied image.
 - [x] gitclone
 - [x] pinterest
 - [x] play
-- [x] reddit
-- [x] soundcloud
 - [x] spotify
 - [x] fb
 - [x] threads
 - [x] tiktok
-- [x] twitter
 - [x] yt
 - [x] yturld
 
-`play`, `fb`, and `yt` are dedicated commands. `tiktok`, `reddit`, and the
+`play`, `fb`, and `yt` are dedicated commands. `tiktok` and the
 other platform names each have their own command. `apk` downloads an Android
 app by name or package, and `spotify` downloads matching audio for a track
 link.
