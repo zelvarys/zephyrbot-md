@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const replies = require('./replyHelpers');
+const reactions = require('./messageReactions');
 
 const TTL_MS = 10 * 60 * 1000;
 const pending = new Map();
@@ -162,7 +163,13 @@ async function handleResponse(sock, msg, sender, userJid, response) {
     return true;
   }
 
-  await action.onConfirm({ sock, msg, sender, userJid });
+  await reactions.applyReaction(sock, sender, msg.key, '⏳️');
+
+  try {
+    await action.onConfirm({ sock, msg, sender, userJid });
+  } finally {
+    await reactions.removeReaction(sock, sender, msg.key);
+  }
   return true;
 }
 
