@@ -44,14 +44,15 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
     return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
   }
 
-  const title = result.title || fallbackTitle;
+  const title = String(result.title || fallbackTitle || '').trim();
   const type = result.format === 'mp3' ? 'audio/mpeg' : result.type || 'application/octet-stream';
   const fileName = result.fileName || (result.format === 'mp3' ? 'audio.mp3' : 'file.bin');
+  const caption = includeCaption && title ? { caption: title } : {};
 
   if (type.startsWith('video/')) {
     return ctx.sock.sendMessage(
       ctx.sender,
-      { video: result.buffer, ...(includeCaption ? { caption: title } : {}) },
+      { video: result.buffer, ...caption },
       { quoted: ctx.msg }
     );
   }
@@ -59,7 +60,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   if (type.startsWith('image/')) {
     return ctx.sock.sendMessage(
       ctx.sender,
-      { image: result.buffer, ...(includeCaption ? { caption: title } : {}) },
+      { image: result.buffer, ...caption },
       { quoted: ctx.msg }
     );
   }
@@ -78,7 +79,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
       document: result.buffer,
       mimetype: type,
       fileName,
-      ...(includeCaption ? { caption: title } : {})
+      ...caption
     },
     { quoted: ctx.msg }
   );
@@ -568,7 +569,7 @@ const tiktokCommand: CommandDefinition = {
     if (!url) return missing(ctx, 'tiktok <url>');
 
     const result = await ytdlp.downloadMedia(url);
-    return sendResult(ctx, result, 'TikTok Video');
+    return sendResult(ctx, result, '');
   }
 };
 
@@ -583,7 +584,7 @@ const fbCommand: CommandDefinition = {
     if (!url) return missing(ctx, 'fb <url>');
 
     const result = await ytdlp.downloadMedia(url);
-    return sendResult(ctx, result, 'Facebook Video');
+    return sendResult(ctx, result, '');
   }
 };
 
@@ -598,7 +599,7 @@ const ytCommand: CommandDefinition = {
     if (!url) return missing(ctx, 'yt <url>');
 
     const result = await ytdlp.downloadVideo(url);
-    return sendResult(ctx, result, 'YouTube Video');
+    return sendResult(ctx, result, '');
   }
 };
 

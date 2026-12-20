@@ -38,15 +38,25 @@ function findOutput(dir, extension) {
   return match ? path.join(dir, match) : null;
 }
 
+function readTextFile(file) {
+  try {
+    return fs.readFileSync(file, 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
 async function downloadVideo(url) {
   const workDir = makeWorkDir();
   const template = path.join(workDir, 'video.%(ext)s');
+  const titleFile = path.join(workDir, 'title.txt');
 
   const args = [
     '--extractor-args', 'youtube:player_client=tv,mweb,web_safari',
     '--js-runtimes', 'deno',
     '-f', 'bv*[height<=720]+ba/b[height<=720]',
     '--merge-output-format', 'mp4',
+    '--print-to-file', '%(title)s', titleFile,
     '--no-playlist',
     '--no-warnings',
     '-o', template,
@@ -61,7 +71,7 @@ async function downloadVideo(url) {
 
     const buffer = fs.readFileSync(file);
 
-    return { success: true, buffer, title: 'YouTube Video', type: 'video/mp4' };
+    return { success: true, buffer, title: readTextFile(titleFile), type: 'video/mp4' };
   } catch (err) {
     console.error('yt-dlp video error:', err.message);
     return { success: false, error: 'YouTube download failed' };
@@ -73,11 +83,13 @@ async function downloadVideo(url) {
 async function downloadAudio(url) {
   const workDir = makeWorkDir();
   const template = path.join(workDir, 'audio.%(ext)s');
+  const titleFile = path.join(workDir, 'title.txt');
 
   const args = [
     '--extractor-args', 'youtube:player_client=tv,mweb,web_safari',
     '--js-runtimes', 'deno',
     '-x', '--audio-format', 'mp3', '--audio-quality', '128k',
+    '--print-to-file', '%(title)s', titleFile,
     '--no-playlist',
     '--no-warnings',
     '-o', template,
@@ -92,7 +104,7 @@ async function downloadAudio(url) {
 
     const buffer = fs.readFileSync(file);
 
-    return { success: true, buffer, title: 'Downloaded Audio', format: 'mp3' };
+    return { success: true, buffer, title: readTextFile(titleFile), format: 'mp3' };
   } catch (err) {
     console.error('yt-dlp audio error:', err.message);
     return { success: false, error: 'Music download failed' };
@@ -127,8 +139,10 @@ function mimeForExtension(extension) {
 async function downloadMedia(url) {
   const workDir = makeWorkDir();
   const template = path.join(workDir, 'media.%(ext)s');
+  const titleFile = path.join(workDir, 'title.txt');
 
   const args = [
+    '--print-to-file', '%(title)s', titleFile,
     '--no-playlist',
     '--no-warnings',
     '-o', template,
@@ -139,7 +153,7 @@ async function downloadMedia(url) {
     await execFilePromise('yt-dlp', args, { timeout: TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 });
 
     const entries = fs.readdirSync(workDir).filter(
-      (name) => !name.endsWith('.part') && !name.endsWith('.ytdl')
+      (name) => name !== 'title.txt' && !name.endsWith('.part') && !name.endsWith('.ytdl')
     );
 
     if (entries.length === 0) throw new Error('yt-dlp produced no output file');
@@ -152,7 +166,7 @@ async function downloadMedia(url) {
     return {
       success: true,
       buffer,
-      title: fileName,
+      title: readTextFile(titleFile),
       fileName,
       type: mimeForExtension(extension)
     };
