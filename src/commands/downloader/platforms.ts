@@ -89,7 +89,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
 const yturldCommand: CommandDefinition = {
   name: 'yturld',
   category: 'Downloader',
-  description: 'Show YouTube video details',
+  description: 'Show details for a YouTube video.',
   usage: 'yturld <url>',
   order: 11,
   handler: async (ctx) => {
@@ -149,12 +149,12 @@ function genericCommand(
   };
 }
 
-const threadsCommand = genericCommand('threads', 'Download posts and videos from Threads', 15);
+const threadsCommand = genericCommand('threads', 'Download posts and videos from Threads.', 15);
 
 const pinterestCommand: CommandDefinition = {
   name: 'pinterest',
   category: 'Downloader',
-  description: 'Download images and videos from Pinterest',
+  description: 'Download images and videos from Pinterest.',
   usage: 'pinterest <url>',
   order: 14,
   handler: async (ctx) => {
@@ -178,12 +178,12 @@ const pinterestCommand: CommandDefinition = {
   }
 };
 
-const capcutCommand = genericCommand('capcut', 'Download videos from CapCut', 16, false);
+const capcutCommand = genericCommand('capcut', 'Download videos from CapCut.', 16, false);
 
 const gdriveCommand: CommandDefinition = {
   name: 'gdrive',
   category: 'Downloader',
-  description: 'Download files from Google Drive',
+  description: 'Download files from Google Drive.',
   usage: 'gdrive <url>',
   order: 17,
   handler: async (ctx) => {
@@ -206,7 +206,7 @@ const gdriveCommand: CommandDefinition = {
 const spotifyCommand: CommandDefinition = {
   name: 'spotify',
   category: 'Downloader',
-  description: 'Download audio for a Spotify track',
+  description: 'Download the matching audio for a Spotify track.',
   usage: 'spotify <track url>',
   order: 18,
   handler: async (ctx) => {
@@ -244,7 +244,7 @@ const spotifyCommand: CommandDefinition = {
 const gitcloneCommand: CommandDefinition = {
   name: 'gitclone',
   category: 'Downloader',
-  description: 'Download a GitHub repository as a zip',
+  description: 'Download a GitHub repository as a ZIP archive.',
   usage: 'gitclone <github url>',
   order: 19,
   handler: async (ctx) => {
@@ -367,7 +367,7 @@ async function fetchPreviewImage(url?: string): Promise<Buffer | null> {
 const apkCommand: CommandDefinition = {
   name: 'apk',
   category: 'Downloader',
-  description: 'Download an Android app',
+  description: 'Download an Android app by name or package.',
   usage: 'apk <app name|package name>',
   order: 20,
   handler: async (ctx) => {
@@ -526,7 +526,7 @@ const apkCommand: CommandDefinition = {
 const playCommand: CommandDefinition = {
   name: 'play',
   category: 'Downloader',
-  description: 'Download a song by name or URL',
+  description: 'Download a song by name or URL.',
   usage: 'play <name|url>',
   order: 21,
   handler: async (ctx) => {
@@ -562,7 +562,7 @@ const playCommand: CommandDefinition = {
 const tiktokCommand: CommandDefinition = {
   name: 'tiktok',
   category: 'Downloader',
-  description: 'Download videos from TikTok',
+  description: 'Download videos from TikTok.',
   usage: 'tiktok <url>',
   order: 23,
   handler: async (ctx) => {
@@ -577,7 +577,7 @@ const tiktokCommand: CommandDefinition = {
 const fbCommand: CommandDefinition = {
   name: 'fb',
   category: 'Downloader',
-  description: 'Download videos and reels from Facebook',
+  description: 'Download videos and reels from Facebook.',
   usage: 'fb <url>',
   order: 24,
   handler: async (ctx) => {
@@ -592,7 +592,7 @@ const fbCommand: CommandDefinition = {
 const ytCommand: CommandDefinition = {
   name: 'yt',
   category: 'Downloader',
-  description: 'Download videos from YouTube',
+  description: 'Download videos from YouTube.',
   usage: 'yt <url>',
   order: 25,
   handler: async (ctx) => {
