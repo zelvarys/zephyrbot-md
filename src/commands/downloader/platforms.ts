@@ -3,6 +3,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const ytdlp = require('../../services/media/ytdlpRunner');
+const pinterestDownloader = require('../../services/media/pinterestDownloader');
 const musicDownloader = require('../../services/media/musicDownloader');
 const { getJson, getText } = require('../../services/external/httpClient');
 const confirmations = require('../../utils/confirmations');
@@ -37,7 +38,7 @@ function readUrl(ctx: CommandContext, usage: string): string | null {
   return url;
 }
 
-async function sendResult(ctx: CommandContext, result: any, fallbackTitle: string) {
+async function sendResult(ctx: CommandContext, result: any, fallbackTitle: string, includeCaption = true) {
   if (!result || !result.success || !result.buffer) {
     return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
   }
@@ -49,7 +50,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   if (type.startsWith('video/')) {
     return ctx.sock.sendMessage(
       ctx.sender,
-      { video: result.buffer, caption: title },
+      { video: result.buffer, ...(includeCaption ? { caption: title } : {}) },
       { quoted: ctx.msg }
     );
   }
@@ -57,7 +58,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   if (type.startsWith('image/')) {
     return ctx.sock.sendMessage(
       ctx.sender,
-      { image: result.buffer, caption: title },
+      { image: result.buffer, ...(includeCaption ? { caption: title } : {}) },
       { quoted: ctx.msg }
     );
   }
@@ -72,7 +73,12 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
 
   return ctx.sock.sendMessage(
     ctx.sender,
-    { document: result.buffer, mimetype: type, fileName, caption: title },
+    {
+      document: result.buffer,
+      mimetype: type,
+      fileName,
+      ...(includeCaption ? { caption: title } : {})
+    },
     { quoted: ctx.msg }
   );
 }
@@ -155,8 +161,35 @@ function genericCommand(
 }
 
 const twitterCommand = genericCommand('twitter', 'Download from Twitter/X', 13);
-const pinterestCommand = genericCommand('pinterest', 'Download from Pinterest', 14);
 const threadsCommand = genericCommand('threads', 'Download from Threads', 15);
+
+const pinterestCommand: CommandDefinition = {
+  name: 'pinterest',
+  category: 'Downloader',
+  description: 'Download images or videos from Pinterest',
+  usage: 'pinterest <url>',
+  order: 14,
+  handler: async (ctx) => {
+    const url = readUrl(ctx, 'pinterest <url>');
+    if (!url) return missing(ctx, 'pinterest <url>');
+
+    const pin = await pinterestDownloader.inspect(url);
+
+    if (pin.success && pin.hasVideo) {
+      const result = await ytdlp.downloadMedia(url);
+      return sendResult(ctx, result, 'Pinterest Video', false);
+    }
+
+    if (pin.success && pin.imageUrl) {
+      const result = await pinterestDownloader.downloadImage(pin);
+      return sendResult(ctx, result, 'Pinterest Image', false);
+    }
+
+    const result = await ytdlp.downloadMedia(url);
+    return sendResult(ctx, result, 'Pinterest Media', false);
+  }
+};
+
 const capcutCommand = genericCommand('capcut', 'Download from CapCut', 16);
 const gdriveCommand = genericCommand('gdrive', 'Download a Google Drive file', 17);
 
