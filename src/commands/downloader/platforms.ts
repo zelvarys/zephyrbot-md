@@ -143,7 +143,8 @@ const soundcloudCommand: CommandDefinition = {
 function genericCommand(
   name: string,
   description: string,
-  order: number
+  order: number,
+  includeCaption = true
 ): CommandDefinition {
   return {
     name,
@@ -156,7 +157,7 @@ function genericCommand(
       if (!url) return missing(ctx, `${name} <url>`);
 
       const result = await ytdlp.downloadMedia(url);
-      return sendResult(ctx, result, description);
+      return sendResult(ctx, result, description, includeCaption);
     }
   };
 }
@@ -191,7 +192,7 @@ const pinterestCommand: CommandDefinition = {
   }
 };
 
-const capcutCommand = genericCommand('capcut', 'Download from CapCut', 16);
+const capcutCommand = genericCommand('capcut', 'Download from CapCut', 16, false);
 
 const gdriveCommand: CommandDefinition = {
   name: 'gdrive',
@@ -317,8 +318,7 @@ const gitcloneCommand: CommandDefinition = {
         {
           document: buffer,
           mimetype: 'application/zip',
-          fileName: `${repo}.zip`,
-          caption: `*${owner}/${repo}*\nBranch: ${branch}\nSize: ${formatBytes(buffer.length)}`
+          fileName: `${repo}.zip`
         },
         { quoted: ctx.msg }
       );
@@ -512,8 +512,7 @@ const apkCommand: CommandDefinition = {
                 type === 'xapk'
                   ? 'application/xapk-package-archive'
                   : 'application/vnd.android.package-archive',
-              fileName: `${safeTitle}_${chosen.version_name}.${type}`,
-              caption: `*${chosen.title || appTitle}*\nPackage: ${packageName}\nVersion: ${chosen.version_name}\nType: ${type.toUpperCase()}\nSize: ${formatBytes(buffer.length)}`
+              fileName: `${safeTitle}_${chosen.version_name}.${type}`
             },
             { quoted: msg }
           );
