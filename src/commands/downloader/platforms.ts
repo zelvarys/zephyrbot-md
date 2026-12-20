@@ -527,7 +527,7 @@ const apkCommand: CommandDefinition = {
     const type = String(chosen.asset.type || 'APK').toUpperCase();
 
     return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
-      body: `*${chosen.title || appTitle}*\nPackage: ${packageName}\nVersion: ${chosen.version_name}\nType: ${type}\nSize: ${declaredSize ? formatBytes(declaredSize) : 'Unknown'}`,
+      body: `*${chosen.title || appTitle}*\n\nVersion: ${chosen.version_name}\nType: ${type}\nSize: ${declaredSize ? formatBytes(declaredSize) : 'Unknown'}`,
       footer: 'Download this app?',
       confirmText: 'Download',
       cancelText: null,
