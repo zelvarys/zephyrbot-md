@@ -52,7 +52,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   if (type.startsWith('video/')) {
     return ctx.sock.sendMessage(
       ctx.sender,
-      { video: result.buffer, ...caption },
+      { raw: true, video: result.buffer, ...caption },
       { quoted: ctx.msg }
     );
   }
@@ -60,7 +60,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   if (type.startsWith('image/')) {
     return ctx.sock.sendMessage(
       ctx.sender,
-      { image: result.buffer, ...caption },
+      { raw: true, image: result.buffer, ...caption },
       { quoted: ctx.msg }
     );
   }
@@ -68,7 +68,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   if (type.startsWith('audio/')) {
     return ctx.sock.sendMessage(
       ctx.sender,
-      { audio: result.buffer, mimetype: type, fileName, ptt: false },
+      { raw: true, audio: result.buffer, mimetype: type, fileName, ptt: false },
       { quoted: ctx.msg }
     );
   }
@@ -76,6 +76,7 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   return ctx.sock.sendMessage(
     ctx.sender,
     {
+      raw: true,
       document: result.buffer,
       mimetype: type,
       fileName,
@@ -102,7 +103,7 @@ const yturldCommand: CommandDefinition = {
     }
 
     const caption = [
-      `*${info.title || 'Video'}*`,
+      `${info.title || 'Video'}`,
       `*Channel:* ${info.uploader || info.channel || 'N/A'}`,
       `*Duration:* ${formatDuration(info.duration)}`,
       `*Views:* ${info.view_count ?? 'N/A'}`,
@@ -114,7 +115,7 @@ const yturldCommand: CommandDefinition = {
       try {
         return await ctx.sock.sendMessage(
           ctx.sender,
-          { image: { url: info.thumbnail }, caption },
+          { raw: true, image: { url: info.thumbnail }, caption },
           { quoted: ctx.msg }
         );
       } catch (err) {
@@ -122,7 +123,7 @@ const yturldCommand: CommandDefinition = {
       }
     }
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, caption);
+    return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, caption);
   }
 };
 
