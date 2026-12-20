@@ -4,6 +4,7 @@ const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const ytdlp = require('../../services/media/ytdlpRunner');
 const pinterestDownloader = require('../../services/media/pinterestDownloader');
+const googleDriveDownloader = require('../../services/media/googleDriveDownloader');
 const musicDownloader = require('../../services/media/musicDownloader');
 const { getJson, getText } = require('../../services/external/httpClient');
 const confirmations = require('../../utils/confirmations');
@@ -191,7 +192,29 @@ const pinterestCommand: CommandDefinition = {
 };
 
 const capcutCommand = genericCommand('capcut', 'Download from CapCut', 16);
-const gdriveCommand = genericCommand('gdrive', 'Download a Google Drive file', 17);
+
+const gdriveCommand: CommandDefinition = {
+  name: 'gdrive',
+  category: 'Downloader',
+  description: 'Download a Google Drive file',
+  usage: 'gdrive <url>',
+  order: 17,
+  handler: async (ctx) => {
+    const url = readUrl(ctx, 'gdrive <url>');
+    if (!url) return missing(ctx, 'gdrive <url>');
+
+    const result = await googleDriveDownloader.download(url);
+
+    if (!result.success) {
+      if (result.invalid) {
+        return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.invalidInput(result.error));
+      }
+      return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
+    }
+
+    return sendResult(ctx, result, 'Google Drive File', false);
+  }
+};
 
 const spotifyCommand: CommandDefinition = {
   name: 'spotify',
