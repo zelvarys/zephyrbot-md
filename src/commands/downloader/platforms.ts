@@ -148,12 +148,12 @@ function genericCommand(
   };
 }
 
-const threadsCommand = genericCommand('threads', 'Download from Threads', 15);
+const threadsCommand = genericCommand('threads', 'Download posts and videos from Threads', 15);
 
 const pinterestCommand: CommandDefinition = {
   name: 'pinterest',
   category: 'Downloader',
-  description: 'Download images or videos from Pinterest',
+  description: 'Download images and videos from Pinterest',
   usage: 'pinterest <url>',
   order: 14,
   handler: async (ctx) => {
@@ -177,12 +177,12 @@ const pinterestCommand: CommandDefinition = {
   }
 };
 
-const capcutCommand = genericCommand('capcut', 'Download from CapCut', 16, false);
+const capcutCommand = genericCommand('capcut', 'Download videos from CapCut', 16, false);
 
 const gdriveCommand: CommandDefinition = {
   name: 'gdrive',
   category: 'Downloader',
-  description: 'Download a Google Drive file',
+  description: 'Download files from Google Drive',
   usage: 'gdrive <url>',
   order: 17,
   handler: async (ctx) => {
@@ -205,7 +205,7 @@ const gdriveCommand: CommandDefinition = {
 const spotifyCommand: CommandDefinition = {
   name: 'spotify',
   category: 'Downloader',
-  description: 'Download a Spotify track',
+  description: 'Download audio for a Spotify track',
   usage: 'spotify <track url>',
   order: 18,
   handler: async (ctx) => {
@@ -561,7 +561,7 @@ const playCommand: CommandDefinition = {
 const tiktokCommand: CommandDefinition = {
   name: 'tiktok',
   category: 'Downloader',
-  description: 'Download from TikTok',
+  description: 'Download videos from TikTok',
   usage: 'tiktok <url>',
   order: 23,
   handler: async (ctx) => {
@@ -576,7 +576,7 @@ const tiktokCommand: CommandDefinition = {
 const fbCommand: CommandDefinition = {
   name: 'fb',
   category: 'Downloader',
-  description: 'Download from Facebook',
+  description: 'Download videos and reels from Facebook',
   usage: 'fb <url>',
   order: 24,
   handler: async (ctx) => {
@@ -591,7 +591,7 @@ const fbCommand: CommandDefinition = {
 const ytCommand: CommandDefinition = {
   name: 'yt',
   category: 'Downloader',
-  description: 'Download from YouTube',
+  description: 'Download videos from YouTube',
   usage: 'yt <url>',
   order: 25,
   handler: async (ctx) => {
