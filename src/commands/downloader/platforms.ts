@@ -185,7 +185,7 @@ function genericCommand(
   };
 }
 
-const threadsCommand = genericCommand('threads', 'Download posts and videos from Threads.', 15);
+const threadsCommand = genericCommand('threads', 'Download Threads posts and videos', 15);
 
 const pinterestCommand: CommandDefinition = {
   name: 'pinterest',
@@ -596,12 +596,12 @@ const playCommand: CommandDefinition = {
   name: 'play',
   category: 'Downloader',
   description: 'Download a song by name or URL.',
-  usage: 'play <name|url>',
+  usage: 'play <url>',
   order: 21,
   handler: async (ctx) => {
     const query = (ctx.fullText || '').trim();
 
-    if (!query) return missing(ctx, 'play <name|url>');
+    if (!query) return missing(ctx, 'play <url>');
 
     try {
       const result = await musicDownloader.downloadMusic(query);
@@ -646,7 +646,7 @@ const tiktokCommand: CommandDefinition = {
 const fbCommand: CommandDefinition = {
   name: 'fb',
   category: 'Downloader',
-  description: 'Download videos and reels from Facebook.',
+  description: 'Download reels from Facebook',
   usage: 'fb <url>',
   order: 24,
   handler: async (ctx) => {
