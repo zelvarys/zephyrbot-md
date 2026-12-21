@@ -133,11 +133,25 @@ const yturldCommand: CommandDefinition = {
       info.webpage_url || url
     ].join('\n');
 
-    if (info.thumbnail) {
+    const thumbnail = String(info.thumbnail || '').trim();
+    const candidates = thumbnail
+      ? [
+          thumbnail.replace(/\/vi_webp\//i, '/vi/').replace(/\.webp(?=$|\?)/i, '.jpg'),
+          thumbnail
+        ]
+      : [];
+    let thumb: Buffer | null = null;
+
+    for (const candidate of candidates) {
+      thumb = await fetchPreviewImage(candidate);
+      if (thumb) break;
+    }
+
+    if (thumb) {
       try {
         return await ctx.sock.sendMessage(
           ctx.sender,
-          { raw: true, image: { url: info.thumbnail }, caption },
+          { raw: true, image: thumb, caption },
           { quoted: ctx.msg }
         );
       } catch (err) {
