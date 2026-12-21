@@ -18,6 +18,19 @@ function formatDuration(seconds: number): string {
   return hours ? `${hours}h ${minutes}m ${secs}s` : `${minutes}m ${secs}s`;
 }
 
+function formatUploadDate(value: string): string {
+  const match = /^(\d{4})(\d{2})(\d{2})$/.exec(String(value || '').trim());
+  if (!match) return value || 'N/A';
+
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+}
+
 function formatBytes(bytes: number): string {
   const units = ['B', 'KB', 'MB', 'GB'];
   let value = bytes;
@@ -125,11 +138,12 @@ const yturldCommand: CommandDefinition = {
     }
 
     const caption = [
-      `${info.title || 'Video'}`,
+      `*${info.title || 'Video'}*`,
+      '',
       `*Channel:* ${info.uploader || info.channel || 'N/A'}`,
       `*Duration:* ${formatDuration(info.duration)}`,
       `*Views:* ${info.view_count ?? 'N/A'}`,
-      `*Uploaded:* ${info.upload_date || 'N/A'}`,
+      `*Uploaded:* ${formatUploadDate(info.upload_date)}`,
       info.webpage_url || url
     ].join('\n');
 
