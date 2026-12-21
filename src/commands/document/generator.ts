@@ -423,24 +423,27 @@ const diaryCommand: CommandDefinition = {
   name: 'diary',
   category: 'Document',
   description: 'Save or read a daily diary entry',
-  usage: 'diary [text]',
+  usage: ['diary read', 'diary <text>'],
   handler: async (ctx) => {
+    const text = (ctx.fullText || '').trim();
+
+    if (!text) {
+      return missing(ctx, ['diary read', 'diary <text>']);
+    }
+
     const date = new Date().toISOString().split('T')[0];
     const dir = path.join(config.dataDir, 'diary');
     const file = path.join(dir, `${date}.txt`);
-    const text = (ctx.fullText || '').trim();
 
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-
-    if (!text) {
+    if (text.toLowerCase() === 'read') {
       if (!fs.existsSync(file)) {
-        return missing(ctx, ['diary', 'diary <text>'], {
-          body: 'Send text to save an entry, or use diary again to read today\'s entry.'
-        });
+        return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `No diary entry for ${date} yet.`);
       }
 
       return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, fs.readFileSync(file, 'utf8'));
     }
+
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
     const entry = `[${new Date().toLocaleTimeString()}] ${text}\n`;
     fs.appendFileSync(file, entry);
