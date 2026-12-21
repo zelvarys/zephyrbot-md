@@ -29,7 +29,7 @@ function formatBytes(bytes: number): string {
   return `${value.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
-function missing(ctx: CommandContext, usage: string) {
+function missing(ctx: CommandContext, usage: string | string[]) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
 }
 
@@ -596,12 +596,12 @@ const playCommand: CommandDefinition = {
   name: 'play',
   category: 'Downloader',
   description: 'Download a song by name or URL.',
-  usage: 'play <url>',
+  usage: ['play <name>', 'play <url>'],
   order: 21,
   handler: async (ctx) => {
     const query = (ctx.fullText || '').trim();
 
-    if (!query) return missing(ctx, 'play <url>');
+    if (!query) return missing(ctx, ['play <name>', 'play <url>']);
 
     try {
       const result = await musicDownloader.downloadMusic(query);
