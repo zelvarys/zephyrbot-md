@@ -97,7 +97,6 @@ async function downloadVideo(url) {
   const titleFile = path.join(workDir, 'title.txt');
 
   const args = [
-    '--extractor-args', 'youtube:player_client=tv,mweb,web_safari',
     '--js-runtimes', 'deno',
     '-f', 'bv*[height<=720]+ba/b[height<=720]',
     '-S', 'vcodec:h264,acodec:aac',
@@ -133,7 +132,6 @@ async function downloadAudio(url) {
   const titleFile = path.join(workDir, 'title.txt');
 
   const args = [
-    '--extractor-args', 'youtube:player_client=tv,mweb,web_safari',
     '--js-runtimes', 'deno',
     '-x', '--audio-format', 'mp3', '--audio-quality', '128k',
     '--print-to-file', '%(title)s', titleFile,
@@ -240,26 +238,40 @@ async function downloadMedia(url) {
 }
 
 async function getInfo(url) {
-  const args = [
-    '--extractor-args', 'youtube:player_client=tv,mweb,web_safari',
-    '--js-runtimes', 'deno',
-    '--dump-single-json',
-    '--skip-download',
-    '--no-playlist',
-    '--no-warnings',
-    url
+  const attempts = [
+    {
+      prefix: ['--extractor-args', 'youtube:player_client=android_vr'],
+      timeout: 60000
+    },
+    {
+      prefix: [],
+      timeout: 120000
+    }
   ];
 
-  try {
-    const { stdout } = await execFilePromise('yt-dlp', args, {
-      timeout: 60000,
-      maxBuffer: 20 * 1024 * 1024
-    });
-    return JSON.parse(stdout);
-  } catch (err) {
-    console.error('yt-dlp info error:', err.message);
-    return null;
+  for (const attempt of attempts) {
+    const args = [
+      ...attempt.prefix,
+      '--js-runtimes', 'deno',
+      '--dump-single-json',
+      '--skip-download',
+      '--no-playlist',
+      '--no-warnings',
+      url
+    ];
+
+    try {
+      const { stdout } = await execFilePromise('yt-dlp', args, {
+        timeout: attempt.timeout,
+        maxBuffer: 20 * 1024 * 1024
+      });
+      return JSON.parse(stdout);
+    } catch (err) {
+      console.error('yt-dlp info error:', err.message);
+    }
   }
+
+  return null;
 }
 
 module.exports = { downloadVideo, downloadAudio, downloadMedia, getInfo };
