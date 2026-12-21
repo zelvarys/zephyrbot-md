@@ -277,7 +277,7 @@ function parseContacts(text: string): Array<{ name: string; phone: string }> {
 const getfileCommand: CommandDefinition = {
   name: 'getfile',
   category: 'Document',
-  description: 'Download a URL or replied media as a document',
+  description: 'Download a URL or media as a document',
   usage: 'getfile <url> (or reply to media)',
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
@@ -308,7 +308,7 @@ const getfileCommand: CommandDefinition = {
 const jsonCommand: CommandDefinition = {
   name: 'json',
   category: 'Document',
-  description: 'Format a replied JSON file',
+  description: 'Format JSON files',
   usage: 'json (reply to a JSON file)',
   handler: async (ctx) => {
     const input = await readQuotedDocument(
@@ -351,7 +351,7 @@ const chartCommand: CommandDefinition = {
 const xmlCommand: CommandDefinition = {
   name: 'xml',
   category: 'Document',
-  description: 'Convert a replied JSON file to XML or format XML',
+  description: 'Convert JSON to XML or format XML',
   usage: 'xml (reply to a JSON or XML file)',
   handler: async (ctx) => {
     const input = await readQuotedDocument(
@@ -379,7 +379,7 @@ const xmlCommand: CommandDefinition = {
 const compyCommand: CommandDefinition = {
   name: 'compy',
   category: 'Document',
-  description: 'Compile a replied Python file',
+  description: 'Compile Python files',
   usage: 'compy (reply to a Python file)',
   handler: async (ctx) => {
     return compileQuoted(ctx, {
@@ -406,7 +406,7 @@ const compyCommand: CommandDefinition = {
 const csvCommand: CommandDefinition = {
   name: 'csv',
   category: 'Document',
-  description: 'Convert a replied JSON file to CSV',
+  description: 'Convert JSON to CSV',
   usage: 'csv (reply to a JSON file)',
   handler: async (ctx) => {
     const input = await readQuotedDocument(
@@ -462,7 +462,7 @@ const diaryCommand: CommandDefinition = {
 const excelCommand: CommandDefinition = {
   name: 'excel',
   category: 'Document',
-  description: 'Create an Excel file from a replied CSV or JSON file',
+  description: 'Create an Excel file from CSV or JSON',
   usage: 'excel (reply to a CSV or JSON file)',
   handler: async (ctx) => {
     const input = await readQuotedDocument(
@@ -485,7 +485,7 @@ const excelCommand: CommandDefinition = {
 const html2imgCommand: CommandDefinition = {
   name: 'html2img',
   category: 'Document',
-  description: 'Render a replied HTML file as an image',
+  description: 'Render HTML as an image',
   usage: 'html2img (reply to an HTML file)',
   handler: async (ctx) => {
     const input = await readQuotedDocument(
@@ -504,7 +504,7 @@ const html2imgCommand: CommandDefinition = {
 const comcppCommand: CommandDefinition = {
   name: 'comcpp',
   category: 'Document',
-  description: 'Compile a replied C++ file',
+  description: 'Compile C++ files',
   usage: 'comcpp (reply to a C++ file)',
   handler: async (ctx) => {
     return compileQuoted(ctx, {
@@ -526,7 +526,7 @@ const comcppCommand: CommandDefinition = {
 const scanCommand: CommandDefinition = {
   name: 'scan',
   category: 'Document',
-  description: 'Extract text and QR content from a replied image',
+  description: 'Extract text and QR content from images',
   usage: 'scan (reply to an image)',
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
@@ -569,7 +569,7 @@ const scanCommand: CommandDefinition = {
 
       if (!text) return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
 
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, text);
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
