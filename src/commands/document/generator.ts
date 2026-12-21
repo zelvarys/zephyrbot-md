@@ -19,11 +19,11 @@ const execFilePromise = util.promisify(execFile);
 const MIME_TYPES: Record<string, string> = {
   json: 'application/json',
   xml: 'application/xml',
-  ics: 'text/calendar',
   txt: 'text/plain',
   csv: 'text/csv',
   html: 'text/html',
   py: 'text/x-python',
+  pyc: 'application/x-python-code',
   cpp: 'text/x-c++src',
   doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -36,8 +36,13 @@ const MIME_TYPES: Record<string, string> = {
   jpg: 'image/jpeg'
 };
 
-function missing(ctx: CommandContext, usage: string) {
-  return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
+function missing(ctx: CommandContext, usage: string, options = {}) {
+  return replies.reply(
+    ctx.sock,
+    ctx.msg,
+    ctx.sender,
+    replies.missingInput(usage, config.prefix, options)
+  );
 }
 
 function failed(ctx: CommandContext, reason?: string) {
@@ -160,92 +165,79 @@ function jsonToXml(value: any, name = 'root', indent = ''): string {
   return `${indent}<${tag}>${documents.escapeXml(value)}</${tag}>`;
 }
 
-function minifyHtml(text: string): string {
-  return String(text)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/>\s+</g, '><')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
-}
-
-function minifyPython(text: string): string {
-  return String(text)
-    .split(/\r?\n/)
-    .filter((line) => line.trim() && !line.trim().startsWith('#'))
-    .map((line) => line.replace(/\s+#.*$/, '').replace(/\s+$/, ''))
-    .join('\n');
-}
-
-function minifyCpp(text: string): string {
-  return String(text)
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\/\/.*$/gm, '')
-    .split(/\r?\n/)
-    .map((line) => line.trimEnd())
-    .filter((line) => line.trim())
-    .join('\n');
-}
-
 function parseValues(text: string): number[] {
   return String(text || '')
     .split(/[\s,]+/)
+    .map((value) => value.trim())
+    .filter(Boolean)
     .map((value) => Number(value))
     .filter((value) => Number.isFinite(value));
 }
 
-async function createCollage(ctx: CommandContext): Promise<Buffer | null> {
-  const urls = extractUrls(ctx.fullText || '');
-  const media = urls.length === 0 ? await downloadQuotedMedia(ctx.sock, ctx.msg) : null;
-  const images: Buffer[] = [];
+async function readQuotedDocument(
+  ctx: CommandContext,
+  extensions: string[],
+  usage: string,
+  expected: string
+): Promise<any> {
+  const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
-  if (media?.type === 'image') images.push(media.buffer);
+  if (!media) return { error: missing(ctx, usage) };
+  if (media.type !== 'document') return { error: failed(ctx, `Reply to ${expected}.`) };
 
-  for (const url of urls.slice(0, 4)) {
-    try {
-      const downloaded = await fetchBuffer(url);
-      images.push(downloaded.buffer);
-    } catch (err) {
-      // Skip images that cannot be downloaded.
-    }
+  const fileName = String(media.quoted?.documentMessage?.fileName || 'file');
+  const extension = path.extname(fileName).slice(1).toLowerCase();
+
+  if (!extensions.includes(extension)) {
+    return { error: failed(ctx, `Reply to ${expected}.`) };
   }
 
-  if (images.length === 0) return null;
-  if (images.length === 1) return images[0];
+  return {
+    media,
+    fileName,
+    extension,
+    text: media.buffer.toString('utf8')
+  };
+}
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zephyr-collage-'));
-  const files = images.map((buffer, index) => {
-    const file = path.join(dir, `image-${index}.jpg`);
-    fs.writeFileSync(file, buffer);
-    return file;
-  });
-  const output = path.join(dir, 'collage.jpg');
+async function compileQuoted(
+  ctx: CommandContext,
+  options: {
+    extensions: string[];
+    usage: string;
+    expected: string;
+    extension: string;
+    compile: (source: string, output: string) => Promise<void>;
+  }
+) {
+  const input = await readQuotedDocument(ctx, options.extensions, options.usage, options.expected);
+  if (input.error) return input.error;
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'zephyr-compile-'));
+  const sourceName = path.basename(input.fileName || `source.${options.extensions[0]}`);
+  const base = path.parse(sourceName).name || 'program';
+  const sourcePath = path.join(dir, sourceName);
+  const outputName = `${base}.${options.extension}`;
+  const outputPath = path.join(dir, outputName);
+  let compiled: Buffer;
 
   try {
-    const inputs = files.flatMap((file) => ['-i', file]);
-    const scaled = files.map((_, index) => {
-      return `[${index}:v]scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2,setsar=1[v${index}]`;
-    });
-    const layout = files.length === 2
-      ? '[v0][v1]hstack=inputs=2[out]'
-      : files.length === 3
-        ? '[v0][v1][v2]xstack=inputs=3:layout=0_0|w0_0|0_h0[out]'
-        : '[v0][v1][v2][v3]xstack=inputs=4:layout=0_0|w0_0|0_h0|w0_h0[out]';
+    fs.writeFileSync(sourcePath, input.media.buffer);
+    await options.compile(sourcePath, outputPath);
+    compiled = fs.readFileSync(outputPath);
+  } catch (err) {
+    const failure: any = err;
+    const details = String(failure?.stderr || failure?.stdout || failure?.message || '')
+      .replaceAll(dir, '')
+      .trim()
+      .slice(-2500);
 
-    await execFilePromise('ffmpeg', [
-      '-y',
-      ...inputs,
-      '-filter_complex',
-      [...scaled, layout].join(';'),
-      '-map',
-      '[out]',
-      '-frames:v',
-      '1',
-      '-q:v',
-      '3',
-      output
-    ], { timeout: 120000, maxBuffer: 10 * 1024 * 1024 });
-
-    return fs.readFileSync(output);
+    return replies.plainReply(
+      ctx.sock,
+      ctx.msg,
+      ctx.sender,
+      `✗ Compilation failed.${details ? `\n\n${details}` : ''}`
+    );
   } finally {
     try {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -253,6 +245,33 @@ async function createCollage(ctx: CommandContext): Promise<Buffer | null> {
       // Best-effort cleanup.
     }
   }
+
+  return sendDocument(ctx, compiled, outputName, options.extension);
+}
+
+function parseContacts(text: string): Array<{ name: string; phone: string }> {
+  return String(text || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const separated = line.split(/\s*[|,]\s*/);
+
+      if (separated.length >= 2) {
+        return {
+          name: separated[0].trim(),
+          phone: separated.slice(1).join(' ').trim()
+        };
+      }
+
+      const match = line.match(/^(.+?)\s+(\+?\d[\d\s-]*)$/);
+      if (!match) return null;
+
+      return { name: match[1].trim(), phone: match[2].trim() };
+    })
+    .filter((contact): contact is { name: string; phone: string } => {
+      return Boolean(contact?.name && contact?.phone);
+    });
 }
 
 const getfileCommand: CommandDefinition = {
@@ -289,14 +308,19 @@ const getfileCommand: CommandDefinition = {
 const jsonCommand: CommandDefinition = {
   name: 'json',
   category: 'Document',
-  description: 'Format JSON and send it as a file',
-  usage: 'json <json> (or reply to a JSON file)',
+  description: 'Format a replied JSON file',
+  usage: 'json (reply to a JSON file)',
   handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'json <json> (or reply to a JSON file)');
+    const input = await readQuotedDocument(
+      ctx,
+      ['json'],
+      'json (reply to a JSON file)',
+      'a JSON (.json) file'
+    );
+    if (input.error) return input.error;
 
     try {
-      const formatted = JSON.stringify(JSON.parse(text), null, 2);
+      const formatted = JSON.stringify(JSON.parse(input.text), null, 2);
       return sendDocument(ctx, Buffer.from(formatted), 'data.json', 'json');
     } catch (err) {
       return failed(ctx, 'That is not valid JSON.');
@@ -304,91 +328,45 @@ const jsonCommand: CommandDefinition = {
   }
 };
 
-const icsCommand: CommandDefinition = {
-  name: 'ics',
-  category: 'Document',
-  description: 'Create a calendar event file',
-  usage: 'ics <title> | <start> | <end> | <description>',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'ics <title> | <start> | <end> | <description>');
-
-    const [title, start, end, description] = text.split('|').map((part) => part.trim());
-    const buffer = documents.createIcs({
-      title: title || 'Event',
-      start,
-      end,
-      description: description || ''
-    });
-
-    return sendDocument(ctx, buffer, 'event.ics', 'ics');
-  }
-};
-
 const chartCommand: CommandDefinition = {
   name: 'chart',
   category: 'Document',
   description: 'Create a simple bar chart image',
-  usage: 'chart [bar] <value1,value2,...>',
+  usage: 'chart <value1,value2,...>',
   handler: async (ctx) => {
     const text = (ctx.fullText || '').trim();
     const values = parseValues(text.replace(/^bar\s+/i, ''));
 
-    if (values.length === 0) return missing(ctx, 'chart [bar] <value1,value2,...>');
+    if (values.length === 0) {
+      return missing(ctx, 'chart <value1,value2,...>', {
+        body: 'Send numbers separated by commas or spaces.'
+      });
+    }
 
     const svg = documents.createBarChartSvg(values, [], 'Chart');
     return sendSvg(ctx, svg, 'chart');
   }
 };
 
-const collageCommand: CommandDefinition = {
-  name: 'collage',
-  category: 'Document',
-  description: 'Combine up to four images into a collage',
-  usage: 'collage <url1> <url2> ... (or reply to an image)',
-  handler: async (ctx) => {
-    try {
-      const image = await createCollage(ctx);
-
-      if (!image) {
-        return replies.reply(
-          ctx.sock,
-          ctx.msg,
-          ctx.sender,
-          replies.invalidInput('Provide image URLs or reply to an image.')
-        );
-      }
-
-      return ctx.sock.sendMessage(ctx.sender, { image }, { quoted: ctx.msg });
-    } catch (err) {
-      return failed(ctx, 'I could not create the collage.');
-    }
-  }
-};
-
 const xmlCommand: CommandDefinition = {
   name: 'xml',
   category: 'Document',
-  description: 'Convert JSON to XML or format XML text',
-  usage: 'xml <text>',
+  description: 'Convert a replied JSON file to XML or format XML',
+  usage: 'xml (reply to a JSON or XML file)',
   handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.missingInput('xml <text>', config.prefix, {
-          body: 'Send JSON or XML text, or reply to a file.'
-        })
-      );
-    }
+    const input = await readQuotedDocument(
+      ctx,
+      ['json', 'xml'],
+      'xml (reply to a JSON or XML file)',
+      'a JSON (.json) or XML (.xml) file'
+    );
+    if (input.error) return input.error;
 
     try {
-      let output = text;
+      let output = input.text;
 
-      if (text.trim().startsWith('{') || text.trim().startsWith('[')) {
-        output = `<?xml version="1.0" encoding="UTF-8"?>\n${jsonToXml(JSON.parse(text))}`;
+      if (output.trim().startsWith('{') || output.trim().startsWith('[')) {
+        output = `<?xml version="1.0" encoding="UTF-8"?>\n${jsonToXml(JSON.parse(output))}`;
       }
 
       return sendDocument(ctx, Buffer.from(output), 'data.xml', 'xml');
@@ -398,91 +376,49 @@ const xmlCommand: CommandDefinition = {
   }
 };
 
-const zipCommand: CommandDefinition = {
-  name: 'zip',
-  category: 'Document',
-  description: 'Zip replied media or downloaded URLs',
-  usage: 'zip <url1> <url2> ... (or reply to media)',
-  handler: async (ctx) => {
-    const urls = extractUrls(ctx.fullText || '');
-    const entries: any[] = [];
-
-    if (urls.length === 0) {
-      const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
-      if (!media) return missing(ctx, 'zip <url1> <url2> ... (or reply to media)');
-
-      entries.push({
-        name: `file.${extensionForMedia(media)}`,
-        data: media.buffer
-      });
-    } else {
-      for (const [index, url] of urls.slice(0, 20).entries()) {
-        try {
-          const { buffer } = await fetchBuffer(url);
-          const base = fileNameFromUrl(url, `file-${index + 1}`);
-          entries.push({ name: entries.some((entry) => entry.name === base) ? `${index + 1}-${base}` : base, data: buffer });
-        } catch (err) {
-          // Skip files that cannot be downloaded.
-        }
-      }
-    }
-
-    if (entries.length === 0) return failed(ctx, 'I could not download any files.');
-
-    return sendDocument(ctx, documents.createZip(entries), 'files.zip', 'zip');
-  }
-};
-
-const comhtmlCommand: CommandDefinition = {
-  name: 'comhtml',
-  category: 'Document',
-  description: 'Minify HTML',
-  usage: 'comhtml <html> (or reply to a file)',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'comhtml <html> (or reply to a file)');
-
-    return sendDocument(ctx, Buffer.from(minifyHtml(text)), 'minified.html', 'html');
-  }
-};
-
 const compyCommand: CommandDefinition = {
   name: 'compy',
   category: 'Document',
-  description: 'Minify Python source',
-  usage: 'compy <code> (or reply to a file)',
+  description: 'Compile a replied Python file',
+  usage: 'compy (reply to a Python file)',
   handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'compy <code> (or reply to a file)');
-
-    return sendDocument(ctx, Buffer.from(minifyPython(text)), 'script.py', 'py');
-  }
-};
-
-const comcppCommand: CommandDefinition = {
-  name: 'comcpp',
-  category: 'Document',
-  description: 'Minify C++ source',
-  usage: 'comcpp <code> (or reply to a file)',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'comcpp <code> (or reply to a file)');
-
-    return sendDocument(ctx, Buffer.from(minifyCpp(text)), 'main.cpp', 'cpp');
+    return compileQuoted(ctx, {
+      extensions: ['py'],
+      usage: 'compy (reply to a Python file)',
+      expected: 'a Python (.py) file',
+      extension: 'pyc',
+      compile: async (source, output) => {
+        await execFilePromise(
+          'python3',
+          [
+            '-c',
+            'import py_compile,sys; py_compile.compile(sys.argv[1], cfile=sys.argv[2], doraise=True)',
+            source,
+            output
+          ],
+          { timeout: 60000, maxBuffer: 10 * 1024 * 1024 }
+        );
+      }
+    });
   }
 };
 
 const csvCommand: CommandDefinition = {
   name: 'csv',
   category: 'Document',
-  description: 'Convert JSON rows to CSV',
-  usage: 'csv <json> (or reply to a JSON file)',
+  description: 'Convert a replied JSON file to CSV',
+  usage: 'csv (reply to a JSON file)',
   handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'csv <json> (or reply to a JSON file)');
+    const input = await readQuotedDocument(
+      ctx,
+      ['json'],
+      'csv (reply to a JSON file)',
+      'a JSON (.json) file'
+    );
+    if (input.error) return input.error;
 
     try {
-      const rows = parseRows(text);
+      const rows = parseRows(input.text);
       return sendDocument(ctx, Buffer.from(toCsv(rows)), 'data.csv', 'csv');
     } catch (err) {
       return failed(ctx, 'That is not valid JSON rows.');
@@ -526,23 +462,19 @@ const diaryCommand: CommandDefinition = {
 const excelCommand: CommandDefinition = {
   name: 'excel',
   category: 'Document',
-  description: 'Create an Excel spreadsheet',
-  usage: 'excel <text>',
+  description: 'Create an Excel file from a replied CSV or JSON file',
+  usage: 'excel (reply to a CSV or JSON file)',
   handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.missingInput('excel <text>', config.prefix, {
-          body: 'Send CSV or JSON rows, or reply to a file.'
-        })
-      );
-    }
+    const input = await readQuotedDocument(
+      ctx,
+      ['csv', 'json'],
+      'excel (reply to a CSV or JSON file)',
+      'a CSV (.csv) or JSON (.json) file'
+    );
+    if (input.error) return input.error;
 
     try {
-      const rows = parseRows(text);
+      const rows = parseRows(input.text);
       return sendDocument(ctx, documents.createXlsx(rows), 'spreadsheet.xlsx', 'xlsx');
     } catch (err) {
       return failed(ctx, 'I could not read those rows.');
@@ -550,36 +482,44 @@ const excelCommand: CommandDefinition = {
   }
 };
 
-const htmlCommand: CommandDefinition = {
-  name: 'html',
-  category: 'Document',
-  description: 'Create a simple HTML page',
-  usage: 'html <text> (or reply to a text file)',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'html <text> (or reply to a text file)');
-
-    const html = `<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${documents.escapeXml(text.split('\n')[0].slice(0, 60))}</title></head>
-<body><pre>${documents.escapeXml(text)}</pre></body>
-</html>`;
-
-    return sendDocument(ctx, Buffer.from(html), 'page.html', 'html');
-  }
-};
-
 const html2imgCommand: CommandDefinition = {
   name: 'html2img',
   category: 'Document',
-  description: 'Render text or simple HTML as an image',
-  usage: 'html2img <text|html>',
+  description: 'Render a replied HTML file as an image',
+  usage: 'html2img (reply to an HTML file)',
   handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'html2img <text|html>');
+    const input = await readQuotedDocument(
+      ctx,
+      ['html', 'htm'],
+      'html2img (reply to an HTML file)',
+      'an HTML (.html) file'
+    );
+    if (input.error) return input.error;
 
-    const svg = documents.createTextSvg(text, 'HTML preview');
+    const svg = documents.createTextSvg(input.text, 'HTML preview');
     return sendSvg(ctx, svg, 'html-preview');
+  }
+};
+
+const comcppCommand: CommandDefinition = {
+  name: 'comcpp',
+  category: 'Document',
+  description: 'Compile a replied C++ file',
+  usage: 'comcpp (reply to a C++ file)',
+  handler: async (ctx) => {
+    return compileQuoted(ctx, {
+      extensions: ['cpp', 'cc', 'cxx', 'c++'],
+      usage: 'comcpp (reply to a C++ file)',
+      expected: 'a C++ (.cpp) file',
+      extension: 'out',
+      compile: async (source, output) => {
+        await execFilePromise(
+          'g++',
+          ['-std=c++17', '-O2', source, '-o', output],
+          { timeout: 120000, maxBuffer: 10 * 1024 * 1024 }
+        );
+      }
+    });
   }
 };
 
@@ -636,103 +576,41 @@ const scanCommand: CommandDefinition = {
   }
 };
 
-const pdfCommand: CommandDefinition = {
-  name: 'pdf',
-  category: 'Document',
-  description: 'Create a PDF document',
-  usage: 'pdf <text> (or reply to a text file)',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'pdf <text> (or reply to a text file)');
-
-    const buffer = documents.createPdf(text, text.split('\n')[0].slice(0, 60));
-    return sendDocument(ctx, buffer, 'document.pdf', 'pdf');
-  }
-};
-
-const tableCommand: CommandDefinition = {
-  name: 'table',
-  category: 'Document',
-  description: 'Create a table image from rows',
-  usage: 'table <text>',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.missingInput('table <text>', config.prefix, {
-          body: 'Send CSV or JSON rows, or reply to a file.'
-        })
-      );
-    }
-
-    try {
-      const rows = parseRows(text);
-      const svg = documents.createTableSvg(rows, 'Table');
-      return sendSvg(ctx, svg, 'table');
-    } catch (err) {
-      return failed(ctx, 'I could not read those rows.');
-    }
-  }
-};
-
 const vcfCommand: CommandDefinition = {
   name: 'vcf',
   category: 'Document',
-  description: 'Create a contacts file',
-  usage: 'vcf <name> | <phone>',
+  description: 'Create a formatted contacts file',
+  usage: 'vcf Incognito 08053682776',
   handler: async (ctx) => {
     const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'vcf <name> | <phone>');
+    if (!text) {
+      return missing(ctx, 'vcf Incognito 08053682776', {
+        body: 'Add one contact per line, e.g. Ningen 09132545215'
+      });
+    }
 
-    const contacts = text
-      .split(/\r?\n/)
-      .map((line) => line.split(/\s*[|,]\s*/))
-      .filter((parts) => parts.length >= 2)
-      .map((parts) => ({ name: parts[0], phone: parts.slice(1).join(' ') }));
-
-    if (contacts.length === 0) return failed(ctx, 'Use one contact per line: name | phone.');
+    const contacts = parseContacts(text);
+    if (contacts.length === 0) {
+      return failed(ctx, 'Use one contact per line: Name Phone.');
+    }
 
     return sendDocument(ctx, documents.createVcf(contacts), 'contacts.vcf', 'vcf');
-  }
-};
-
-const wordCommand: CommandDefinition = {
-  name: 'word',
-  category: 'Document',
-  description: 'Create a .docx Word document',
-  usage: 'word <text> (or reply to a text file)',
-  handler: async (ctx) => {
-    const text = await textInput(ctx);
-    if (!text) return missing(ctx, 'word <text> (or reply to a text file)');
-
-    return sendDocument(ctx, documents.createDocx(text), 'document.docx', 'docx');
   }
 };
 
 module.exports = [
   getfileCommand,
   jsonCommand,
-  icsCommand,
   chartCommand,
-  collageCommand,
   xmlCommand,
-  zipCommand,
-  comhtmlCommand,
   compyCommand,
   csvCommand,
   diaryCommand,
   excelCommand,
-  htmlCommand,
   html2imgCommand,
   comcppCommand,
   scanCommand,
-  pdfCommand,
-  tableCommand,
-  vcfCommand,
-  wordCommand
+  vcfCommand
 ];
 
 export {};
