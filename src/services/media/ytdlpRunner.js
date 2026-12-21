@@ -46,6 +46,51 @@ function readTextFile(file) {
   }
 }
 
+async function needsVideoTranscode(file) {
+  const extension = path.extname(file).slice(1).toLowerCase();
+  if (extension !== 'mp4') return true;
+
+  try {
+    const { stdout } = await execFilePromise('ffprobe', [
+      '-v', 'error',
+      '-show_entries', 'stream=codec_type,codec_name',
+      '-of', 'json',
+      file
+    ], { timeout: 30000, maxBuffer: 1024 * 1024 });
+
+    const streams = JSON.parse(stdout).streams || [];
+    const video = streams.find((stream) => stream.codec_type === 'video');
+    const audio = streams.find((stream) => stream.codec_type === 'audio');
+
+    if (!video || video.codec_name !== 'h264') return true;
+    return Boolean(audio && audio.codec_name !== 'aac');
+  } catch {
+    return true;
+  }
+}
+
+async function normalizeVideo(file, workDir) {
+  if (!(await needsVideoTranscode(file))) return file;
+
+  const output = path.join(workDir, 'whatsapp.mp4');
+
+  await execFilePromise('ffmpeg', [
+    '-y',
+    '-i', file,
+    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+    '-c:v', 'libx264',
+    '-preset', 'veryfast',
+    '-crf', '23',
+    '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac',
+    '-b:a', '128k',
+    '-movflags', '+faststart',
+    output
+  ], { timeout: TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 });
+
+  return output;
+}
+
 async function downloadVideo(url) {
   const workDir = makeWorkDir();
   const template = path.join(workDir, 'video.%(ext)s');
@@ -55,6 +100,7 @@ async function downloadVideo(url) {
     '--extractor-args', 'youtube:player_client=tv,mweb,web_safari',
     '--js-runtimes', 'deno',
     '-f', 'bv*[height<=720]+ba/b[height<=720]',
+    '-S', 'vcodec:h264,acodec:aac',
     '--merge-output-format', 'mp4',
     '--print-to-file', '%(title)s', titleFile,
     '--no-playlist',
@@ -66,9 +112,10 @@ async function downloadVideo(url) {
   try {
     await execFilePromise('yt-dlp', args, { timeout: TIMEOUT_MS, maxBuffer: 10 * 1024 * 1024 });
 
-    const file = findOutput(workDir, '.mp4') || findOutput(workDir, '.mkv') || findOutput(workDir, '.webm');
+    let file = findOutput(workDir, '.mp4') || findOutput(workDir, '.mkv') || findOutput(workDir, '.webm');
     if (!file) throw new Error('yt-dlp produced no output file');
 
+    file = await normalizeVideo(file, workDir);
     const buffer = fs.readFileSync(file);
 
     return { success: true, buffer, title: readTextFile(titleFile), type: 'video/mp4' };
@@ -142,6 +189,8 @@ async function downloadMedia(url) {
   const titleFile = path.join(workDir, 'title.txt');
 
   const args = [
+    '-S', 'vcodec:h264,acodec:aac',
+    '--merge-output-format', 'mp4',
     '--print-to-file', '%(title)s', titleFile,
     '--no-playlist',
     '--no-warnings',
@@ -161,14 +210,26 @@ async function downloadMedia(url) {
     const fileName = entries[0];
     const file = path.join(workDir, fileName);
     const extension = path.extname(fileName).slice(1);
-    const buffer = fs.readFileSync(file);
+    let type = mimeForExtension(extension);
+    let outputFile = file;
+    let outputName = fileName;
+
+    if (type.startsWith('video/')) {
+      outputFile = await normalizeVideo(file, workDir);
+      if (outputFile !== file) {
+        type = 'video/mp4';
+        outputName = 'media.mp4';
+      }
+    }
+
+    const buffer = fs.readFileSync(outputFile);
 
     return {
       success: true,
       buffer,
       title: readTextFile(titleFile),
-      fileName,
-      type: mimeForExtension(extension)
+      fileName: outputName,
+      type
     };
   } catch (err) {
     console.error('yt-dlp media error:', err.message);
