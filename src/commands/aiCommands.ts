@@ -158,18 +158,24 @@ async function chatbot(sock, msg, sender, userJid, args) {
   const newState = action === 'on';
 
   if (newState === botState.isChatbotEnabled()) {
-    return sock.sendMessage(sender, {
-      text: `ChatBot is already ${newState ? 'Active ✓' : 'Inactive ✗'}`
-    }, { quoted: msg });
+    return replies.plainReply(
+      sock,
+      msg,
+      sender,
+      `ChatBot is already ${newState ? 'Active ✓' : 'Inactive ✗'}`
+    );
   }
 
   botState.setChatbot(newState);
 
-  await sock.sendMessage(sender, {
-    text: `ChatBot is now ${newState ? 'Active ✓' : 'Inactive ✗'}\n${
+  await replies.plainReply(
+    sock,
+    msg,
+    sender,
+    `ChatBot is now ${newState ? 'Active ✓' : 'Inactive ✗'}\n${
       newState ? "I'll start responding to chats!" : "I'll stop responding to chats!"
     }`
-  }, { quoted: msg });
+  );
 }
 
 // -------------------- mood --------------------
@@ -208,14 +214,17 @@ async function mood(sock, msg, sender, userJid, args) {
     }, { quoted: msg });
   }
 
-  await sock.sendMessage(sender, {
-    text: `This group's AI mood is now ${describeMood(selected)}`
-  }, { quoted: msg });
+  await replies.plainReply(
+    sock,
+    msg,
+    sender,
+    `This group's AI mood is now ${describeMood(selected)}`
+  );
 }
 
 function describeMood(m) {
-  if (m === 'roast') return 'Roastful 🔥';
-  return 'Chill 😎';
+  if (m === 'roast') return 'Roastful ✓';
+  return 'Chill ✓';
 }
 
 module.exports = {
