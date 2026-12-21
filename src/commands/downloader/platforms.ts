@@ -39,6 +39,28 @@ function readUrl(ctx: CommandContext, usage: string): string | null {
   return url;
 }
 
+function decodeHtml(value: string): string {
+  return value
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function metaContent(html: string, key: string): string {
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
+  const matcher = new RegExp(`(?:property|name)=["']${key}["']`, 'i');
+
+  for (const tag of tags) {
+    if (!matcher.test(tag)) continue;
+    const content = tag.match(/content=["']([^"']*)["']/i);
+    if (content) return decodeHtml(content[1]).trim();
+  }
+
+  return '';
+}
+
 async function sendResult(ctx: CommandContext, result: any, fallbackTitle: string, includeCaption = true) {
   if (!result || !result.success || !result.buffer) {
     return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
@@ -213,31 +235,64 @@ const spotifyCommand: CommandDefinition = {
     const url = readUrl(ctx, 'spotify <track url>');
     if (!url) return missing(ctx, 'spotify <track url>');
 
-    const oembed = await getJson(
-      `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`
-    );
-    const title = oembed.success ? (oembed.data as any)?.title : null;
+    const page = await getText(url, {
+      headers: { 'user-agent': 'Mozilla/5.0' }
+    });
+
+    let title = page.success && page.data ? metaContent(page.data, 'og:title') : '';
+    let details = page.success && page.data ? metaContent(page.data, 'og:description') : '';
+    let imageUrl = page.success && page.data ? metaContent(page.data, 'og:image') : '';
+
+    if (!title) {
+      const oembed = await getJson(
+        `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`
+      );
+
+      if (oembed.success && oembed.data) {
+        title = String((oembed.data as any).title || '').trim();
+        imageUrl = imageUrl || String((oembed.data as any).thumbnail_url || '').trim();
+      }
+    }
 
     if (!title) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
 
-    const result = await musicDownloader.downloadMusic(title);
+    const cover = await fetchPreviewImage(imageUrl);
+    const body = details ? `*${title}*\n\n${details}` : `*${title}*`;
 
-    if (!result.success) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
-    }
+    const token = confirmations.create(ctx.sender, ctx.userJid, {
+      command: 'spotify',
+      onConfirm: async ({ sock, msg, sender }: any) => {
+        const result = await musicDownloader.downloadMusic(title);
 
-    return ctx.sock.sendMessage(
-      ctx.sender,
-      {
-        audio: result.buffer,
-        mimetype: 'audio/mpeg',
-        fileName: 'spotify.mp3',
-        ptt: false
-      },
-      { quoted: ctx.msg }
-    );
+        if (!result.success || !result.buffer) {
+          return replies.plainReply(sock, msg, sender, replies.unavailable());
+        }
+
+        const fileName = `${String(result.title || title).replace(/[^\w\s]/gi, '').trim() || 'audio'}.mp3`;
+
+        await sock.sendMessage(
+          sender,
+          {
+            audio: result.buffer,
+            mimetype: 'audio/mpeg',
+            fileName,
+            ptt: false
+          },
+          { quoted: msg }
+        );
+      }
+    });
+
+    return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
+      body,
+      footer: 'Download this song?',
+      confirmText: 'Download',
+      cancelText: null,
+      header: cover ? { image: cover } : undefined,
+      token
+    });
   }
 };
 
