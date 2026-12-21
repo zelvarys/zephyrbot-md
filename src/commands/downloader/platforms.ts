@@ -35,6 +35,28 @@ function formatBytes(bytes: number): string {
   return `${value.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
+function resolveDownloadSize(info: any): number {
+  const direct = Number(info?.filesize || info?.filesize_approx || 0);
+  if (Number.isFinite(direct) && direct > 0) return direct;
+
+  if (Array.isArray(info?.requested_formats)) {
+    const total = info.requested_formats.reduce(
+      (sum: number, format: any) =>
+        sum + Number(format?.filesize || format?.filesize_approx || 0),
+      0
+    );
+    if (total > 0) return total;
+  }
+
+  const duration = Number(info?.duration);
+  const tbr = Number(info?.tbr);
+  if (Number.isFinite(duration) && duration > 0 && Number.isFinite(tbr) && tbr > 0) {
+    return Math.round((tbr * 1000 / 8) * duration);
+  }
+
+  return 0;
+}
+
 function buildSongBody(title: string, artist: string, album: string, duration: number): string {
   const lines = [`*${title}*`, ''];
 
@@ -163,11 +185,13 @@ const yturldCommand: CommandDefinition = {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
 
+    const size = resolveDownloadSize(info);
     const caption = [
       `*${info.title || 'Video'}*`,
       '',
       `*Channel:* ${info.uploader || info.channel || 'N/A'}`,
       `*Duration:* ${formatDuration(info.duration)}`,
+      ...(size > 0 ? [`*Download size:* ~${formatBytes(size)}`] : []),
       `*Uploaded:* ${formatUploadDate(info.upload_date)}`,
       info.webpage_url || url
     ].join('\n');
