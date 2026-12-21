@@ -172,7 +172,7 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 - [x] slap
 - [x] proverb
 - [x] quote
-- [x] numberfx
+- [x] numberfact
 - [x] truth
 
 ## Games

@@ -147,17 +147,17 @@ async function fetchNumberFact(number: number, previous: string | null = null): 
 
 const recentFacts = new Map<string, string>();
 
-const numberfxCommand: CommandDefinition = {
-  name: 'numberfx',
+const numberfactCommand: CommandDefinition = {
+  name: 'numberfact',
   category: 'Fun',
   description: 'Get a fun fact about a number',
-  usage: 'numberfx <digit>',
-  order: 28,
+  usage: 'numberfact <digit>',
+  order: 25,
   handler: async (ctx) => {
     const raw = String(ctx.args?.[0] ?? '').trim();
 
     if (!raw) {
-      return send(ctx, replies.missingInput('numberfx <digit>', config.prefix));
+      return send(ctx, replies.missingInput('numberfact <digit>', config.prefix));
     }
 
     if (!/^-?\d+$/.test(raw)) {
@@ -185,4 +185,4 @@ const numberfxCommand: CommandDefinition = {
   }
 };
 
-module.exports = [numberfxCommand];
+module.exports = [numberfactCommand];
