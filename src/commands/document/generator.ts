@@ -36,7 +36,7 @@ const MIME_TYPES: Record<string, string> = {
   jpg: 'image/jpeg'
 };
 
-function missing(ctx: CommandContext, usage: string, options = {}) {
+function missing(ctx: CommandContext, usage: string | string[], options = {}) {
   return replies.reply(
     ctx.sock,
     ctx.msg,
@@ -184,15 +184,6 @@ function parseRows(text: string): any[][] {
     .split(/\r?\n/)
     .filter(Boolean)
     .map((line) => line.split(/\s*[|,]\s*/));
-}
-
-function toCsv(rows: any[][]): string {
-  return rows
-    .map((row) => row.map((value) => {
-      const text = String(value ?? '');
-      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-    }).join(','))
-    .join('\n');
 }
 
 function jsonToXml(value: any, name = 'root', indent = ''): string {
@@ -428,29 +419,6 @@ const compyCommand: CommandDefinition = {
   }
 };
 
-const csvCommand: CommandDefinition = {
-  name: 'csv',
-  category: 'Document',
-  description: 'Convert JSON to CSV',
-  usage: 'csv (reply to a JSON file)',
-  handler: async (ctx) => {
-    const input = await readQuotedDocument(
-      ctx,
-      ['json'],
-      'csv (reply to a JSON file)',
-      'a JSON (.json) file'
-    );
-    if (input.error) return input.error;
-
-    try {
-      const rows = parseRows(input.text);
-      return sendDocument(ctx, Buffer.from(toCsv(rows)), 'data.csv', 'csv');
-    } catch (err) {
-      return failed(ctx, 'That is not valid JSON rows.');
-    }
-  }
-};
-
 const diaryCommand: CommandDefinition = {
   name: 'diary',
   category: 'Document',
@@ -466,16 +434,18 @@ const diaryCommand: CommandDefinition = {
 
     if (!text) {
       if (!fs.existsSync(file)) {
-        return replies.reply(ctx.sock, ctx.msg, ctx.sender, `No diary entry for ${date} yet.`);
+        return missing(ctx, ['diary', 'diary <text>'], {
+          body: 'Send text to save an entry, or use diary again to read today\'s entry.'
+        });
       }
 
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, fs.readFileSync(file, 'utf8'));
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, fs.readFileSync(file, 'utf8'));
     }
 
     const entry = `[${new Date().toLocaleTimeString()}] ${text}\n`;
     fs.appendFileSync(file, entry);
 
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
@@ -638,7 +608,6 @@ module.exports = [
   chartCommand,
   xmlCommand,
   compyCommand,
-  csvCommand,
   diaryCommand,
   excelCommand,
   html2imgCommand,

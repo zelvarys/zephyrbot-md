@@ -84,7 +84,6 @@ Existing custom commands can be listed with `/listcmd` and removed with
 - [x] zip
 - [x] comhtml
 - [x] compy
-- [x] csv
 - [x] diary
 - [x] excel
 - [x] html

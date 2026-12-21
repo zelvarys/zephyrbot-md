@@ -108,7 +108,6 @@ const MENU_ORDER = {
   'translate': 13,
   'wyr': 9,
   'cmdreact': 10,
-  'csv': 10,
   'dice': 10,
   'exit': 10,
   'fb': 6,
