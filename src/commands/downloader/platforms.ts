@@ -291,13 +291,13 @@ const spotifyCommand: CommandDefinition = {
     const cover = await fetchPreviewImage(imageUrl);
     const detailParts = details.split('·').map((part) => part.trim()).filter(Boolean);
     const album = detailParts[1] || '';
-    const lines = [`*${title}*`];
+    const lines = [`*${title}*`, ''];
 
-    if (artist) lines.push(`Artist: ${artist}`);
-    if (album) lines.push(`Album: ${album}`);
+    if (artist) lines.push(`*Artist:* ${artist}`);
+    if (album) lines.push(`*Album:* ${album}`);
     if (Number.isFinite(duration) && duration > 0) {
-      lines.push(`Duration: ${formatDuration(duration)}`);
-      lines.push(`Download size: ~${formatBytes(duration * 16000)}`);
+      lines.push(`*Duration:* ${formatDuration(duration)}`);
+      lines.push(`*Download size:* ~${formatBytes(duration * 16000)}`);
     }
 
     const body = lines.join('\n');
