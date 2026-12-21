@@ -197,5 +197,6 @@ async function generateChatbotText(prompt, generationConfig = {}) {
 module.exports = {
   generateText,
   generateChatbotText,
-  generateAudioText
+  generateAudioText,
+  generateImageText
 };
