@@ -135,7 +135,6 @@ const yturldCommand: CommandDefinition = {
       '',
       `*Channel:* ${info.uploader || info.channel || 'N/A'}`,
       `*Duration:* ${formatDuration(info.duration)}`,
-      `*Views:* ${info.view_count ?? 'N/A'}`,
       `*Uploaded:* ${formatUploadDate(info.upload_date)}`,
       info.webpage_url || url
     ].join('\n');
