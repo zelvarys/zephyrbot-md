@@ -77,7 +77,6 @@ Existing custom commands can be listed with `/listcmd` and removed with
 ## Document
 
 - [x] getfile
-- [x] json
 - [x] ics
 - [x] chart
 - [x] collage

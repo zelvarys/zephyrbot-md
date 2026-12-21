@@ -43,7 +43,6 @@ const MENU_ORDER = {
   'clearchat': 7,
   'deepseek': 2,
   'eye': 2,
-  'json': 2,
   'alwaysonline': 3,
   'ascii': 2,
   'bankbalance': 3,

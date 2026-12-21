@@ -78,6 +78,56 @@ async function sendDocument(
   );
 }
 
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const MAX_HTML_BYTES = 1024 * 1024;
+
+function pngFromResponse(response: any): Buffer {
+  const contentType = String(response.headers?.['content-type'] || '').toLowerCase();
+  const buffer = Buffer.from(response.data);
+
+  if (!contentType.startsWith('image/') || !buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    throw new Error('HTML renderer did not return a PNG image');
+  }
+
+  return buffer;
+}
+
+async function renderHtmlToPng(html: string): Promise<Buffer> {
+  const providers = [
+    () => axios.post(
+      'https://screenshotapi.to/api/v1/public/html-to-image',
+      { html, width: 1200, format: 'png', fullPage: true },
+      {
+        responseType: 'arraybuffer',
+        timeout: 45000,
+        maxContentLength: 15 * 1024 * 1024,
+        headers: { 'Content-Type': 'application/json' }
+      }
+    ),
+    () => axios.post(
+      'https://hopshot.dev/api/v1/render',
+      { html, width: 1200, height: 1600, format: 'png' },
+      {
+        responseType: 'arraybuffer',
+        timeout: 45000,
+        maxContentLength: 15 * 1024 * 1024,
+        headers: { 'Content-Type': 'application/json' }
+      }
+    )
+  ];
+
+  let lastError: any;
+  for (const render of providers) {
+    try {
+      return pngFromResponse(await render());
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError || new Error('HTML rendering failed');
+}
+
 async function sendSvg(ctx: CommandContext, svg: string, fileName: string, caption = '') {
   try {
     const png = await documents.svgToPng(svg);
@@ -305,29 +355,6 @@ const getfileCommand: CommandDefinition = {
   }
 };
 
-const jsonCommand: CommandDefinition = {
-  name: 'json',
-  category: 'Document',
-  description: 'Format JSON files',
-  usage: 'json (reply to a JSON file)',
-  handler: async (ctx) => {
-    const input = await readQuotedDocument(
-      ctx,
-      ['json'],
-      'json (reply to a JSON file)',
-      'a JSON (.json) file'
-    );
-    if (input.error) return input.error;
-
-    try {
-      const formatted = JSON.stringify(JSON.parse(input.text), null, 2);
-      return sendDocument(ctx, Buffer.from(formatted), 'data.json', 'json');
-    } catch (err) {
-      return failed(ctx, 'That is not valid JSON.');
-    }
-  }
-};
-
 const chartCommand: CommandDefinition = {
   name: 'chart',
   category: 'Document',
@@ -338,9 +365,7 @@ const chartCommand: CommandDefinition = {
     const values = parseValues(text.replace(/^bar\s+/i, ''));
 
     if (values.length === 0) {
-      return missing(ctx, 'chart <value1,value2,...>', {
-        body: 'Send numbers separated by commas or spaces.'
-      });
+      return missing(ctx, 'chart <value1,value2,...>');
     }
 
     const svg = documents.createBarChartSvg(values, [], 'Chart');
@@ -380,11 +405,11 @@ const compyCommand: CommandDefinition = {
   name: 'compy',
   category: 'Document',
   description: 'Compile Python files',
-  usage: 'compy (reply to a Python file)',
+  usage: 'compy (reply a Python file)',
   handler: async (ctx) => {
     return compileQuoted(ctx, {
       extensions: ['py'],
-      usage: 'compy (reply to a Python file)',
+      usage: 'compy (reply a Python file)',
       expected: 'a Python (.py) file',
       extension: 'pyc',
       compile: async (source, output) => {
@@ -496,8 +521,20 @@ const html2imgCommand: CommandDefinition = {
     );
     if (input.error) return input.error;
 
-    const svg = documents.createTextSvg(input.text, 'HTML preview');
-    return sendSvg(ctx, svg, 'html-preview');
+    if (input.media.buffer.length > MAX_HTML_BYTES) {
+      return failed(ctx, 'That HTML file is too large.');
+    }
+
+    try {
+      const image = await renderHtmlToPng(input.text);
+      return ctx.sock.sendMessage(
+        ctx.sender,
+        { image, raw: true },
+        { quoted: ctx.msg }
+      );
+    } catch (err) {
+      return failed(ctx, 'I could not render that HTML file.');
+    }
   }
 };
 
@@ -505,11 +542,11 @@ const comcppCommand: CommandDefinition = {
   name: 'comcpp',
   category: 'Document',
   description: 'Compile C++ files',
-  usage: 'comcpp (reply to a C++ file)',
+  usage: 'comcpp (reply a C++ file)',
   handler: async (ctx) => {
     return compileQuoted(ctx, {
       extensions: ['cpp', 'cc', 'cxx', 'c++'],
-      usage: 'comcpp (reply to a C++ file)',
+      usage: 'comcpp (reply a C++ file)',
       expected: 'a C++ (.cpp) file',
       extension: 'out',
       compile: async (source, output) => {
@@ -598,7 +635,6 @@ const vcfCommand: CommandDefinition = {
 
 module.exports = [
   getfileCommand,
-  jsonCommand,
   chartCommand,
   xmlCommand,
   compyCommand,
