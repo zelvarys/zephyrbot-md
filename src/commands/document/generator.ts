@@ -580,12 +580,12 @@ const vcfCommand: CommandDefinition = {
   name: 'vcf',
   category: 'Document',
   description: 'Create a formatted contacts file',
-  usage: 'vcf Incognito 08053682776',
+  usage: 'vcf <name> <number>',
   handler: async (ctx) => {
     const text = await textInput(ctx);
     if (!text) {
-      return missing(ctx, 'vcf Incognito 08053682776', {
-        body: 'Add one contact per line, e.g. Ningen 09132545215'
+      return missing(ctx, 'vcf <name> <number>', {
+        body: 'Add more contacts in a new line, e.g.\n/vcf name1 number1\nname2 number2'
       });
     }
 
