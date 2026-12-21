@@ -115,7 +115,6 @@ const MENU_ORDER = {
   'morse': 12,
   'roast': 4,
   'wordle': 10,
-  'diary': 11,
   'dungeon': 11,
   'fancy': 11,
   'gcname': 11,

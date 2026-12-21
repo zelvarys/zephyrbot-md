@@ -419,44 +419,6 @@ const compyCommand: CommandDefinition = {
   }
 };
 
-const diaryCommand: CommandDefinition = {
-  name: 'diary',
-  category: 'Document',
-  description: 'Save or read a daily diary entry',
-  usage: ['diary read', 'diary <text>'],
-  handler: async (ctx) => {
-    const text = (ctx.fullText || '').trim();
-
-    if (!text) {
-      return missing(ctx, ['diary read', 'diary <text>']);
-    }
-
-    const date = new Date().toISOString().split('T')[0];
-    const dir = path.join(config.dataDir, 'diary');
-    const file = path.join(dir, `${date}.txt`);
-
-    if (text.toLowerCase() === 'read') {
-      if (!fs.existsSync(file)) {
-        return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, `No diary entry for ${date} yet.`);
-      }
-
-      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, fs.readFileSync(file, 'utf8'));
-    }
-
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-
-    const entry = `[${new Date().toLocaleTimeString()}] ${text}\n`;
-    fs.appendFileSync(file, entry);
-
-    return replies.plainReply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `📔 Diary entry saved for ${date}.`
-    );
-  }
-};
-
 const excelCommand: CommandDefinition = {
   name: 'excel',
   category: 'Document',
@@ -611,7 +573,6 @@ module.exports = [
   chartCommand,
   xmlCommand,
   compyCommand,
-  diaryCommand,
   excelCommand,
   html2imgCommand,
   comcppCommand,

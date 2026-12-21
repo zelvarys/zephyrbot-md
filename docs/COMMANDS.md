@@ -84,7 +84,6 @@ Existing custom commands can be listed with `/listcmd` and removed with
 - [x] zip
 - [x] comhtml
 - [x] compy
-- [x] diary
 - [x] excel
 - [x] html
 - [x] html2img
@@ -99,7 +98,7 @@ Existing custom commands can be listed with `/listcmd` and removed with
 files without third-party document libraries. `getfile`, `zip`, and `collage`
 download URLs; `collage` accepts up to four images. `chart`, `table`, and
 `html2img` render through `rsvg-convert`, falling back to an SVG document.
-`diary` stores entries under `data/diary/`. `scan` uses the Gemini vision quota
+`scan` uses the Gemini vision quota
 to extract text or QR content from a replied image.
 
 ## Downloader
