@@ -96,7 +96,7 @@ const complimentCommand = localCommand(
   'compliment',
   'Compliment someone',
   'compliments',
-  25,
+  28,
   (entry) => entry,
   true
 );
