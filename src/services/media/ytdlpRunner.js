@@ -274,4 +274,48 @@ async function getInfo(url) {
   return null;
 }
 
-module.exports = { downloadVideo, downloadAudio, downloadMedia, getInfo };
+function firstSearchEntry(value) {
+  if (value && Array.isArray(value.entries) && value.entries.length > 0) {
+    return value.entries[0];
+  }
+  return value;
+}
+
+async function searchInfo(query) {
+  const attempts = [
+    {
+      prefix: ['--extractor-args', 'youtube:player_client=android_vr'],
+      timeout: 60000
+    },
+    {
+      prefix: [],
+      timeout: 120000
+    }
+  ];
+
+  for (const attempt of attempts) {
+    const args = [
+      ...attempt.prefix,
+      '--js-runtimes', 'deno',
+      '--dump-single-json',
+      '--skip-download',
+      '--no-warnings',
+      `ytsearch1:${query}`
+    ];
+
+    try {
+      const { stdout } = await execFilePromise('yt-dlp', args, {
+        timeout: attempt.timeout,
+        maxBuffer: 20 * 1024 * 1024
+      });
+      const entry = firstSearchEntry(JSON.parse(stdout));
+      if (entry && entry.title) return entry;
+    } catch (err) {
+      console.error('yt-dlp search error:', err.message);
+    }
+  }
+
+  return null;
+}
+
+module.exports = { downloadVideo, downloadAudio, downloadMedia, getInfo, searchInfo };

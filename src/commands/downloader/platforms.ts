@@ -35,6 +35,39 @@ function formatBytes(bytes: number): string {
   return `${value.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
+function buildSongBody(title: string, artist: string, album: string, duration: number): string {
+  const lines = [`*${title}*`, ''];
+
+  if (artist) lines.push(`*Artist:* ${artist}`);
+  if (album) lines.push(`*Album:* ${album}`);
+  if (Number.isFinite(duration) && duration > 0) {
+    lines.push(`*Duration:* ${formatDuration(duration)}`);
+    lines.push(`*Download size:* ~${formatBytes(duration * 16000)}`);
+  }
+
+  return lines.join('\n');
+}
+
+async function sendAudioResult(
+  sock: any,
+  msg: any,
+  sender: string,
+  result: any,
+  fallbackTitle: string
+) {
+  if (!result || !result.success || !result.buffer) {
+    return replies.plainReply(sock, msg, sender, replies.unavailable());
+  }
+
+  const fileName = `${String(result.title || fallbackTitle || 'audio').replace(/[^\w\s]/gi, '').trim() || 'audio'}.mp3`;
+
+  return sock.sendMessage(
+    sender,
+    { audio: result.buffer, mimetype: 'audio/mpeg', fileName, ptt: false },
+    { quoted: msg }
+  );
+}
+
 function missing(ctx: CommandContext, usage: string | string[]) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
 }
@@ -139,19 +172,7 @@ const yturldCommand: CommandDefinition = {
       info.webpage_url || url
     ].join('\n');
 
-    const thumbnail = String(info.thumbnail || '').trim();
-    const candidates = thumbnail
-      ? [
-          thumbnail.replace(/\/vi_webp\//i, '/vi/').replace(/\.webp(?=$|\?)/i, '.jpg'),
-          thumbnail
-        ]
-      : [];
-    let thumb: Buffer | null = null;
-
-    for (const candidate of candidates) {
-      thumb = await fetchPreviewImage(candidate);
-      if (thumb) break;
-    }
+    const thumb = await fetchThumbnail(info.thumbnail);
 
     if (thumb) {
       try {
@@ -280,41 +301,16 @@ const spotifyCommand: CommandDefinition = {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
 
-    const cover = await fetchPreviewImage(imageUrl);
+    const cover = await fetchThumbnail(imageUrl);
     const detailParts = details.split('·').map((part) => part.trim()).filter(Boolean);
     const album = detailParts[1] || '';
-    const lines = [`*${title}*`, ''];
-
-    if (artist) lines.push(`*Artist:* ${artist}`);
-    if (album) lines.push(`*Album:* ${album}`);
-    if (Number.isFinite(duration) && duration > 0) {
-      lines.push(`*Duration:* ${formatDuration(duration)}`);
-      lines.push(`*Download size:* ~${formatBytes(duration * 16000)}`);
-    }
-
-    const body = lines.join('\n');
+    const body = buildSongBody(title, artist, album, duration);
 
     const token = confirmations.create(ctx.sender, ctx.userJid, {
       command: 'spotify',
       onConfirm: async ({ sock, msg, sender }: any) => {
         const result = await musicDownloader.downloadMusic(title);
-
-        if (!result.success || !result.buffer) {
-          return replies.plainReply(sock, msg, sender, replies.unavailable());
-        }
-
-        const fileName = `${String(result.title || title).replace(/[^\w\s]/gi, '').trim() || 'audio'}.mp3`;
-
-        await sock.sendMessage(
-          sender,
-          {
-            audio: result.buffer,
-            mimetype: 'audio/mpeg',
-            fileName,
-            ptt: false
-          },
-          { quoted: msg }
-        );
+        return sendAudioResult(sock, msg, sender, result, title);
       }
     });
 
@@ -450,6 +446,23 @@ async function fetchPreviewImage(url?: string): Promise<Buffer | null> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchThumbnail(url?: string): Promise<Buffer | null> {
+  const thumbnail = String(url || '').trim();
+  if (!thumbnail) return null;
+
+  const candidates = [
+    thumbnail.replace(/\/vi_webp\//i, '/vi/').replace(/\.webp(?=$|\?)/i, '.jpg'),
+    thumbnail
+  ];
+
+  for (const candidate of new Set(candidates)) {
+    const buffer = await fetchPreviewImage(candidate);
+    if (buffer) return buffer;
+  }
+
+  return null;
 }
 
 const apkCommand: CommandDefinition = {
@@ -623,19 +636,37 @@ const playCommand: CommandDefinition = {
     if (!query) return missing(ctx, ['play <name>', 'play <url>']);
 
     try {
-      const result = await musicDownloader.downloadMusic(query);
+      const isUrl = /^https?:\/\//i.test(query);
+      const info = isUrl ? await ytdlp.getInfo(query) : await ytdlp.searchInfo(query);
 
-      if (!result.success || !result.buffer) {
+      if (!info) {
         return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
       }
 
-      const fileName = `${String(result.title || 'audio').replace(/[^\w\s]/gi, '').trim() || 'audio'}.mp3`;
+      const title = String(info.title || query).trim();
+      const artist = String(info.uploader || info.channel || info.artist || '').trim();
+      const duration = Number(info.duration);
+      const webpageUrl = String(info.webpage_url || '').trim();
+      const downloadTarget = /^https?:\/\//i.test(webpageUrl) ? webpageUrl : query;
+      const cover = await fetchThumbnail(info.thumbnail);
+      const body = buildSongBody(title, artist, '', duration);
 
-      return ctx.sock.sendMessage(
-        ctx.sender,
-        { audio: result.buffer, mimetype: 'audio/mpeg', fileName, ptt: false },
-        { quoted: ctx.msg }
-      );
+      const token = confirmations.create(ctx.sender, ctx.userJid, {
+        command: 'play',
+        onConfirm: async ({ sock, msg, sender }: any) => {
+          const result = await musicDownloader.downloadMusic(downloadTarget);
+          return sendAudioResult(sock, msg, sender, result, title);
+        }
+      });
+
+      return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
+        body,
+        footer: 'Download this song?',
+        confirmText: 'Download',
+        cancelText: null,
+        header: cover ? { image: cover } : undefined,
+        token
+      });
     } catch (err) {
       return replies.reply(
         ctx.sock,
