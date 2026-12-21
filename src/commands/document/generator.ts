@@ -527,7 +527,7 @@ const scanCommand: CommandDefinition = {
   name: 'scan',
   category: 'Document',
   description: 'Extract text and QR content from images',
-  usage: 'scan (reply to an image)',
+  usage: 'scan (reply an image)',
   handler: async (ctx) => {
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
@@ -536,9 +536,7 @@ const scanCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.missingInput('scan', config.prefix, {
-          body: 'Reply to the image you want to scan.'
-        })
+        replies.missingInput('scan (reply an image)', config.prefix)
       );
     }
 
