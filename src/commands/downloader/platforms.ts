@@ -242,7 +242,7 @@ const gdriveCommand: CommandDefinition = {
 const spotifyCommand: CommandDefinition = {
   name: 'spotify',
   category: 'Downloader',
-  description: 'Download the matching audio for a Spotify track.',
+  description: 'Download audio for a Spotify track',
   usage: 'spotify <track url>',
   order: 18,
   handler: async (ctx) => {
@@ -437,12 +437,12 @@ const apkCommand: CommandDefinition = {
   name: 'apk',
   category: 'Downloader',
   description: 'Download an Android app by name or package.',
-  usage: 'apk <app name|package name>',
+  usage: 'apk <app name|package>',
   order: 20,
   handler: async (ctx) => {
     const query = (ctx.fullText || '').trim();
 
-    if (!query) return missing(ctx, 'apk <app name|package name>');
+    if (!query) return missing(ctx, 'apk <app name|package>');
 
     let packageName = query.includes('.') ? query : '';
     let appTitle = query;
