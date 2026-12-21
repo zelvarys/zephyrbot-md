@@ -54,7 +54,7 @@ function createProviderCommand(
           return replies.reply(sock, msg, sender, replies.unavailable());
         }
 
-        await replies.reply(sock, msg, sender, answer.trim());
+        await replies.plainReply(sock, msg, sender, answer.trim());
       } catch (err) {
         console.error(`${name} command error:`, (err as Error).message);
         await replies.reply(sock, msg, sender, replies.unavailable());
