@@ -255,6 +255,8 @@ const spotifyCommand: CommandDefinition = {
 
     let title = page.success && page.data ? metaContent(page.data, 'og:title') : '';
     let details = page.success && page.data ? metaContent(page.data, 'og:description') : '';
+    let artist = page.success && page.data ? metaContent(page.data, 'music:musician_description') : '';
+    let duration = page.success && page.data ? Number(metaContent(page.data, 'music:duration')) : 0;
     let imageUrl = page.success && page.data ? metaContent(page.data, 'og:image') : '';
 
     if (!title) {
@@ -273,7 +275,18 @@ const spotifyCommand: CommandDefinition = {
     }
 
     const cover = await fetchPreviewImage(imageUrl);
-    const body = details ? `*${title}*\n\n${details}` : `*${title}*`;
+    const detailParts = details.split('·').map((part) => part.trim()).filter(Boolean);
+    const album = detailParts[1] || '';
+    const lines = [`*${title}*`];
+
+    if (artist) lines.push(`Artist: ${artist}`);
+    if (album) lines.push(`Album: ${album}`);
+    if (Number.isFinite(duration) && duration > 0) {
+      lines.push(`Duration: ${formatDuration(duration)}`);
+      lines.push(`Download size: ~${formatBytes(duration * 16000)}`);
+    }
+
+    const body = lines.join('\n');
 
     const token = confirmations.create(ctx.sender, ctx.userJid, {
       command: 'spotify',
