@@ -148,7 +148,6 @@ function antiToggle(
   };
 }
 
-const antigameCommand = antiToggle('antigame', 'Anti-game', 'antigame', 'Removes game commands from the group.');
 const antilinkCommand = antiToggle('antilink', 'Anti-link', 'antilink', 'Removes links sent by non-admin members.');
 const antispamCommand = antiToggle('antispam', 'Anti-spam', 'antispam', 'Removes repeated or flooding messages.');
 const antistickerCommand = antiToggle('antisticker', 'Anti-sticker', 'antisticker', 'Deletes stickers sent by non-admin members.');
@@ -174,12 +173,13 @@ const banwordCommand: CommandDefinition = {
     if (!action) return missing(ctx, BANWORD_USAGE);
 
     if (action === 'list') {
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
         [
           `*Banned words* (${words.length})`,
+          '',
           words.length ? words.map((word: string) => `• ${word}`).join('\n') : 'No banned words.'
         ].join('\n')
       );
@@ -384,7 +384,6 @@ const promoteCommand: CommandDefinition = {
 };
 
 module.exports = [
-  antigameCommand,
   antilinkCommand,
   antispamCommand,
   antistickerCommand,

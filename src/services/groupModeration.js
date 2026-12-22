@@ -1,14 +1,11 @@
-const config = require('../config');
 const groupSettings = require('../models/groupSettingsModel');
 const permissions = require('../core/permissions');
-const registry = require('../core/commandRegistry');
 const groupHelpers = require('../utils/groupHelpers');
 const { extractText } = require('../utils/messageHelpers');
 
 const LINK_RE = /(https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/)/i;
 
 const ANTI_FLAGS = [
-  'antigame',
   'antilink',
   'antispam',
   'antisticker'
@@ -30,18 +27,6 @@ function messageText(message) {
 
 function isSticker(message) {
   return Boolean(message?.stickerMessage);
-}
-
-function commandName(text) {
-  if (!text || !text.startsWith(config.prefix)) return null;
-  return text.slice(config.prefix.length).trim().split(/\s+/)[0].toLowerCase() || null;
-}
-
-function isGameCommand(text) {
-  const name = commandName(text);
-  if (!name) return false;
-  registry.loadAll();
-  return registry.get(name)?.category === 'Games';
 }
 
 function containsBannedWord(text, words) {
@@ -111,8 +96,6 @@ async function enforce(sock, msg, groupJid, userJid) {
     reason = 'sticker';
   } else if (settings.antilink && LINK_RE.test(text)) {
     reason = 'link';
-  } else if (settings.antigame && isGameCommand(text)) {
-    reason = 'game command';
   } else if (settings.antispam && isSpam(groupJid, userJid, text)) {
     reason = 'spam';
   }

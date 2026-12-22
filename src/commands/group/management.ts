@@ -60,7 +60,6 @@ const groupstatusCommand: CommandDefinition = {
   handler: async (ctx) => {
     const current = groupSettings.get(ctx.sender);
     const toggles: [string, boolean][] = [
-      ['antigame', current.antigame === true],
       ['antilink', current.antilink === true],
       ['antispam', current.antispam === true],
       ['antisticker', current.antisticker === true],

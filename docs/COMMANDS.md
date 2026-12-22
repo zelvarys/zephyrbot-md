@@ -10,7 +10,6 @@ Legend:
 
 ## Admin
 
-- [x] antigame
 - [x] antilink
 - [x] antispam
 - [x] antisticker
@@ -276,13 +275,13 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] ascii
 - [x] compress
 - [x] crypto
+- [x] translate
 - [x] decode
 - [x] tts
 - [x] clearchat
 - [x] element
 - [x] hash
 - [x] location
-- [x] password
 - [x] morse
-- [x] translate
+- [x] password
 - [x] qrcode
