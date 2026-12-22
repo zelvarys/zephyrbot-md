@@ -99,49 +99,40 @@ message. Owner details are available from `owner`.
 
 ## Document
 
-- [x] getfile
-- [x] ics
 - [x] chart
-- [x] collage
 - [x] xml
-- [x] zip
-- [x] comhtml
+- [x] comrust
 - [x] compy
-- [x] excel
-- [x] html
-- [x] html2img
-- [x] comcpp
 - [x] scan
-- [x] pdf
-- [x] table
+- [x] html2img
 - [x] vcf
-- [x] word
+- [x] getfile
+- [x] excel
+- [x] comcpp
 
-`word` creates `.docx` and `excel` creates `.xlsx`. `pdf`, `ics`, `vcf`, `zip`, `json`, `xml`, and `csv` generate
-files without third-party document libraries. `getfile`, `zip`, and `collage`
-download URLs; `collage` accepts up to four images. `chart`, `table`, and
-`html2img` render through `rsvg-convert`, falling back to an SVG document.
-`scan` uses the Gemini vision quota
-to extract text or QR content from a replied image.
+`compy`, `comcpp`, and `comrust` compile replied source files; `comrust` runs
+Rust through Wandbox and returns the build output as a text file. `chart` and
+`html2img` render images, while `xml`, `excel`, and `vcf` generate documents.
+`getfile` downloads URLs or replied media, and `scan` uses the Gemini vision
+quota to extract text or QR content from a replied image.
 
 ## Downloader
 
-- [x] capcut
-- [x] apk
+- [x] play
+- [x] gitclone
+- [x] yt
 - [x] spotify
 - [x] tiktok
 - [x] fb
 - [x] gdrive
-- [x] play
 - [x] pinterest
-- [x] yt
-- [x] ytinfo
-- [x] gitclone
+- [x] apk
+- [x] capcut
 
-`play`, `fb`, and `yt` are dedicated commands. `tiktok` and the
-other platform names each have their own command. `apk` downloads an Android
-app by name or package, and `spotify` downloads matching audio for a track
-link.
+`play` downloads a song by name or URL, `yt` previews video details with a
+download button, and `gitclone` fetches GitHub repository archives. `apk`
+downloads an Android app by name or package, and `spotify` downloads matching
+audio for a track link.
 
 ## Adventure
 
@@ -185,13 +176,11 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 ## Fun
 
 - [x] advice
-- [x] fact
-- [x] compliment
-- [x] roast
 - [x] slap
 - [x] proverb
+- [x] roast
 - [x] quote
-- [x] numberfact
+- [x] numfact
 - [x] truth
 
 ## Games

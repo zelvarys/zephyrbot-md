@@ -23,7 +23,7 @@ function formatProverb(entry: string): string {
   return `"${match[1].trim()}"\n\n— ${match[2].trim()}`;
 }
 
-type TextContent = 'proverbs' | 'compliments' | 'roasts' | 'truths';
+type TextContent = 'proverbs' | 'roasts' | 'truths';
 
 function localCommand(
   name: string,
@@ -76,39 +76,14 @@ const quoteCommand: CommandDefinition = {
   }
 };
 
-const factCommand: CommandDefinition = {
-  name: 'fact',
-  category: 'Fun',
-  description: 'Get a random fact',
-  order: 23,
-  handler: async (ctx) => {
-    const response = await getJson(
-      'https://uselessfacts.jsph.pl/api/v2/facts/random?language=en'
-    );
-    const fact = response.success ? (response.data as any)?.text : null;
-    if (!fact) return send(ctx, replies.unavailable());
-    return send(ctx, fact);
-  }
-};
-
 const proverbCommand = localCommand('proverb', 'Get a random proverb', 'proverbs', 24, formatProverb);
-const complimentCommand = localCommand(
-  'compliment',
-  'Compliment someone',
-  'compliments',
-  28,
-  (entry) => entry,
-  true
-);
 const roastCommand = localCommand('roast', 'Roast someone', 'roasts', 26, (entry) => entry, true);
 const truthCommand = localCommand('truth', 'Ask a truth question', 'truths', 27);
 
 module.exports = [
   adviceCommand,
   quoteCommand,
-  factCommand,
   proverbCommand,
-  complimentCommand,
   roastCommand,
   truthCommand
 ];
