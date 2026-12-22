@@ -5,7 +5,7 @@ const config = require('../config');
 
 const FAST_STALE_MS = 20 * 1000;
 const SLOW_STALE_MS = 2 * 60 * 1000;
-const SLOW_GAMES = ['riddle', 'wordScramble', 'anagram', 'wordle', 'wordchain', 'eye'];
+const SLOW_GAMES = ['riddle', 'wordScramble', 'wordle', 'wordchain'];
 
 function isSlowGame(type) {
   return SLOW_GAMES.includes(type);
@@ -42,10 +42,8 @@ function gameLabel(type) {
     riddle: 'riddle',
     flag: 'flag quiz',
     hangman: 'hangman',
-    anagram: 'anagram',
     wordle: 'wordle',
-    wordchain: 'word chain',
-    eye: 'eye test'
+    wordchain: 'word chain'
   };
   return labels[type] || type;
 }

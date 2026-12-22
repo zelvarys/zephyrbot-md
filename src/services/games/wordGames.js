@@ -6,92 +6,13 @@ const gameStatsModel = require('../../models/gameStatsModel');
 const { isWord } = require('../../utils/wordValidator');
 
 function activeGameMessage(chatJid) {
-  if (gameRules.canStartGame(chatJid, 'anagram')) return null;
+  if (gameRules.canStartGame(chatJid, 'wordle')) return null;
   const active = global.activeGames.get(chatJid);
   return `❌ A ${gameRules.gameLabel(active.type)} game is already active!`;
 }
 
 function recordParticipation(userJid) {
   if (userJid) userModel.recordParticipation(userJid);
-}
-
-function startAnagram(chatJid, bot, userJid) {
-  const blocked = activeGameMessage(chatJid);
-  if (blocked) return blocked;
-
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
-  const words = load('word_scramble');
-  const wordData = words[Math.floor(Math.random() * words.length)];
-  const now = Date.now();
-
-  global.activeGames.set(chatJid, {
-    type: 'anagram',
-    word: wordData.word,
-    scrambled: wordData.scrambled,
-    hint: wordData.hint,
-    attempts: 0,
-    maxAttempts: 3,
-    startTime: now,
-    lastActivity: now,
-    gameMessageId: null,
-    lastMessageId: null
-  });
-
-  recordParticipation(userJid);
-
-  return `*Unscramble:* ${wordData.scrambled}
-*Hint:* ${wordData.hint}
-
-• Reply with the word. You have 3 attempts.`;
-}
-
-function processAnagram(chatJid, userJid, rawGuess) {
-  const game = global.activeGames.get(chatJid);
-  if (!game || game.type !== 'anagram') return null;
-
-  gameRules.touchGame(game);
-  recordParticipation(userJid);
-
-  const guess = String(rawGuess).trim().toUpperCase();
-  const answer = String(game.word).toUpperCase();
-
-  if (guess === answer) {
-    global.activeGames.delete(chatJid);
-    userModel.addPoints(userJid, 30);
-    userModel.addWin(userJid);
-    gameStatsModel.increment('anagram', 30);
-
-    return {
-      result: `🎉 *CORRECT* +30 points!\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}anagram`,
-      won: true,
-      gameOver: true
-    };
-  }
-
-  game.attempts++;
-
-  if (game.attempts >= game.maxAttempts) {
-    global.activeGames.delete(chatJid);
-    return {
-      result: `❌ *Game Over!*\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}anagram`,
-      won: false,
-      gameOver: true
-    };
-  }
-
-  let hint = '❌ Wrong. Try again!\n';
-
-  if (game.attempts === 1) {
-    hint += `First letter: *${answer.charAt(0)}*\n`;
-  } else if (game.attempts === 2) {
-    hint += `Last letter: *${answer.charAt(answer.length - 1)}*\n`;
-  }
-
-  const remaining = game.maxAttempts - game.attempts;
-  hint += `${remaining} attempt${remaining > 1 ? 's' : ''} left.`;
-
-  return { result: hint, won: false, gameOver: false };
 }
 
 function scoreWordle(guess, answer) {
@@ -286,8 +207,6 @@ function processWordChain(chatJid, userJid, rawGuess) {
 }
 
 module.exports = {
-  startAnagram,
-  processAnagram,
   startWordle,
   processWordle,
   startWordChain,

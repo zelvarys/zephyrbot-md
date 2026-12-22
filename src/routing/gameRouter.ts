@@ -2,12 +2,11 @@ const gameRules = require('../utils/gameRules');
 const tictactoeEngine = require('../services/games/tictactoeEngine');
 const duoGames = require('../commands/gameCommands/duoGames');
 const wordGames = require('../services/games/wordGames');
-const eyeGame = require('../services/games/eyeGame');
 const reactions = require('../utils/messageReactions');
 const formatter = require('../utils/commandFormat');
 
-const REACTIVE_GAMES = ['trivia', 'riddle', 'wordScramble', 'flag', 'anagram', 'wordle', 'wordchain', 'eye'];
-const SLOW_GAMES = ['hangman', 'riddle', 'wordScramble', 'anagram', 'wordle', 'wordchain', 'eye'];
+const REACTIVE_GAMES = ['trivia', 'riddle', 'wordScramble', 'flag', 'wordle', 'wordchain'];
+const SLOW_GAMES = ['hangman', 'riddle', 'wordScramble', 'wordle', 'wordchain'];
 
 async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessageId) {
   if (/^[1-9]$/.test(text.trim())) {
@@ -71,15 +70,12 @@ function matchesShape(gameType, text) {
       return /^[A-Da-d1-4]$/.test(text);
     case 'riddle':
     case 'wordScramble':
-    case 'anagram':
     case 'flag':
       return text.length > 0 && text.length < 60;
     case 'wordle':
       return /^[A-Za-z]{5}$/.test(text);
     case 'wordchain':
       return /^[A-Za-z]{2,30}$/.test(text);
-    case 'eye':
-      return /^[1-5]\s*[, ]\s*[1-5]$/.test(text);
     default:
       return false;
   }
@@ -112,17 +108,11 @@ function processGameText(gameType, sender, userJid, text) {
     case 'hangman':
       return require('../services/games/hangmanEngine').processGuess(sender, userJid, text);
 
-    case 'anagram':
-      return wordGames.processAnagram(sender, userJid, text);
-
     case 'wordle':
       return wordGames.processWordle(sender, userJid, text);
 
     case 'wordchain':
       return wordGames.processWordChain(sender, userJid, text);
-
-    case 'eye':
-      return eyeGame.processEye(sender, userJid, text);
 
     default:
       return null;

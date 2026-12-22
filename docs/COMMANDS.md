@@ -184,8 +184,6 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 
 ## Games
 
-- [x] anagram
-- [x] eye
 - [x] hangman
 - [x] hint
 - [x] numguess
@@ -201,7 +199,7 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 - [x] scramble
 
 Every game is its own command. Solo games include `hangman`, `numguess`,
-`riddle`, `trivia`, `anagram`, `wordle`, `wordchain`, `flag`, and `scramble`.
+`riddle`, `trivia`, `wordle`, `wordchain`, `flag`, and `scramble`.
 `tictactoe`, `bombshell`, and `cluster` cover multiplayer and lobby games, and
 `hint` works with the active game.
 

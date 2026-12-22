@@ -2,7 +2,6 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const gameRules = require('../../utils/gameRules');
 const wordGames = require('../../services/games/wordGames');
-const eyeGame = require('../../services/games/eyeGame');
 const soloGames = require('../gameCommands/soloGames');
 const { load } = require('../../utils/contentLoader');
 const replies = require('../../utils/replyHelpers');
@@ -16,24 +15,6 @@ async function startGame(
   gameRules.attachGameMessageId(ctx.sender, sent);
   return sent;
 }
-
-const anagramCommand: CommandDefinition = {
-  name: 'anagram',
-  category: 'Games',
-  description: 'Start an anagram word game',
-  usage: 'anagram',
-  order: 10,
-  handler: (ctx) => startGame(ctx, wordGames.startAnagram)
-};
-
-const eyeCommand: CommandDefinition = {
-  name: 'eye',
-  category: 'Games',
-  description: 'Play an odd-emoji eye test',
-  usage: 'eye',
-  order: 11,
-  handler: (ctx) => startGame(ctx, eyeGame.startEye)
-};
 
 const wordchainCommand: CommandDefinition = {
   name: 'wordchain',
@@ -66,16 +47,8 @@ function hintFor(game: any): string {
       return `Hint: position ${position + 1} is *${game.word[position].toUpperCase()}*.`;
     }
 
-    case 'anagram':
-      return `Hint: the word starts with *${String(game.word).charAt(0).toUpperCase()}*.`;
-
     case 'wordchain':
       return `Hint: your next word must start with *${String(game.lastWord).slice(-1).toUpperCase()}*.`;
-
-    case 'eye':
-      game.hints = (game.hints || 0) + 1;
-      if (game.hints === 1) return `Hint: the odd emoji is in row *${game.oddRow}*.`;
-      return `Hint: the odd emoji is in column *${game.oddCol}*.`;
 
     case 'wordScramble':
       return `Hint: ${game.hint || 'look at the first letter.'}`;
@@ -201,8 +174,6 @@ const flagCommand: CommandDefinition = {
 };
 
 module.exports = [
-  anagramCommand,
-  eyeCommand,
   wordchainCommand,
   wordleCommand,
   hintCommand,
