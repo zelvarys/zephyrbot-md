@@ -342,10 +342,7 @@ const reactCommand: CommandDefinition = {
 
     if (!emoji) return missing(ctx, 'react <emoji> (reply to a message)');
 
-    const reaction = reactions.normalizeReaction(emoji);
-    if (!reaction) {
-      return failed(ctx, `Use only: ${reactions.ALLOWED_REACTIONS.join(' ')}`);
-    }
+    const reaction = emoji;
 
     const info = groupHelpers.contextInfo(ctx.msg);
     const key = info?.stanzaId
