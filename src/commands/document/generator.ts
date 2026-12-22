@@ -473,6 +473,70 @@ const html2imgCommand: CommandDefinition = {
   }
 };
 
+
+const WANDBOX_API = 'https://wandbox.org/api';
+let rustCompilerPromise: Promise<string> | null = null;
+
+async function getRustCompiler(): Promise<string> {
+  if (!rustCompilerPromise) {
+    rustCompilerPromise = axios
+      .get(`${WANDBOX_API}/list.json`, { timeout: 20000 })
+      .then((response) => {
+        const list = Array.isArray(response.data) ? response.data : [];
+        const compilers = list
+          .filter((entry: any) => entry?.name && String(entry?.language || '').toLowerCase() === 'rust')
+          .sort((a: any, b: any) =>
+            String(b.version || b.name).localeCompare(String(a.version || a.name), undefined, { numeric: true })
+          );
+
+        if (compilers.length === 0) throw new Error('No Rust compiler is available.');
+        return String(compilers[0].name);
+      })
+      .catch((err) => {
+        rustCompilerPromise = null;
+        throw err;
+      });
+  }
+
+  return rustCompilerPromise;
+}
+
+async function compileRustSource(source: string): Promise<{ compiler: string; output: string; warnings: string; error: string }> {
+  const compiler = await getRustCompiler();
+  const response = await axios.post(
+    `${WANDBOX_API}/compile.json`,
+    {
+      compiler,
+      code: source,
+      stdin: '',
+      'compiler-option-raw': '',
+      'runtime-option-raw': ''
+    },
+    {
+      timeout: 60000,
+      maxContentLength: 5 * 1024 * 1024,
+      headers: { 'Content-Type': 'application/json' }
+    }
+  );
+
+  const result = response.data || {};
+  const status = String(result.status ?? '1');
+  const compilerMessage = String(result.compiler_error || result.compiler_message || '').trim();
+  const programOutput = String(result.program_output || '');
+  const programError = String(result.program_error || '').trim();
+
+  if (status !== '0') {
+    throw new Error(compilerMessage || programError || programOutput.trim() || `Rust exited with status ${status}.`);
+  }
+
+  return {
+    compiler,
+    output: programOutput,
+    warnings: compilerMessage,
+    error: programError
+  };
+}
+
 const comcppCommand: CommandDefinition = {
   name: 'comcpp',
   category: 'Document',
@@ -492,6 +556,52 @@ const comcppCommand: CommandDefinition = {
         );
       }
     });
+  }
+};
+
+
+const comrustCommand: CommandDefinition = {
+  name: 'comrust',
+  category: 'Document',
+  description: 'Compile and run Rust files',
+  usage: 'comrust (reply a Rust file)',
+  handler: async (ctx) => {
+    const input = await readQuotedDocument(
+      ctx,
+      ['rs'],
+      'comrust (reply a Rust file)',
+      'a Rust (.rs) file'
+    );
+    if (input.error) return input.error;
+
+    if (input.media.buffer.length > 512 * 1024) {
+      return failed(ctx, 'That Rust file is too large.');
+    }
+
+    try {
+      const result = await compileRustSource(input.text);
+      const lines = [`Compiler: ${result.compiler}`];
+
+      if (result.warnings) lines.push('', 'Warnings:', result.warnings);
+      if (result.output.trim()) lines.push('', 'Output:', result.output.trimEnd());
+      if (result.error) lines.push('', 'Stderr:', result.error);
+      if (!result.output.trim() && !result.warnings && !result.error) {
+        lines.push('', 'Compilation succeeded with no output.');
+      }
+
+      return sendDocument(ctx, Buffer.from(`${lines.join('\n')}\n`), 'rust-output.txt', 'txt');
+    } catch (err) {
+      const details = String((err as any)?.message || '')
+        .replaceAll(os.tmpdir(), '')
+        .trim()
+        .slice(-2500);
+      return replies.plainReply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `✗ Compilation failed.${details ? `\n\n${details}` : ''}`
+      );
+    }
   }
 };
 
@@ -576,6 +686,7 @@ module.exports = [
   excelCommand,
   html2imgCommand,
   comcppCommand,
+  comrustCommand,
   scanCommand,
   vcfCommand
 ];
