@@ -59,9 +59,44 @@ daily AI quota as the other AI commands.
 - [x] autoreact
 - [x] cdx
 - [x] sudo
-- [x] pair
 - [x] react
 - [x] cmdreact
+- [x] pair
+- [x] allgroups
+- [x] groups
+- [x] alwaysonline
+- [x] autoread
+- [x] autorecording
+- [x] autotyping
+- [x] ban
+- [x] banlist
+- [x] broadcast
+- [x] callink
+- [x] exit
+- [x] chatbotdm
+- [x] setpp
+- [x] delpp
+- [x] del
+- [x] getprivacy
+- [x] metasecure
+- [x] mode
+- [x] p-status
+- [x] permit
+- [x] unban
+- [x] poststory
+- [x] restart
+- [x] select
+- [x] autostatus
+- [x] ownerstatus
+- [x] shell
+- [x] shutdown
+- [x] stats
+- [x] update
+
+Owner toggles are persisted in `data/bot_settings.json`. `update` runs
+`git pull --ff-only`, and `shell` runs the provided command on the host.
+`poststory` requires a replied media message. `del` deletes a replied bot
+message. Owner details are available from `owner`.
 
 ## Document
 
@@ -228,44 +263,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] snow
 - [x] dramatic
 - [x] matrix
-
-## Owner
-
-- [x] allgroups
-- [x] groups
-- [x] alwaysonline
-- [x] autoread
-- [x] autorecording
-- [x] autostatus
-- [x] autotyping
-- [x] ban
-- [x] banlist
-- [x] broadcast
-- [x] callink
-- [x] chatbotdm
-- [x] delpp
-- [x] del
-- [x] exit
-- [x] getprivacy
-- [x] metasecure
-- [x] mode
-- [x] ownerstatus
-- [x] p-status
-- [x] permit
-- [x] poststory
-- [x] restart
-- [x] select
-- [x] setpp
-- [x] shell
-- [x] shutdown
-- [x] stats
-- [x] unban
-- [x] update
-
-Owner toggles are persisted in `data/bot_settings.json`. `update` runs
-`git pull --ff-only`, and `shell` runs the provided command on the host.
-`poststory` requires a replied media message. `del` deletes a replied bot
-message. Owner details are available from `owner`.
 
 ## Search
 
