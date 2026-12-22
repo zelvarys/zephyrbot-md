@@ -60,19 +60,8 @@ daily AI quota as the other AI commands.
 - [x] cdx
 - [x] sudo
 - [x] pair
-- [x] delcmd
-- [x] delvar
 - [x] react
-- [x] reload
 - [x] cmdreact
-- [x] fancy
-- [x] getvar
-- [x] listvar
-- [x] listcmd
-
-Existing custom commands can be listed with `/listcmd` and removed with
-`/delcmd`. Variables can be inspected with `/getvar`, `/listvar`, and
-`/delvar`.
 
 ## Document
 

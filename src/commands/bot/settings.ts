@@ -179,14 +179,14 @@ const sudoCommand: CommandDefinition = {
 
     if (action === 'list') {
       if (sudoUsers.length === 0) {
-        return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no sudo users.');
+        return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, 'There are no sudo users.');
       }
 
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `*Sudo users*\n${sudoUsers.map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`).join('\n')}`
+        `*Sudo users*\n\n${sudoUsers.map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`).join('\n')}`
       );
     }
 
@@ -219,128 +219,16 @@ const sudoCommand: CommandDefinition = {
   }
 };
 
-const delcmdCommand: CommandDefinition = {
-  name: 'delcmd',
-  category: 'Bot',
-  description: 'Delete a custom command',
-  usage: 'delcmd <name>',
-  ownerOnly: true,
-  order: 5,
-  handler: async (ctx) => {
-    const name = (ctx.args[0] || '').toLowerCase();
-
-    if (!name) return missing(ctx, 'delcmd <name>');
-
-    const removed = botState.deleteCustomCommand(name);
-
-    if (!removed) return failed(ctx, 'That custom command does not exist.');
-
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Deleted custom command *${name}*.`);
-  }
-};
-
-const delvarCommand: CommandDefinition = {
-  name: 'delvar',
-  category: 'Bot',
-  description: 'Delete a stored variable',
-  usage: 'delvar <name>',
-  ownerOnly: true,
-  order: 6,
-  handler: async (ctx) => {
-    const name = ctx.args[0];
-
-    if (!name) return missing(ctx, 'delvar <name>');
-
-    const removed = botState.deleteVar(name);
-
-    if (!removed) return failed(ctx, 'That variable is not set.');
-
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `✓ Deleted variable *${name}*.`);
-  }
-};
-
-const getvarCommand: CommandDefinition = {
-  name: 'getvar',
-  category: 'Bot',
-  description: 'Read a stored variable',
-  usage: 'getvar <name>',
-  ownerOnly: true,
-  order: 7,
-  handler: async (ctx) => {
-    const name = ctx.args[0];
-
-    if (!name) return missing(ctx, 'getvar <name>');
-
-    const value = botState.getVar(name);
-
-    if (value === null) return failed(ctx, 'That variable is not set.');
-
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `*${name}*\n${value}`);
-  }
-};
-
-const listvarCommand: CommandDefinition = {
-  name: 'listvar',
-  category: 'Bot',
-  description: 'List stored variables',
-  usage: 'listvar',
-  ownerOnly: true,
-  order: 8,
-  handler: async (ctx) => {
-    const vars = botState.listVars();
-    const names = Object.keys(vars);
-
-    if (names.length === 0) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no stored variables.');
-    }
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `*Variables* (${names.length})\n${names.map((name) => `• ${name}`).join('\n')}`
-    );
-  }
-};
-
-const listcmdCommand: CommandDefinition = {
-  name: 'listcmd',
-  category: 'Bot',
-  description: 'List custom commands',
-  usage: 'listcmd',
-  order: 9,
-  handler: async (ctx) => {
-    const custom = botState.listCustomCommands();
-    const names = Object.keys(custom).sort();
-
-    if (names.length === 0) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `There are no custom commands.\nUse ${config.prefix}menu to see built-in commands.`
-      );
-    }
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `*Custom commands* (${names.length})\n${names.map((name) => `• ${config.prefix}${name}`).join('\n')}`
-    );
-  }
-};
-
 const reactCommand: CommandDefinition = {
   name: 'react',
   category: 'Bot',
   description: 'React to a replied message',
-  usage: 'react <emoji> (reply to a message)',
+  usage: 'react <emoji> (reply)',
   order: 10,
   handler: async (ctx) => {
     const emoji = (ctx.fullText || '').trim();
 
-    if (!emoji) return missing(ctx, 'react <emoji> (reply to a message)');
+    if (!emoji) return missing(ctx, 'react <emoji> (reply)');
 
     const reaction = emoji;
 
@@ -358,31 +246,6 @@ const reactCommand: CommandDefinition = {
       await ctx.sock.sendMessage(ctx.sender, { react: { text: reaction, key } });
     } catch (err) {
       return failed(ctx, 'I could not react to that message.');
-    }
-  }
-};
-
-const reloadCommand: CommandDefinition = {
-  name: 'reload',
-  category: 'Bot',
-  description: 'Reload command modules',
-  usage: 'reload',
-  ownerOnly: true,
-  order: 11,
-  handler: async (ctx) => {
-    try {
-      registry.reload();
-      const problems = registry.getProblems();
-
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `✓ Reloaded ${registry.getCommandNames().length} commands.` +
-          (problems.length ? `\n! ${problems.length} problem(s) detected.` : '')
-      );
-    } catch (err) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
   }
 };
@@ -419,59 +282,13 @@ const cmdreactCommand: CommandDefinition = {
   }
 };
 
-const FANCY_UPPER = 0x1d400;
-const FANCY_LOWER = 0x1d41a;
-const FANCY_DIGIT = 0x1d7ce;
-
-function toFancy(text: string): string {
-  const output: string[] = [];
-
-  for (const character of Array.from(text)) {
-    const code = character.codePointAt(0)!;
-
-    if (code >= 65 && code <= 90) {
-      output.push(String.fromCodePoint(FANCY_UPPER + (code - 65)));
-    } else if (code >= 97 && code <= 122) {
-      output.push(String.fromCodePoint(FANCY_LOWER + (code - 97)));
-    } else if (code >= 48 && code <= 57) {
-      output.push(String.fromCodePoint(FANCY_DIGIT + (code - 48)));
-    } else {
-      output.push(character);
-    }
-  }
-
-  return output.join('');
-}
-
-const fancyCommand: CommandDefinition = {
-  name: 'fancy',
-  category: 'Bot',
-  description: 'Convert text to fancy Unicode letters',
-  usage: 'fancy <text>',
-  order: 14,
-  handler: async (ctx) => {
-    const text = (ctx.fullText || '').trim();
-
-    if (!text) return missing(ctx, 'fancy <text>');
-
-    return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, toFancy(text));
-  }
-};
-
 module.exports = [
   anticallCommand,
   autoreactCommand,
   cdxCommand,
   sudoCommand,
-  delcmdCommand,
-  delvarCommand,
-  getvarCommand,
-  listvarCommand,
-  listcmdCommand,
   reactCommand,
-  reloadCommand,
-  cmdreactCommand,
-  fancyCommand
+  cmdreactCommand
 ];
 
 export {};
