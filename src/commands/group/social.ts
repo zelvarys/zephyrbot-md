@@ -187,7 +187,7 @@ const pinCommand: CommandDefinition = {
   name: 'pin',
   category: 'Admin',
   description: 'Pin the replied message',
-  usage: 'pin <24h|7d|always> (reply to a message)',
+  usage: 'pin <24h|7d|always>',
   adminOnly: true,
   botAdmin: true,
   groupOnly: true,
@@ -202,7 +202,7 @@ const pinCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.missingInput('pin <24h|7d|always> (reply to a message)', config.prefix, {
+        replies.missingInput('pin <24h|7d|always>', config.prefix, {
           body: 'Choose 24h, 7d, or always, then reply to the message you want to pin.'
         })
       );
