@@ -169,15 +169,15 @@ async function sendResult(ctx: CommandContext, result: any, fallbackTitle: strin
   );
 }
 
-const yturldCommand: CommandDefinition = {
-  name: 'yturld',
+const ytinfoCommand: CommandDefinition = {
+  name: 'ytinfo',
   category: 'Downloader',
   description: 'Show details for a YouTube video.',
-  usage: 'yturld <url>',
+  usage: 'ytinfo <url>',
   order: 11,
   handler: async (ctx) => {
-    const url = readUrl(ctx, 'yturld <url>');
-    if (!url) return missing(ctx, 'yturld <url>');
+    const url = readUrl(ctx, 'ytinfo <url>');
+    if (!url) return missing(ctx, 'ytinfo <url>');
 
     const info = await ytdlp.getInfo(url);
 
@@ -235,8 +235,6 @@ function genericCommand(
     }
   };
 }
-
-const threadsCommand = genericCommand('threads', 'Download Threads posts and videos', 15);
 
 const pinterestCommand: CommandDefinition = {
   name: 'pinterest',
@@ -748,9 +746,8 @@ const ytCommand: CommandDefinition = {
 };
 
 module.exports = [
-  yturldCommand,
+  ytinfoCommand,
   pinterestCommand,
-  threadsCommand,
   capcutCommand,
   gdriveCommand,
   spotifyCommand,

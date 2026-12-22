@@ -129,16 +129,15 @@ to extract text or QR content from a replied image.
 
 - [x] capcut
 - [x] apk
-- [x] gdrive
-- [x] gitclone
-- [x] pinterest
-- [x] play
 - [x] spotify
-- [x] fb
-- [x] threads
 - [x] tiktok
+- [x] fb
+- [x] gdrive
+- [x] play
+- [x] pinterest
 - [x] yt
-- [x] yturld
+- [x] ytinfo
+- [x] gitclone
 
 `play`, `fb`, and `yt` are dedicated commands. `tiktok` and the
 other platform names each have their own command. `apk` downloads an Android
