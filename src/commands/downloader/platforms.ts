@@ -689,47 +689,8 @@ const ytCommand: CommandDefinition = {
     const url = readUrl(ctx, 'yt <url>');
     if (!url) return missing(ctx, 'yt <url>');
 
-    try {
-      const info = await ytdlp.getInfo(url);
-
-      if (!info) {
-        return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
-      }
-
-      const title = String(info.title || 'Video').trim();
-      const channel = String(info.uploader || info.channel || '').trim();
-      const duration = Number(info.duration);
-      const size = resolveDownloadSize(info);
-      const body = [
-        `*${title}*`,
-        '',
-        `*Channel:* ${channel || 'N/A'}`,
-        `*Duration:* ${formatDuration(duration)}`,
-        ...(size > 0 ? [`*Download size:* ~${formatBytes(size)}`] : [])
-      ].join('\n');
-      const thumb = await fetchThumbnail(info.thumbnail);
-      const webpageUrl = String(info.webpage_url || '').trim();
-      const downloadTarget = /^https?:\/\//i.test(webpageUrl) ? webpageUrl : url;
-
-      const token = confirmations.create(ctx.sender, ctx.userJid, {
-        command: 'yt',
-        onConfirm: async ({ sock, msg, sender }: any) => {
-          const result = await ytdlp.downloadVideo(downloadTarget);
-          return sendResult({ sock, msg, sender } as any, result, title);
-        }
-      });
-
-      return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
-        body,
-        footer: 'Download this video?',
-        confirmText: 'Download',
-        cancelText: null,
-        header: thumb ? { image: thumb } : undefined,
-        token
-      });
-    } catch (err) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
-    }
+    const result = await ytdlp.downloadVideo(url);
+    return sendResult(ctx, result, '');
   }
 };
 

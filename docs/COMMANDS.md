@@ -110,9 +110,8 @@ message. Owner details are available from `owner`.
 - [x] excel
 - [x] comcpp
 
-`compy`, `comcpp`, and `comrust` compile replied source files; `comrust` runs
-Rust through Wandbox and returns the build output as a text file. `chart` and
-`html2img` render images, while `xml`, `excel`, and `vcf` generate documents.
+`compy`, `comcpp`, and `comrust` compile replied source files into `.pyc` or
+`.out` binaries. `chart` and `html2img` render images, while `xml`, `excel`, and `vcf` generate documents.
 `getfile` downloads URLs or replied media, and `scan` uses the Gemini vision
 quota to extract text or QR content from a replied image.
 
@@ -129,8 +128,8 @@ quota to extract text or QR content from a replied image.
 - [x] apk
 - [x] capcut
 
-`play` downloads a song by name or URL, `yt` previews video details with a
-download button, and `gitclone` fetches GitHub repository archives. `apk`
+`play` downloads a song by name or URL, `yt` downloads YouTube videos, and
+`gitclone` fetches GitHub repository archives. `apk`
 downloads an Android app by name or package, and `spotify` downloads matching
 audio for a track link.
 
