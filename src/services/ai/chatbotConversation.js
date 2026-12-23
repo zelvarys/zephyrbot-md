@@ -1,4 +1,4 @@
-const geminiClient = require('./geminiClient');
+const aiClient = require('./aiClient');
 const config = require('../../config');
 const userModel = require('../../models/userModel');
 const botState = require('../../models/botStateModel');
@@ -90,17 +90,21 @@ function isUsableReply(text) {
   return true;
 }
 
-async function generateResponse(text, userJid, chatJid) {
+async function generateResponse(text, userJid, chatJid, image = null) {
   try {
     const senderName = userModel.getDisplayName(userJid) || userJid.split('@')[0];
     const mood = botState.getMood(chatJid);
+    const cleanText = typeof text === 'string' ? text.trim() : '';
+    const historyText = cleanText || (image ? '[image]' : '');
 
-    appendMessage(chatJid, 'user', senderName, text);
+    appendMessage(chatJid, 'user', senderName, historyText);
 
     const context = buildContext(chatJid);
     const persona = moodPrompts.getPersona(mood);
 
-    const instruction = `Reply to ${senderName}. 2 sentences max. No name prefix. No filler.`;
+    const instruction = image
+      ? `Reply to ${senderName} about the attached image. 2 sentences max. No name prefix. No filler.`
+      : `Reply to ${senderName}. 2 sentences max. No name prefix. No filler.`;
 
     const prompt = context
       ? `${persona}
@@ -110,11 +114,18 @@ ${context}
 ${instruction}`
       : `${persona}
 
-${senderName}: ${text}
+${senderName}: ${historyText}
 
 ${instruction}`;
 
-    const response = await geminiClient.generateChatbotText(prompt);
+    const response = image
+      ? await aiClient.generateImageText(
+        image.buffer,
+        image.mimetype || 'image/jpeg',
+        prompt,
+        { temperature: 0.8 }
+      )
+      : await aiClient.generateChatbotText(prompt);
 
     if (!response || response.startsWith('❌') || response.startsWith('⚠️')) {
       return SERVICE_UNAVAILABLE;

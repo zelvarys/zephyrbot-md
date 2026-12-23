@@ -1,6 +1,6 @@
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const pino = require('pino');
-const { getQuotedMessage } = require('../../utils/messageHelpers');
+const { getQuotedMessage, unwrapMessage } = require('../../utils/messageHelpers');
 const { getContextInfo } = require('../../utils/targetHelpers');
 
 function getMediaType(message: any): string | null {
@@ -53,6 +53,66 @@ async function downloadQuotedMedia(sock: any, msg: any): Promise<any> {
   return { buffer, quoted, type, caption: getCaption(quoted), contextInfo };
 }
 
+async function downloadDirectMedia(sock: any, msg: any): Promise<any> {
+  const message = unwrapMessage(msg?.message);
+  if (!message) return null;
+
+  const type = getMediaType(message);
+  if (!type) return null;
+
+  const buffer = await downloadMediaMessage(
+    {
+      key: msg.key,
+      message
+    },
+    'buffer',
+    {},
+    {
+      logger: pino({ level: 'silent' }),
+      reuploadRequest: sock.updateMediaMessage
+    }
+  );
+
+  if (!buffer || !buffer.length) return null;
+
+  return { buffer, quoted: message, type, caption: getCaption(message), contextInfo: null };
+}
+
+function hasImageMessage(msg: any): boolean {
+  const direct = unwrapMessage(msg?.message);
+  if (direct?.imageMessage) return true;
+  return Boolean(getQuotedMessage(msg)?.imageMessage);
+}
+
+const MAX_CHATBOT_IMAGE_BYTES = 10 * 1024 * 1024;
+
+async function downloadChatbotImage(sock: any, msg: any): Promise<any> {
+  try {
+    const direct = unwrapMessage(msg?.message);
+    const media = direct?.imageMessage
+      ? await downloadDirectMedia(sock, msg)
+      : getQuotedMessage(msg)?.imageMessage
+        ? await downloadQuotedMedia(sock, msg)
+        : null;
+
+    if (!media || media.type !== 'image' || !media.buffer?.length) return null;
+
+    if (media.buffer.length > MAX_CHATBOT_IMAGE_BYTES) {
+      console.error('Chatbot image skipped: file exceeds the 10 MB limit.');
+      return null;
+    }
+
+    const mimeType =
+      media.quoted?.imageMessage?.mimetype ||
+      'image/jpeg';
+
+    return { ...media, mimetype: mimeType };
+  } catch (err) {
+    console.error('Chatbot image download error:', (err as Error).message);
+    return null;
+  }
+}
+
 function extensionForMedia(media: any): string {
   const quoted = media?.quoted || {};
   const mime =
@@ -87,6 +147,6 @@ function extensionForMedia(media: any): string {
   return 'bin';
 }
 
-module.exports = { getMediaType, getCaption, downloadQuotedMedia, extensionForMedia };
+module.exports = { getMediaType, getCaption, downloadQuotedMedia, downloadDirectMedia, hasImageMessage, downloadChatbotImage, extensionForMedia };
 
 export {};
