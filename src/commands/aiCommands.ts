@@ -1,5 +1,5 @@
 const config = require('../config');
-const geminiClient = require('../services/ai/geminiClient');
+const aiClient = require('../services/ai/aiClient');
 const translationEngine = require('../services/ai/translationEngine');
 const ttsEngine = require('../services/media/textToSpeechEngine');
 const botState = require('../models/botStateModel');
@@ -110,7 +110,7 @@ async function summary(sock, msg, sender, userJid, args) {
   const conversation = messages.map((m) => `${m.sender}: ${m.text}`).join('\n');
 
   try {
-    const summaryText = await geminiClient.generateText(
+    const summaryText = await aiClient.generateText(
       `Summarize this chat conversation in 4-10 sentences. Go straight to the points, no introduction or greeting:\n\n${conversation}`
     );
 

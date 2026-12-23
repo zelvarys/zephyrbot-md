@@ -25,10 +25,16 @@ const geminiApiKeys = [
   process.env.GEMINI_API_KEY_3,
   process.env.GEMINI_API_KEY_4,
   process.env.GEMINI_API_KEY_5
-].filter((key) => key && key !== 'your_gemini_api_key');
+]
+  .map((key) => (key || '').trim())
+  .filter((key) => key && key !== 'your_gemini_api_key');
 
-if (geminiApiKeys.length === 0) {
-  console.error('✗ No valid Gemini API keys found. At least one is required.');
+const sandbaseApiKey = (process.env.SANDBASE_API_KEY || '').trim();
+const sandbaseModel = (process.env.SANDBASE_MODEL || '').trim() || 'deepseek/deepseek-v4.1-flash-1214:free';
+const sandbaseBaseUrl = 'https://api.sandbase.ai/v1';
+
+if (!sandbaseApiKey && geminiApiKeys.length === 0) {
+  console.error('✗ No AI provider configured. Set SANDBASE_API_KEY or at least one Gemini API key.');
   process.exit(1);
 }
 
@@ -47,6 +53,9 @@ module.exports = {
   botVersion: process.env.BOT_VERSION,
   botRepositoryUrl: process.env.BOT_REPOSITORY_URL,
   prefix: process.env.BOT_PREFIX,
+  sandbaseApiKey,
+  sandbaseModel,
+  sandbaseBaseUrl,
   geminiApiKeys,
   dailyAiLimit
 };

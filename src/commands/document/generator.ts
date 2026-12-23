@@ -11,7 +11,7 @@ const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const { downloadQuotedMedia, extensionForMedia } = require('../../services/media/downloadHelpers');
 const documents = require('../../services/documents/documentBuilder');
-const geminiClient = require('../../services/ai/geminiClient');
+const aiClient = require('../../services/ai/aiClient');
 const aiUsage = require('../../services/ai/aiUsage');
 
 const execFilePromise = util.promisify(execFile);
@@ -555,7 +555,7 @@ const scanCommand: CommandDefinition = {
     }
 
     try {
-      const text = await geminiClient.generateImageText(
+      const text = await aiClient.generateImageText(
         media.buffer,
         media.quoted?.imageMessage?.mimetype || 'image/jpeg',
         'Extract all visible text from this image. If it contains a QR code or barcode, decode its content. Return only the extracted text or decoded content. If nothing is readable, say "No readable content detected."'

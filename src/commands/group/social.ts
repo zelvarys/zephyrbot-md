@@ -6,7 +6,7 @@ const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { convertToMp3 } = require('../../services/media/mediaProcessing');
-const geminiClient = require('../../services/ai/geminiClient');
+const aiClient = require('../../services/ai/aiClient');
 const aiUsage = require('../../services/ai/aiUsage');
 
 function missing(ctx: CommandContext, usage: string, options: any = {}) {
@@ -508,7 +508,7 @@ const transcribeCommand: CommandDefinition = {
         );
       }
 
-      const text = await geminiClient.generateAudioText(
+      const text = await aiClient.generateAudioText(
         buffer,
         mimeType,
         'Transcribe the speech in this audio. Return only the transcript, without commentary. If there is no speech, say "No speech detected."'

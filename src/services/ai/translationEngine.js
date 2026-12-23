@@ -1,5 +1,5 @@
 const axios = require('axios');
-const geminiClient = require('./geminiClient');
+const aiClient = require('./aiClient');
 
 const SERVICE_UNAVAILABLE = 'AI service is currently unavailable. Please try again in a few moments.';
 
@@ -64,7 +64,7 @@ async function translateToEnglish(text, userId) {
 "${trimmed}"`;
 
   try {
-    const result = await geminiClient.generateText(prompt, {
+    const result = await aiClient.generateText(prompt, {
       temperature: 0.1,
       maxOutputTokens: 500
     });

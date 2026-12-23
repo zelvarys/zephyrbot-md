@@ -1,4 +1,4 @@
-const geminiClient = require('./geminiClient');
+const aiClient = require('./aiClient');
 
 // Provider commands are personas over the existing Gemini client. This keeps
 // one credential set and one rotation path while still giving each command a
@@ -40,7 +40,7 @@ User: ${input}
 
 Answer the user directly. No greeting, no preamble.`;
 
-  return geminiClient.generateText(prompt, { temperature: entry.temperature });
+  return aiClient.generateText(prompt, { temperature: entry.temperature });
 }
 
 module.exports = { generate, PROVIDERS };
