@@ -145,6 +145,21 @@ The menu command reads the registry and renders the configured menu layout:
 
 Storage is calculated with `fs.statfsSync`. Uptime comes from the bot instance.
 
+## AI services
+
+`src/services/ai/aiClient.js` is the shared entry point for AI requests.
+`src/services/ai/sandbaseClient.js` calls the OpenAI-compatible Sandbase API
+using `SANDBASE_API_KEY` and `SANDBASE_MODEL` for text, chatbot, and vision
+requests (images are sent as base64 data URIs). If Sandbase fails or returns an
+empty response, `aiClient` falls back to `src/services/ai/geminiClient.js`
+when Gemini keys are configured. Audio transcription always uses Gemini.
+
+`src/routing/chatbotRouter.ts` downloads direct image messages or quoted image
+replies with `downloadChatbotImage` from the media download helpers and passes
+the image to `chatbotConversation.generateResponse`, which sends it through the
+vision path. Group images only trigger the chatbot when the bot is tagged or
+replied to; direct messages follow the `chatbotdm` toggle.
+
 ## Reply and fallback style
 
 `src/utils/replyHelpers.js` centralizes user-facing failure text. Rules:

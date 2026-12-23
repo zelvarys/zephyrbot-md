@@ -48,9 +48,16 @@ admin commands. The bot must be a group admin for actions that change the group.
 - [x] mood
 - [x] deepseek
 - [x] claude
+- [x] chatbot
 
-Implemented as personas over the shared Gemini client. They draw from the same
-daily AI quota as the other AI commands.
+All text and vision AI features use Sandbase's DeepSeek model by default, with
+Gemini as an optional fallback when configured. `/codex`, `/deepseek`, and
+`/claude` are personas over the shared AI client; `/mood` sets the group chatbot
+tone; `/chatbot` toggles automatic replies. The chatbot can read images sent
+directly or quoted in a reply, using captions as prompts or describing bare
+images. Audio transcription remains on Gemini because the Sandbase model does
+not support audio. Text, vision, and image-chatbot requests consume the shared
+daily AI quota where applicable.
 
 ## Bot
 
@@ -112,8 +119,8 @@ message. Owner details are available from `owner`.
 
 `compy`, `comcpp`, and `comrust` compile replied source files into `.pyc` or
 `.out` binaries. `chart` and `html2img` render images, while `xml`, `excel`, and `vcf` generate documents.
-`getfile` downloads URLs or replied media, and `scan` uses the Gemini vision
-quota to extract text or QR content from a replied image.
+`getfile` downloads URLs or replied media, and `scan` uses the shared AI vision
+path to extract text or QR content from a replied image.
 
 ## Downloader
 
@@ -225,16 +232,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] vcfgen
 - [x] vv
 - [x] vvp
-
-## Media
-
-- [x] attp
-- [x] meme
-- [x] tts
-- [x] togif
-- [x] tomp3
-- [x] toimg
-- [x] tojpeg
 
 ## Media Editor
 

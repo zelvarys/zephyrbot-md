@@ -12,7 +12,7 @@ full planned menu, and for renaming it to ZephyrBot.
 - Phase 3: complete.
 - Phase 4: complete.
 - Phase 5: complete.
-- Command coverage: 218 commands registered.
+- Command coverage: 185 commands registered across 12 active categories.
 
 ## Goals
 
@@ -29,7 +29,7 @@ full planned menu, and for renaming it to ZephyrBot.
 | --- | --- |
 | Delivery | Phased, foundation first |
 | Feature depth | Functional core; API/key-dependent commands fail gracefully |
-| AI providers | `/codex`, `/deepseek`, `/claude` route through Gemini |
+| AI providers | Sandbase DeepSeek V4.1 Flash handles text/vision; Gemini is optional fallback and required for audio transcription |
 | Bot name | `BOT_NAME=ZephyrBot`, menu title `ZephyrBot MD`, prefix `/` |
 | Language | TypeScript + JavaScript |
 | Menu | Exact planned layout with dynamic values |
@@ -39,7 +39,7 @@ full planned menu, and for renaming it to ZephyrBot.
 
 ## Current state
 
-- 218 registered commands across 13 menu categories.
+- 185 registered commands across 12 active menu categories.
 - Source is a deliberate hybrid: newer feature modules are TypeScript, while
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
@@ -84,14 +84,14 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 - Notes, profile pictures, repost, runtime, uptime, URL tools.
 - Encoding, hashing, morse, passwords, translation, IP and location helpers.
 - Wiki, dictionary, weather, anime search.
-- Fun responses, quotes, facts, compliments, roasts.
-- Gemini-backed `/codex`, `/deepseek`, and `/claude`.
-- toimg, tomp3, togif, tojpeg, tts, attp, meme.
+- Fun responses, quotes, number facts, roasts.
+- Sandbase-backed `/codex`, `/deepseek`, and `/claude`, with Gemini fallback.
+- Media editor filters, TTS, and stickers.
 
 ### Phase 2 - Group, Admin, Owner, Bot
 
-- Group settings model and enforcement for antilink, antispam, antisticker,
-  antigame, and banword.
+- Group settings model and enforcement for antilink, antispam, antisticker, and
+  banword.
 - Group management: descriptions, pictures, invite links, lock/unlock, tags,
   online/offline lists, welcome/goodbye, transcribe, vcf, approvals, scan URL,
   and group status.
@@ -111,17 +111,17 @@ bot owner, sudo users, or the group creator.
 
 ### Phase 4 - Downloader, Document, Media Editor
 
-- yt-dlp wrappers for YouTube, TikTok, Facebook, Pinterest, Spotify metadata,
+- yt-dlp wrappers for YouTube, TikTok, Facebook, Pinterest, Spotify audio,
   CapCut, APK, Drive, and git clone.
-- Generated files: JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts, collage, PDF,
-  Word, Excel, HTML-to-image, scan, table, diary, document.
+- Generated files: XML, Excel, VCF, charts, HTML-to-image, media/URL downloads,
+  image scan, and Python/C++/Rust compilation.
 - ffmpeg-based media presets such as glitch, fire, matrix, metallic,
   purple, snow, and more.
 
 ### Phase 5 - Games expansion
 
-- Anagram, eye/emoji guess, hint, number guess, riddle, trivia, word chain,
-  would you rather, wordle, and tic-tac-toe improvements.
+- Hangman, hint, number guess, riddle, trivia, word chain, would-you-rather,
+  Wordle, flag quiz, scramble, tic-tac-toe, bombshell, and cluster games.
 
 ## Per-phase verification
 
@@ -134,7 +134,7 @@ bot owner, sudo users, or the group creator.
 
 ## Risks and mitigations
 
-- **Scope:** 278 commands is large. Phases keep each change reviewable.
+- **Scope:** The command set is large. Phases keep each change reviewable.
 - **Third-party APIs:** unreliable or key-gated. Commands fail with a short,
   friendly message and never expose provider details.
 - **Termux constraints:** limited memory and disk. Prefer built-in Node APIs and
@@ -148,6 +148,6 @@ bot owner, sudo users, or the group creator.
 
 - Renaming the GitHub repository.
 - Renaming the local checkout directory.
-- Changing the owner's real `.env`.
+- Committing real `.env` credentials.
 
 These are manual steps outside the repository.

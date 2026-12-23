@@ -8,26 +8,30 @@ document generation, media editing, group moderation, and everyday utilities.
 
 ## Features
 
-- **AI:** chatbot replies, translation, summaries, and group moods.
+- **AI:** Sandbase-backed chatbot replies with image understanding, group
+  moods, translation, summaries, and provider command personas. Chatbot can
+  read images sent directly or quoted in a reply; Gemini is an optional
+  text/vision fallback and handles audio transcription.
 - **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.
-- **Games:** hangman, trivia, riddles, number guessing, word scramble, anagram,
-  eye test, word chain, Wordle, would-you-rather, tic-tac-toe, bombshell, and
-  cluster.
-- **Downloader:** YouTube, TikTok, Facebook, Pinterest, Threads, Spotify
-  metadata, CapCut, Google Drive, Android apps, and GitHub repositories.
-- **Documents:** PDF, Word, Excel, JSON, CSV, XML, HTML, ICS, VCF, ZIP, charts,
-  tables, collages, HTML-to-image, text extraction, and diary entries.
-- **Media editor:** image and video filters and conversion presets backed by
-  FFmpeg.
+- **Games:** hangman, trivia, riddles, number guessing, word scramble, word
+  chain, Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster,
+  and hints.
+- **Downloader:** YouTube, TikTok, Facebook, Pinterest, Spotify audio, CapCut,
+  Google Drive, Android apps, GitHub repositories, and song downloads.
+- **Documents:** charts, XML, Excel, VCF, HTML-to-image, URL and media
+  downloads, image text/QR scanning, and Python, C++, and Rust compilation.
+- **Media editor:** image filter presets such as glitch, fire, metallic,
+  purple, snow, dramatic, matrix, and 1917.
 - **Group and admin:** welcome/goodbye, anti-feature toggles, banned words,
   moderation, member management, and group tools.
 - **Owner and bot controls:** mode, sudo, permits, bans, broadcast, reactions,
   reload, shell, update, and shutdown.
-- **General, search, and tools:** notes, profile pictures, reposting, URL
-  tools, encoding, decoding, hashing, passwords, translation, text-to-speech, weather,
-  dictionary, anime search, QR codes, and stickers.
+- **General, search, and tools:** notes, profile pictures, reposting, view-once
+  viewing, stickers, URL and screenshot tools, encoding, decoding, hashing,
+  passwords, translation, text-to-speech, weather, dictionary, wiki, anime
+  search, and QR codes.
 
 ## Requirements
 
@@ -35,8 +39,9 @@ document generation, media editing, group moderation, and everyday utilities.
 - FFmpeg
 - Python and `yt-dlp`
 - Deno for yt-dlp's YouTube support
-- `rsvg-convert` is optional but recommended for chart, table, and
-  HTML-to-image commands
+- `rustc` for `/comrust` and a C++ compiler for `/comcpp`
+- `rsvg-convert` is optional but recommended for chart and HTML-to-image
+  commands
 
 ## Install
 
@@ -47,7 +52,7 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` with your own owner number, bot name, prefix, and Gemini key.
+Edit `.env` with your own owner number, bot name, prefix, and Sandbase API key. Gemini keys are optional fallback keys and are required for `/transcribe`.
 
 ## Development
 
@@ -68,10 +73,18 @@ Copy `.env.example` to `.env` and fill in:
 - `BOT_NAME` - bot display name
 - `BOT_NUMBER` - bot phone number used for pairing
 - `BOT_PREFIX` - command prefix, usually `/`
-- `GEMINI_API_KEY_1` through `_5` - at least one is required
+- `SANDBASE_API_KEY` - primary AI key used for text and vision features
+- `SANDBASE_MODEL` - optional model override; defaults to
+  `deepseek/deepseek-v4.1-flash-1214:free`
+- `GEMINI_API_KEY_1` through `_5` - optional fallback keys for text/vision and
+  required for audio transcription
 - `DAILY_AI_LIMIT` - max AI requests per user per day
 
-The bot rotates through Gemini keys on rate limits or errors.
+At least one of `SANDBASE_API_KEY` or the Gemini keys must be set. Sandbase is
+tried first for text and image requests; if it fails, the bot falls back to
+Gemini keys when configured. `/transcribe` always uses Gemini because the
+Sandbase model does not support audio. Gemini keys are rotated on rate limits
+or errors.
 
 ## Run
 
@@ -126,23 +139,22 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**218 commands** across the categories below.
+**185 commands** across the active categories below.
 
 | Category | Count |
 | --- | ---: |
-| Admin | 25 |
+| Admin | 23 |
 | AI | 5 |
-| Bot | 14 |
-| Document | 20 |
-| Downloader | 15 |
+| Bot | 37 |
+| Document | 10 |
+| Downloader | 10 |
 | Adventure | 33 |
-| Fun | 13 |
-| Games | 15 |
-| General | 22 |
+| Fun | 7 |
+| Games | 13 |
+| General | 20 |
 | Media Editor | 9 |
-| Owner | 30 |
 | Search | 4 |
-| Tools | 13 |
+| Tools | 14 |
 
 ## Data and persistence
 
@@ -173,6 +185,7 @@ Content that ships with the bot lives in `content/` and is committed:
 - `riddles.json`
 - `country_flags.json`
 - `hangman_words.json`
+- `slap_gifs/`
 
 ## Notes
 
