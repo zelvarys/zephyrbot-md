@@ -1,19 +1,17 @@
-const fs = require('fs');
+const os = require('os');
 const config = require('../config');
 const registry = require('../core/commandRegistry');
 
-const MENU_DEVELOPER = 'I\u0336n\u0336c\u0336o\u0336g\u0336n\u0336i\u0336t\u0336o\u0336\u30b7\ufe0e\uaa04\ufe0e';
+const MENU_OWNER = 'I\u0336n\u0336c\u0336o\u0336g\u0336n\u0336i\u0336t\u0336o\u0336\u30b7\ufe0e\uaa04\ufe0e';
 
 function toGigabytes(bytes) {
   return (bytes / (1024 ** 3)).toFixed(1);
 }
 
-function formatStorage() {
+function formatMemory() {
   try {
-    const stats = fs.statfsSync(process.cwd());
-    const total = stats.bsize * stats.blocks;
-    const free = stats.bsize * stats.bfree;
-    const used = total - free;
+    const total = os.totalmem();
+    const used = total - os.freemem();
     return `${toGigabytes(used)}/${toGigabytes(total)} GB`;
   } catch (err) {
     return 'unavailable';
@@ -58,12 +56,12 @@ function buildSection(title, lines) {
 
 function buildHeader(commandCount) {
   return buildSection(`${config.botName} MD`, [
-    `║│ ✰ *Developer:*  ${MENU_DEVELOPER}`,
+    `║│ ✰ *Owner:*  ${MENU_OWNER}`,
     `║│ ✰ *Mode:* ${String(global.botMode || 'public').toUpperCase()}`,
     `║│ ✰ *Prefix:* ${config.prefix}`,
     `║│ ✰ *Commands:* ${commandCount}`,
     `║│ ✰ *Uptime:* ${getUptime()}`,
-    `║│ ✰ *Storage:* ${formatStorage()}`
+    `║│ ✰ *Memory:* ${formatMemory()}`
   ]);
 }
 
@@ -91,5 +89,5 @@ function buildMenu() {
 module.exports = {
   buildMenu,
   getUptime,
-  formatStorage
+  formatMemory
 };
