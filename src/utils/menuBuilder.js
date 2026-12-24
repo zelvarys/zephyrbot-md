@@ -5,7 +5,7 @@ const registry = require('../core/commandRegistry');
 const MENU_OWNER = 'I\u0336n\u0336c\u0336o\u0336g\u0336n\u0336i\u0336t\u0336o\u0336\u30b7\ufe0e\uaa04\ufe0e';
 
 function toGigabytes(bytes) {
-  return (bytes / (1024 ** 3)).toFixed(1);
+  return (bytes / (1024 ** 3)).toFixed(2);
 }
 
 function formatMemory() {

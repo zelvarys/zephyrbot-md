@@ -81,13 +81,13 @@ const groupstatusCommand: CommandDefinition = {
       const options: any = { groupStatus: true };
 
       if (media?.type === 'image') {
-        content = { image: media.buffer };
+        content = { image: media.buffer, raw: true };
         if (text) content.caption = text;
       } else if (media?.type === 'video') {
-        content = { video: media.buffer };
+        content = { video: media.buffer, raw: true };
         if (text) content.caption = text;
       } else {
-        content = { text };
+        content = { text, raw: true };
         options.backgroundColor = '#111827';
         options.font = 1;
       }
