@@ -7,7 +7,6 @@ const permissions = require('../../core/permissions');
 const registry = require('../../core/commandRegistry');
 const groupHelpers = require('../../utils/groupHelpers');
 const formatter = require('../../utils/commandFormat');
-const reactions = require('../../utils/messageReactions');
 
 function missing(ctx: CommandContext, usage: string | string[], options: any = {}) {
   return replies.reply(
@@ -223,77 +222,11 @@ const sudoCommand: CommandDefinition = {
   }
 };
 
-const reactCommand: CommandDefinition = {
-  name: 'react',
-  category: 'Bot',
-  description: 'React to a replied message',
-  usage: 'react <emoji> (reply)',
-  order: 10,
-  handler: async (ctx) => {
-    const emoji = (ctx.fullText || '').trim();
-
-    if (!emoji) return missing(ctx, 'react <emoji> (reply)');
-
-    const reaction = emoji;
-
-    const info = groupHelpers.contextInfo(ctx.msg);
-    const key = info?.stanzaId
-      ? {
-          remoteJid: ctx.sender,
-          fromMe: false,
-          id: info.stanzaId,
-          participant: info.participant
-        }
-      : ctx.msg.key;
-
-    try {
-      await ctx.sock.sendMessage(ctx.sender, { react: { text: reaction, key } });
-    } catch (err) {
-      return failed(ctx, 'I could not react to that message.');
-    }
-  }
-};
-
-const cmdreactCommand: CommandDefinition = {
-  name: 'cmdreact',
-  category: 'Bot',
-  description: 'Set the reaction emoji for a command',
-  usage: 'cmdreact <command> <emoji>',
-  ownerOnly: true,
-  sudoAllowed: true,
-  order: 13,
-  handler: async (ctx) => {
-    registry.loadAll();
-    const name = (ctx.args[0] || '').toLowerCase();
-    const emoji = ctx.args[1];
-
-    if (!name || !emoji) return missing(ctx, 'cmdreact <command> <emoji>');
-
-    if (!registry.get(name)) return failed(ctx, 'I could not find that command.');
-
-    const reaction = reactions.normalizeReaction(emoji);
-    if (!reaction) {
-      return failed(ctx, `Use only: ${reactions.ALLOWED_REACTIONS.join(' ')}`);
-    }
-
-    botState.setCommandReaction(name, reaction);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✓ ${config.prefix}${name} now reacts with ${reaction}.`
-    );
-  }
-};
-
 module.exports = [
   anticallCommand,
   autoreactCommand,
   cdxCommand,
-  sudoCommand,
-  reactCommand,
-  cmdreactCommand
+  sudoCommand
 ];
 
 export {};

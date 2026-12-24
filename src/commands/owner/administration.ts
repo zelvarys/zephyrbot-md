@@ -253,33 +253,6 @@ const groupsCommand: CommandDefinition = {
   }
 };
 
-const ownerstatusCommand: CommandDefinition = {
-  name: 'ownerstatus',
-  category: 'Bot',
-  description: 'Show all owner toggle statuses',
-  usage: 'ownerstatus',
-  ownerOnly: true,
-  sudoAllowed: true,
-  order: 1,
-  handler: async (ctx) => {
-    const toggles: [string, boolean][] = [
-      ['chatbotdm', botState.isChatbotDmEnabled()],
-      ['chatbot', botState.isChatbotEnabled()],
-      ['alwaysonline', botState.getFlag('alwaysonline')],
-      ['autoread', botState.getFlag('autoread')],
-      ['autorecording', botState.getFlag('autorecording')],
-      ['autostatus', botState.getFlag('autostatus')],
-      ['autotyping', botState.getFlag('autotyping')],
-      ['anticall', Boolean(global.anticall)],
-      ['autoreact', Boolean(global.autoreact)]
-    ];
-
-    const rows = toggles.map(([name, enabled]) => `• *${name}:* ${enabled ? 'ON' : 'OFF'}`);
-
-    return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, rows.join('\n'));
-  }
-};
-
 const alwaysonlineCommand = flagToggle('alwaysonline', 'Always online', 'alwaysonline', 3, 'Keeps the bot marked online.');
 const autoreadCommand = flagToggle('autoread', 'Auto-read', 'autoread', 4, 'Marks incoming messages as read.');
 const autorecordingCommand = flagToggle('autorecording', 'Auto-recording', 'autorecording', 5, 'Keeps the recording indicator active.');
@@ -376,11 +349,10 @@ const banlistCommand: CommandDefinition = {
 
 const chatbotdmCommand: CommandDefinition = {
   name: 'chatbotdm',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Replies to private chats automatically.',
   usage: 'chatbotdm <on|off>',
   ownerOnly: true,
-  sudoAllowed: true,
   order: 14,
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
@@ -449,11 +421,10 @@ const delCommand: CommandDefinition = {
 
 const getprivacyCommand: CommandDefinition = {
   name: 'getprivacy',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Show account privacy settings',
   usage: 'getprivacy',
   ownerOnly: true,
-  sudoAllowed: true,
   order: 18,
   handler: async (ctx) => {
     try {
@@ -526,28 +497,6 @@ const metasecureCommand: CommandDefinition = {
       );
     } catch (err) {
       return failed(ctx, 'I could not change the group info setting.');
-    }
-  }
-};
-
-const pStatusCommand: CommandDefinition = {
-  name: 'p-status',
-  category: 'Bot',
-  description: 'Set the bot profile status',
-  usage: 'p-status <text>',
-  ownerOnly: true,
-  sudoAllowed: true,
-  order: 23,
-  handler: async (ctx) => {
-    const text = (ctx.fullText || '').trim();
-
-    if (!text) return missing(ctx, 'p-status <text>');
-
-    try {
-      await ctx.sock.updateProfileStatus(text);
-      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Profile status updated.');
-    } catch (err) {
-      return failed(ctx, 'I could not update the profile status.');
     }
   }
 };
@@ -817,7 +766,6 @@ const updateCommand: CommandDefinition = {
 };
 
 module.exports = [
-  ownerstatusCommand,
   allgroupsCommand,
   groupsCommand,
   alwaysonlineCommand,
@@ -833,7 +781,6 @@ module.exports = [
   delCommand,
   getprivacyCommand,
   metasecureCommand,
-  pStatusCommand,
   permitCommand,
   poststoryCommand,
   selectCommand,
