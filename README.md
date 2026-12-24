@@ -77,7 +77,6 @@ Copy `.env.example` to `.env` and fill in:
   `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`
 - `NVIDIA_FALLBACK_MODEL` - optional text/chatbot fallback override; defaults
   to `nvidia/nemotron-3.5-bolt-e4b`
-- `DAILY_AI_LIMIT` - max AI requests per user per day
 
 `NVIDIA_API_KEY` is required. The Omni model handles text, chatbot, image, and
 audio requests. Text and chatbot requests retry with the Bolt model if Omni

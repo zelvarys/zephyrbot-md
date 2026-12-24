@@ -23,7 +23,6 @@ function initialize() {
   global.userCooldowns = new Map();
   global.userLastCommand = new Map();
   global.aiCooldowns = new Map();
-  global.aiUsage = new Map();
 
   global.groupData = {};
   global.groupSettings = {};

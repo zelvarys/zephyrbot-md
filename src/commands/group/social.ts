@@ -7,7 +7,6 @@ const groupHelpers = require('../../utils/groupHelpers');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { convertToMp3 } = require('../../services/media/mediaProcessing');
 const aiClient = require('../../services/ai/aiClient');
-const aiUsage = require('../../services/ai/aiUsage');
 
 function missing(ctx: CommandContext, usage: string, options: any = {}) {
   return replies.reply(
@@ -488,15 +487,6 @@ const transcribeCommand: CommandDefinition = {
         ctx.msg,
         ctx.sender,
         replies.invalidInput('That is not an audio or video message.')
-      );
-    }
-
-    if (!aiUsage.canUse(ctx.userJid)) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.invalidInput("You've reached your daily AI limit. Try again tomorrow!")
       );
     }
 

@@ -12,7 +12,6 @@ const replies = require('../../utils/replyHelpers');
 const { downloadQuotedMedia, extensionForMedia } = require('../../services/media/downloadHelpers');
 const documents = require('../../services/documents/documentBuilder');
 const aiClient = require('../../services/ai/aiClient');
-const aiUsage = require('../../services/ai/aiUsage');
 
 const execFilePromise = util.promisify(execFile);
 
@@ -542,15 +541,6 @@ const scanCommand: CommandDefinition = {
         ctx.msg,
         ctx.sender,
         replies.invalidInput('That is not an image.')
-      );
-    }
-
-    if (!aiUsage.canUse(ctx.userJid)) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        "You've reached your daily AI limit. Try again tomorrow!"
       );
     }
 

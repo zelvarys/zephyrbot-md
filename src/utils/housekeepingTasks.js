@@ -32,7 +32,6 @@ function setupIntervals() {
   }, 5 * 60 * 1000));
 
   intervals.push(setInterval(pruneActiveGames, 5 * 60 * 1000));
-  intervals.push(setInterval(pruneUsageCounters, 60 * 60 * 1000));
   intervals.push(setInterval(pruneTrackedMessages, 5 * 60 * 1000));
   intervals.push(setInterval(pruneCooldowns, 5 * 60 * 1000));
   intervals.push(setInterval(refreshAllGroupData, 60 * 60 * 1000));
@@ -67,20 +66,6 @@ function pruneActiveGames() {
   }
 
   if (removed > 0) console.log(`✓ Cleaned up ${removed} expired games`);
-}
-
-function pruneUsageCounters() {
-  const today = new Date().toISOString().split('T')[0];
-  let removed = 0;
-
-  for (const key of global.aiUsage.keys()) {
-    if (!key.endsWith(today)) {
-      global.aiUsage.delete(key);
-      removed++;
-    }
-  }
-
-  if (removed > 0) console.log(`✓ Cleared ${removed} old usage records`);
 }
 
 function pruneTrackedMessages() {

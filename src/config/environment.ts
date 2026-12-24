@@ -8,8 +8,7 @@ const required = [
   'BOT_NUMBER',
   'BOT_PREFIX',
   'BOT_VERSION',
-  'BOT_REPOSITORY_URL',
-  'DAILY_AI_LIMIT'
+  'BOT_REPOSITORY_URL'
 ];
 
 const missing = required.filter((key) => !process.env[key]);
@@ -28,13 +27,6 @@ if (!nvidiaApiKey) {
   process.exit(1);
 }
 
-const dailyAiLimit = Number.parseInt(process.env.DAILY_AI_LIMIT, 10);
-
-if (!Number.isInteger(dailyAiLimit) || dailyAiLimit < 1) {
-  console.error('✗ DAILY_AI_LIMIT must be a positive integer.');
-  process.exit(1);
-}
-
 module.exports = {
   ownerNumber: process.env.OWNER_NUMBER,
   ownerLid: process.env.OWNER_LID,
@@ -45,7 +37,6 @@ module.exports = {
   prefix: process.env.BOT_PREFIX,
   nvidiaApiKey,
   nvidiaOmniModel,
-  nvidiaFallbackModel,
-  dailyAiLimit
+  nvidiaFallbackModel
 };
 export {};

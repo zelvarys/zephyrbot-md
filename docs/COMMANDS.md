@@ -59,8 +59,7 @@ with Nemotron 3.5 Bolt E4B as the text and chatbot fallback. `/codex`,
 the group chatbot tone; `/chatbot` toggles automatic replies and is available
 to group admins, owner, and sudo users. The chatbot can read images sent
 directly or quoted in a reply, using captions as prompts or describing bare
-images. Audio transcription converts audio to MP3 and uses Omni. Text, vision,
-and image-chatbot requests consume the shared daily AI quota where applicable.
+images. Audio transcription converts audio to MP3 and uses Omni.
 
 ## Bot
 

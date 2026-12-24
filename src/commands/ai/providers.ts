@@ -2,7 +2,6 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const config = require('../../config');
 const providerClient = require('../../services/ai/providerClient');
-const aiUsage = require('../../services/ai/aiUsage');
 const replies = require('../../utils/replyHelpers');
 const { getQuotedText } = require('../../utils/messageHelpers');
 
@@ -35,15 +34,6 @@ function createProviderCommand(
           msg,
           sender,
           replies.invalidInput('Please keep it under 1000 characters.')
-        );
-      }
-
-      if (!aiUsage.canUse(userJid)) {
-        return replies.reply(
-          sock,
-          msg,
-          sender,
-          "You've reached your daily AI limit. Try again tomorrow!"
         );
       }
 

@@ -24,7 +24,6 @@ declare global {
   var userCooldowns: Map<string, number>;
   var userLastCommand: Map<string, string>;
   var aiCooldowns: Map<string, number>;
-  var aiUsage: Map<string, number>;
 
   var groupData: Record<string, any>;
   var groupSettings: Record<string, any>;
