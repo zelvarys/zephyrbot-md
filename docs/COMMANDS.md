@@ -50,11 +50,13 @@ admin commands. The bot must be a group admin for actions that change the group.
 - [x] mood
 - [x] deepseek
 - [x] claude
+- [x] chatbot
 
 All text and vision AI features use Sandbase's DeepSeek model by default, with
 Gemini as an optional fallback when configured. `/codex`, `/deepseek`, and
 `/claude` are personas over the shared AI client; `/mood` sets the group chatbot
-tone. The chatbot can read images sent
+tone; `/chatbot` toggles automatic replies and is available to group admins,
+owner, and sudo users. The chatbot can read images sent
 directly or quoted in a reply, using captions as prompts or describing bare
 images. Audio transcription remains on Gemini because the Sandbase model does
 not support audio. Text, vision, and image-chatbot requests consume the shared
@@ -73,16 +75,11 @@ daily AI quota where applicable.
 - [x] autoread
 - [x] autorecording
 - [x] autotyping
-- [x] ban
-- [x] banlist
-- [x] callink
 - [x] exit
 - [x] chatbotdm
 - [x] del
 - [x] getprivacy
 - [x] p-status
-- [x] permit
-- [x] unban
 - [x] autostatus
 - [x] ownerstatus
 - [x] stats
@@ -238,12 +235,15 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 ## Owner
 
 - [x] sudo
-- [x] chatbot
 - [x] pair
+- [x] ban
+- [x] banlist
 - [x] broadcast
 - [x] setpp
 - [x] delpp
 - [x] mode
+- [x] permit
+- [x] unban
 - [x] poststory
 - [x] restart
 - [x] select
@@ -251,8 +251,8 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] shutdown
 
 Owner commands are restricted to the bot owner. Sudo users are excluded.
-`chatbot` toggles automatic replies; `shell` runs the provided command on the
-host; `poststory` requires a replied media message.
+`shell` runs the provided command on the host; `poststory` requires a replied
+media message.
 
 ## Search
 

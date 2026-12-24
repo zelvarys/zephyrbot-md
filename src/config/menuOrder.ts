@@ -117,7 +117,6 @@ const MENU_ORDER = {
   'gdesc': 12,
   'metallic': 2,
   'tiktok': 5,
-  'callink': 23,
   'excel': 9,
   'gamble': 13,
   'truth': 7,

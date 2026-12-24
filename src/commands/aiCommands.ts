@@ -3,7 +3,6 @@ const aiClient = require('../services/ai/aiClient');
 const translationEngine = require('../services/ai/translationEngine');
 const ttsEngine = require('../services/media/textToSpeechEngine');
 const botState = require('../models/botStateModel');
-const ownerChecker = require('../utils/ownerChecker');
 const replies = require('../utils/replyHelpers');
 
 const SERVICE_UNAVAILABLE = '! AI service is currently unavailable. Please try again in a few moments.';
@@ -147,12 +146,6 @@ async function chatbot(sock, msg, sender, userJid, args) {
 
   if (action !== 'on' && action !== 'off') {
     return sock.sendMessage(sender, { text: missing() }, { quoted: msg });
-  }
-
-  if (!ownerChecker.isOwner(userJid)) {
-    return sock.sendMessage(sender, {
-      text: '✗ Only the bot owner can change chatbot mode.'
-    }, { quoted: msg });
   }
 
   const newState = action === 'on';

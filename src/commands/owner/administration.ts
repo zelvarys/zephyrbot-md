@@ -288,11 +288,10 @@ const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 
 
 const banCommand: CommandDefinition = {
   name: 'ban',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Ban a user from using the bot',
   usage: ['ban <number>', 'ban @mention'],
   ownerOnly: true,
-  sudoAllowed: true,
   order: 8,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
@@ -312,11 +311,10 @@ const banCommand: CommandDefinition = {
 
 const unbanCommand: CommandDefinition = {
   name: 'unban',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Unban a user',
   usage: ['unban <number>', 'unban @mention'],
   ownerOnly: true,
-  sudoAllowed: true,
   order: 39,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
@@ -337,11 +335,10 @@ const unbanCommand: CommandDefinition = {
 
 const banlistCommand: CommandDefinition = {
   name: 'banlist',
-  category: 'Bot',
+  category: 'Owner',
   description: 'List users who are banned from using the bot',
   usage: 'banlist',
   ownerOnly: true,
-  sudoAllowed: true,
   order: 10,
   handler: async (ctx) => {
     const banned = Array.isArray(global.bannedUsers)
@@ -373,32 +370,6 @@ const banlistCommand: CommandDefinition = {
       `*Banned users* (${numbers.length})\n\n${numbers
         .map((number: string) => `• +${number}`)
         .join('\n')}`
-    );
-  }
-};
-
-const callinkCommand: CommandDefinition = {
-  name: 'callink',
-  category: 'Bot',
-  description: 'Create a direct WhatsApp chat link',
-  usage: 'callink [number]',
-  ownerOnly: true,
-  sudoAllowed: true,
-  order: 13,
-  handler: async (ctx) => {
-    const target = targetFromArgs(ctx);
-    const self = ctx.sock.user?.id || '';
-    const digits = target
-      ? groupHelpers.jidToNumber(target)
-      : groupHelpers.jidToNumber(self);
-
-    if (!digits) return missing(ctx, 'callink [number]');
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `https://wa.me/${digits}`
     );
   }
 };
@@ -583,11 +554,10 @@ const pStatusCommand: CommandDefinition = {
 
 const permitCommand: CommandDefinition = {
   name: 'permit',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Manage users allowed in private mode',
   usage: 'permit <add|remove|list> [number]',
   ownerOnly: true,
-  sudoAllowed: true,
   order: 24,
   handler: async (ctx) => {
     const action = (ctx.args[0] || '').toLowerCase();
@@ -595,16 +565,16 @@ const permitCommand: CommandDefinition = {
 
     if (!action || action === 'list') {
       if (list.length === 0) {
-        return replies.reply(ctx.sock, ctx.msg, ctx.sender, 'There are no permitted users.');
+        return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, 'There are no permitted users.');
       }
 
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `*Permitted users*\n${list
+        list
           .map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`)
-          .join('\n')}`
+          .join('\n')
       );
     }
 
@@ -618,7 +588,7 @@ const permitCommand: CommandDefinition = {
     if (action === 'add') {
       const added = botState.addPermitted(target);
       if (!added) return failed(ctx, 'That user is already permitted.');
-      return replies.reply(
+      return replies.plainReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
@@ -628,7 +598,7 @@ const permitCommand: CommandDefinition = {
 
     const removed = botState.removePermitted(target);
     if (!removed) return failed(ctx, 'That user is not permitted.');
-    return replies.reply(
+    return replies.plainReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
@@ -858,7 +828,6 @@ module.exports = [
   banCommand,
   unbanCommand,
   banlistCommand,
-  callinkCommand,
   chatbotdmCommand,
   delppCommand,
   delCommand,
