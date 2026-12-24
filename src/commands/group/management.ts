@@ -112,10 +112,11 @@ const approvalCommand: CommandDefinition = {
 
 const exitCommand: CommandDefinition = {
   name: 'exit',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Make the bot leave this group',
   usage: 'exit',
   ownerOnly: true,
+  sudoAllowed: true,
   groupOnly: true,
   order: 8,
   handler: async (ctx) => {

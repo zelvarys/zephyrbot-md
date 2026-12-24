@@ -135,10 +135,11 @@ function flagToggle(
 ): CommandDefinition {
   return {
     name,
-    category: 'Owner',
+    category: 'Bot',
     description,
     usage: `${name} <on|off>`,
     ownerOnly: true,
+    sudoAllowed: true,
     order,
     handler: async (ctx) => {
       const setting = groupHelpers.onOff(ctx.args[0]);
@@ -287,10 +288,11 @@ const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 
 
 const banCommand: CommandDefinition = {
   name: 'ban',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Ban a user from using the bot',
   usage: ['ban <number>', 'ban @mention'],
   ownerOnly: true,
+  sudoAllowed: true,
   order: 8,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
@@ -310,10 +312,11 @@ const banCommand: CommandDefinition = {
 
 const unbanCommand: CommandDefinition = {
   name: 'unban',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Unban a user',
   usage: ['unban <number>', 'unban @mention'],
   ownerOnly: true,
+  sudoAllowed: true,
   order: 39,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
@@ -334,10 +337,11 @@ const unbanCommand: CommandDefinition = {
 
 const banlistCommand: CommandDefinition = {
   name: 'banlist',
-  category: 'Owner',
+  category: 'Bot',
   description: 'List users who are banned from using the bot',
   usage: 'banlist',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 10,
   handler: async (ctx) => {
     const banned = Array.isArray(global.bannedUsers)
@@ -375,10 +379,11 @@ const banlistCommand: CommandDefinition = {
 
 const callinkCommand: CommandDefinition = {
   name: 'callink',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Create a direct WhatsApp chat link',
   usage: 'callink [number]',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 13,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx);
@@ -400,10 +405,11 @@ const callinkCommand: CommandDefinition = {
 
 const chatbotdmCommand: CommandDefinition = {
   name: 'chatbotdm',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Replies to private chats automatically.',
   usage: 'chatbotdm <on|off>',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 14,
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
@@ -577,10 +583,11 @@ const pStatusCommand: CommandDefinition = {
 
 const permitCommand: CommandDefinition = {
   name: 'permit',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Manage users allowed in private mode',
   usage: 'permit <add|remove|list> [number]',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 24,
   handler: async (ctx) => {
     const action = (ctx.args[0] || '').toLowerCase();

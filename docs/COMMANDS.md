@@ -62,21 +62,37 @@ daily AI quota where applicable.
 
 ## Bot
 
+- [x] anticall
+- [x] autoreact
 - [x] cdx
 - [x] react
+- [x] cmdreact
 - [x] allgroups
 - [x] groups
+- [x] alwaysonline
+- [x] autoread
+- [x] autorecording
+- [x] autotyping
+- [x] ban
+- [x] banlist
+- [x] callink
+- [x] exit
+- [x] chatbotdm
 - [x] del
 - [x] getprivacy
 - [x] p-status
+- [x] permit
+- [x] unban
+- [x] autostatus
 - [x] ownerstatus
 - [x] stats
 - [x] update
 
-Bot controls in this category are available to the owner and sudo users.
-`update` runs `git pull --ff-only`, `ownerstatus` shows the owner toggle
-statuses, and `del` deletes a replied bot message. Owner toggles are persisted
-in `data/bot_settings.json`. Owner details are available from `owner`.
+Bot controls in this category are available to the owner and sudo users except
+for the public `cdx` and `react` utilities. `update` runs `git pull --ff-only`,
+`ownerstatus` shows the owner toggle statuses, and `del` deletes a replied bot
+message. Owner toggles are persisted in `data/bot_settings.json`. Owner details
+are available from `owner`.
 
 ## Document
 
@@ -221,31 +237,16 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 
 ## Owner
 
-- [x] anticall
-- [x] autoreact
 - [x] sudo
 - [x] chatbot
-- [x] cmdreact
 - [x] pair
-- [x] alwaysonline
-- [x] autoread
-- [x] autorecording
-- [x] autotyping
-- [x] ban
-- [x] banlist
 - [x] broadcast
-- [x] callink
-- [x] exit
-- [x] chatbotdm
 - [x] setpp
 - [x] delpp
 - [x] mode
-- [x] permit
-- [x] unban
 - [x] poststory
 - [x] restart
 - [x] select
-- [x] autostatus
 - [x] shell
 - [x] shutdown
 

@@ -38,10 +38,11 @@ function sudoNumber(ctx: CommandContext): string {
 
 const anticallCommand: CommandDefinition = {
   name: 'anticall',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Automatically reject incoming calls',
   usage: 'anticall <on|off>',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 1,
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
@@ -76,10 +77,11 @@ const anticallCommand: CommandDefinition = {
 
 const autoreactCommand: CommandDefinition = {
   name: 'autoreact',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Automatically react to incoming messages',
   usage: 'autoreact <on|off>',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 2,
   handler: async (ctx) => {
     const setting = groupHelpers.onOff(ctx.args[0]);
@@ -254,10 +256,11 @@ const reactCommand: CommandDefinition = {
 
 const cmdreactCommand: CommandDefinition = {
   name: 'cmdreact',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Set the reaction emoji for a command',
   usage: 'cmdreact <command> <emoji>',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 13,
   handler: async (ctx) => {
     registry.loadAll();
