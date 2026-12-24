@@ -22,7 +22,7 @@ function stripTranslationPrefixes(text) {
   return cleaned.split('\n')[0].trim();
 }
 
-// Undocumented Google endpoint used only as a fallback when Gemini is
+// Undocumented Google endpoint used only as a fallback when the AI provider is
 // unavailable. Results are not cached because the endpoint can change
 // without notice and a stale translation is worse than a fresh attempt.
 async function googleTranslateFallback(text) {

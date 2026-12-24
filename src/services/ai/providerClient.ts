@@ -1,8 +1,7 @@
 const aiClient = require('./aiClient');
 
-// Provider commands are personas over the existing Gemini client. This keeps
-// one credential set and one rotation path while still giving each command a
-// distinct voice.
+// Provider commands are personas over the shared NVIDIA AI client. This keeps
+// one credential set while still giving each command a distinct voice.
 
 type ProviderName = 'codex' | 'deepseek' | 'claude';
 

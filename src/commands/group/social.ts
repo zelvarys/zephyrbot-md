@@ -453,6 +453,17 @@ function hasNoSpeech(value: string): boolean {
   );
 }
 
+function audioExtensionForMime(mimeType: string): string | null {
+  const mime = String(mimeType || '').toLowerCase();
+  if (mime.includes('mpeg') || mime.includes('mp3')) return null;
+  if (mime.includes('wav')) return 'wav';
+  if (mime.includes('flac')) return 'flac';
+  if (mime.includes('mp4') || mime.includes('m4a')) return 'm4a';
+  if (mime.includes('webm')) return 'webm';
+  if (mime.includes('aac')) return 'aac';
+  return 'ogg';
+}
+
 const transcribeCommand: CommandDefinition = {
   name: 'transcribe',
   category: 'General',
@@ -491,12 +502,14 @@ const transcribeCommand: CommandDefinition = {
 
     try {
       let buffer = media.buffer;
-      let mimeType = media.type === 'video'
-        ? 'audio/mpeg'
-        : media.quoted?.audioMessage?.mimetype || 'audio/ogg';
+      const mimeType = 'audio/mpeg';
 
       if (media.type === 'video') {
         buffer = await convertToMp3(media.buffer, 'mp4');
+      } else {
+        const audioMime = media.quoted?.audioMessage?.mimetype || 'audio/ogg';
+        const extension = audioExtensionForMime(audioMime);
+        if (extension) buffer = await convertToMp3(media.buffer, extension);
       }
 
       if (buffer.length > 20 * 1024 * 1024) {

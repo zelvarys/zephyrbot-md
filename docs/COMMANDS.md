@@ -53,15 +53,14 @@ admin commands. The bot must be a group admin for actions that change the group.
 - [x] claude
 - [x] chatbot
 
-All text and vision AI features use Sandbase's DeepSeek model by default, with
-Gemini as an optional fallback when configured. `/codex`, `/deepseek`, and
-`/claude` are personas over the shared AI client; `/mood` sets the group chatbot
-tone; `/chatbot` toggles automatic replies and is available to group admins,
-owner, and sudo users. The chatbot can read images sent
+All text, vision, and audio AI features use NVIDIA's Nemotron 3 Nano Omni model,
+with Nemotron 3.5 Bolt E4B as the text and chatbot fallback. `/codex`,
+`/deepseek`, and `/claude` are personas over the shared AI client; `/mood` sets
+the group chatbot tone; `/chatbot` toggles automatic replies and is available
+to group admins, owner, and sudo users. The chatbot can read images sent
 directly or quoted in a reply, using captions as prompts or describing bare
-images. Audio transcription remains on Gemini because the Sandbase model does
-not support audio. Text, vision, and image-chatbot requests consume the shared
-daily AI quota where applicable.
+images. Audio transcription converts audio to MP3 and uses Omni. Text, vision,
+and image-chatbot requests consume the shared daily AI quota where applicable.
 
 ## Bot
 

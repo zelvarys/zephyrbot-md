@@ -8,10 +8,9 @@ document generation, media editing, group moderation, and everyday utilities.
 
 ## Features
 
-- **AI:** Sandbase-backed chatbot replies with image understanding, group
-  moods, translation, summaries, and provider command personas. Chatbot can
-  read images sent directly or quoted in a reply; Gemini is an optional
-  text/vision fallback and handles audio transcription.
+- **AI:** NVIDIA-backed chatbot replies with image understanding, audio
+  transcription, group moods, translation, summaries, and provider command
+  personas. Chatbot can read images sent directly or quoted in a reply.
 - **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.
@@ -52,7 +51,7 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` with your own owner number, bot name, prefix, and Sandbase API key. Gemini keys are optional fallback keys and are required for `/transcribe`.
+Edit `.env` with your own owner number, bot name, prefix, and NVIDIA API key.
 
 ## Development
 
@@ -73,18 +72,18 @@ Copy `.env.example` to `.env` and fill in:
 - `BOT_NAME` - bot display name
 - `BOT_NUMBER` - bot phone number used for pairing
 - `BOT_PREFIX` - command prefix, usually `/`
-- `SANDBASE_API_KEY` - primary AI key used for text and vision features
-- `SANDBASE_MODEL` - optional model override; defaults to
-  `deepseek/deepseek-v4.1-flash-1214:free`
-- `GEMINI_API_KEY_1` through `_5` - optional fallback keys for text/vision and
-  required for audio transcription
+- `NVIDIA_API_KEY` - NVIDIA Build API key used for all AI features
+- `NVIDIA_OMNI_MODEL` - optional primary model override; defaults to
+  `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`
+- `NVIDIA_FALLBACK_MODEL` - optional text/chatbot fallback override; defaults
+  to `nvidia/nemotron-3.5-bolt-e4b`
 - `DAILY_AI_LIMIT` - max AI requests per user per day
 
-At least one of `SANDBASE_API_KEY` or the Gemini keys must be set. Sandbase is
-tried first for text and image requests; if it fails, the bot falls back to
-Gemini keys when configured. `/transcribe` always uses Gemini because the
-Sandbase model does not support audio. Gemini keys are rotated on rate limits
-or errors.
+`NVIDIA_API_KEY` is required. The Omni model handles text, chatbot, image, and
+audio requests. Text and chatbot requests retry with the Bolt model if Omni
+fails. Image and audio requests use Omni only. `/transcribe` converts audio to
+MP3 before sending it to Omni, and chatbot requests disable reasoning for
+faster replies.
 
 ## Run
 

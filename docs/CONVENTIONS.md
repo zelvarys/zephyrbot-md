@@ -30,7 +30,7 @@ guidance in `CONTRIBUTING.md`.
 - Keep failures short and non-technical.
 - Do not expose provider names, API keys, stack traces, or raw HTTP errors.
 - Good: "I couldn't process that right now. Please try again later."
-- Avoid: "Sandbase API returned 429 rate limit exceeded".
+- Avoid: "AI provider returned 429 rate limit exceeded".
 
 ## Configuration
 

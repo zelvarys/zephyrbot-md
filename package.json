@@ -20,7 +20,6 @@
     "pm2:logs": "node \"$(npm root -g)/pm2/bin/pm2\" logs zephyrbot-md"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.1.3",
     "@hapi/boom": "^10.0.1",
     "@whiskeysockets/baileys": "^7.2.0",
     "axios": "^1.6.2",

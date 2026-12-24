@@ -29,7 +29,7 @@ full planned menu, and for renaming it to ZephyrBot.
 | --- | --- |
 | Delivery | Phased, foundation first |
 | Feature depth | Functional core; API/key-dependent commands fail gracefully |
-| AI providers | Sandbase DeepSeek V4.1 Flash handles text/vision; Gemini is optional fallback and required for audio transcription |
+| AI providers | NVIDIA Nemotron 3 Nano Omni handles text, chatbot, image, and audio; Nemotron 3.5 Bolt E4B is text/chatbot fallback |
 | Bot name | `BOT_NAME=ZephyrBot`, menu title `ZephyrBot MD`, prefix `/` |
 | Language | TypeScript + JavaScript |
 | Menu | Exact planned layout with dynamic values |
@@ -44,7 +44,7 @@ full planned menu, and for renaming it to ZephyrBot.
   many older models, services, and utilities remain JavaScript. `compat.*`
   registry adapters are mixed and wrap current flat command modules.
 - Registry-based routing, permissions, menu generation, moderation, economy,
-  documents, media editing, downloaders, and AI rotation are implemented.
+  documents, media editing, downloaders, and AI provider routing are implemented.
 - `npm run typecheck`, `npm run smoke`, and `npm run build` are the standard
   verification commands.
 - Runtime: Node 26 on Termux, with ffmpeg, yt-dlp, Python, Deno, and
@@ -85,7 +85,7 @@ See `docs/ARCHITECTURE.md` for details and `docs/COMMANDS.md` for coverage.
 - Encoding, hashing, morse, passwords, translation, IP and location helpers.
 - Wiki, dictionary, weather, anime search.
 - Fun responses, quotes, number facts, roasts.
-- Sandbase-backed `/codex`, `/deepseek`, and `/claude`, with Gemini fallback.
+- NVIDIA-backed `/codex`, `/deepseek`, and `/claude`, with Bolt fallback.
 - Media editor filters, TTS, and stickers.
 
 ### Phase 2 - Group, Admin, Owner, Bot

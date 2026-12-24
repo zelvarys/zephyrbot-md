@@ -145,19 +145,20 @@ The menu command reads the registry and renders the configured menu layout:
 
 - Title: `ZephyrBot MD`.
 - Host: `os.hostname()` or `Termux`.
-- Mode, prefix, live command count, uptime, storage.
+- Mode, prefix, live command count, uptime, memory.
 - Categories in `menuOrder.ts` order.
 
-Storage is calculated with `fs.statfsSync`. Uptime comes from the bot instance.
+Memory is calculated with `os.totalmem()` and `os.freemem()`. Uptime comes from the bot instance.
 
 ## AI services
 
 `src/services/ai/aiClient.js` is the shared entry point for AI requests.
-`src/services/ai/sandbaseClient.js` calls the OpenAI-compatible Sandbase API
-using `SANDBASE_API_KEY` and `SANDBASE_MODEL` for text, chatbot, and vision
-requests (images are sent as base64 data URIs). If Sandbase fails or returns an
-empty response, `aiClient` falls back to `src/services/ai/geminiClient.js`
-when Gemini keys are configured. Audio transcription always uses Gemini.
+`src/services/ai/nvidiaClient.js` calls the OpenAI-compatible NVIDIA API using
+`NVIDIA_API_KEY`. The Omni model handles text, chatbot, image, and audio
+requests. Text and chatbot requests retry with the Bolt model if Omni fails or
+returns an empty response. Images and audio are sent as base64 data URLs, with
+audio converted to MP3 before transcription. Chatbot requests disable model
+thinking for low latency.
 
 `src/routing/chatbotRouter.ts` downloads direct image messages or quoted image
 replies with `downloadChatbotImage` from the media download helpers and passes
