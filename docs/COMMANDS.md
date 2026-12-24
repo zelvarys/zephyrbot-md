@@ -41,7 +41,8 @@ shows usage, while `list` shows the banned entries.
 `promote`, `demote`, and `kick` accept a mention or a reply. `kickall` requires
 a quick-reply confirmation and is limited to the bot owner, sudo users, or the
 group creator. `metasecure` is a group admin command that locks or unlocks
-group info editing. Group settings, member management, pins, and tags are also
+group info editing. `groupstatus` posts a text, image, or video status for the
+current group. Group settings, member management, pins, and tags are also
 admin commands. The bot must be a group admin for actions that change the group.
 
 ## AI
@@ -69,11 +70,9 @@ daily AI quota where applicable.
 - [x] cdx
 - [x] allgroups
 - [x] groups
-- [x] alwaysonline
 - [x] autoread
 - [x] autorecording
 - [x] autotyping
-- [x] exit
 - [x] del
 - [x] autostatus
 - [x] stats
@@ -237,7 +236,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] delpp
 - [x] getprivacy
 - [x] mode
-- [x] permit
 - [x] unban
 - [x] poststory
 - [x] restart

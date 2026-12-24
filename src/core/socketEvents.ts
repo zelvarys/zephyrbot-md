@@ -76,14 +76,6 @@ function attach(sock, bot, saveCreds) {
     handleGroupParticipantsUpdate(sock, bot, update)
   );
 
-  if (global.alwaysOnlineTimer) clearInterval(global.alwaysOnlineTimer);
-
-  global.alwaysOnlineTimer = setInterval(() => {
-    if (botState.getFlag('alwaysonline') && bot.isConnected) {
-      sock.sendPresenceUpdate('available').catch(() => {});
-    }
-  }, 60000);
-
   startPresenceLoop(sock, bot);
 }
 

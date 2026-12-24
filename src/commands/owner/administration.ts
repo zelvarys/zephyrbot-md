@@ -253,7 +253,6 @@ const groupsCommand: CommandDefinition = {
   }
 };
 
-const alwaysonlineCommand = flagToggle('alwaysonline', 'Always online', 'alwaysonline', 3, 'Keeps the bot marked online.');
 const autoreadCommand = flagToggle('autoread', 'Auto-read', 'autoread', 4, 'Marks incoming messages as read.');
 const autorecordingCommand = flagToggle('autorecording', 'Auto-recording', 'autorecording', 5, 'Keeps the recording indicator active.');
 const autostatusCommand = flagToggle('autostatus', 'Auto-view statuses', 'autostatus', 6, 'Views new status updates.');
@@ -501,61 +500,6 @@ const metasecureCommand: CommandDefinition = {
   }
 };
 
-const permitCommand: CommandDefinition = {
-  name: 'permit',
-  category: 'Owner',
-  description: 'Manage users allowed in private mode',
-  usage: 'permit <add|remove|list> [number]',
-  ownerOnly: true,
-  order: 24,
-  handler: async (ctx) => {
-    const action = (ctx.args[0] || '').toLowerCase();
-    const list = Array.isArray(global.permittedUsers) ? global.permittedUsers : [];
-
-    if (!action || action === 'list') {
-      if (list.length === 0) {
-        return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, 'There are no permitted users.');
-      }
-
-      return replies.plainReply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        list
-          .map((jid: string) => `• +${groupHelpers.jidToNumber(jid)}`)
-          .join('\n')
-      );
-    }
-
-    if (!['add', 'remove', 'del', 'delete'].includes(action)) {
-      return missing(ctx, 'permit <add|remove|list> [number]');
-    }
-
-    const target = targetFromArgs(ctx, 1);
-    if (!target) return missing(ctx, 'permit <add|remove|list> [number]');
-
-    if (action === 'add') {
-      const added = botState.addPermitted(target);
-      if (!added) return failed(ctx, 'That user is already permitted.');
-      return replies.plainReply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `✓ Permitted +${groupHelpers.jidToNumber(target)}.`
-      );
-    }
-
-    const removed = botState.removePermitted(target);
-    if (!removed) return failed(ctx, 'That user is not permitted.');
-    return replies.plainReply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✓ Removed +${groupHelpers.jidToNumber(target)} from permitted users.`
-    );
-  }
-};
-
 async function getStatusJidList(sock: any): Promise<string[]> {
   const groups =
     typeof sock.groupFetchAllParticipating === 'function'
@@ -768,7 +712,6 @@ const updateCommand: CommandDefinition = {
 module.exports = [
   allgroupsCommand,
   groupsCommand,
-  alwaysonlineCommand,
   autoreadCommand,
   autorecordingCommand,
   autostatusCommand,
@@ -781,7 +724,6 @@ module.exports = [
   delCommand,
   getprivacyCommand,
   metasecureCommand,
-  permitCommand,
   poststoryCommand,
   selectCommand,
   setppCommand,

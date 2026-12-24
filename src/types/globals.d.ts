@@ -16,7 +16,6 @@ declare global {
   var bannedUsers: string[];
   var permittedUsers: string[];
   var chatbotDm: boolean;
-  var alwaysOnlineTimer: any;
 
   var activeGames: Map<string, any>;
   var tictactoeGames: Map<string, any>;

@@ -3,12 +3,10 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
-const groupSettings = require('../../models/groupSettingsModel');
-const confirmations = require('../../utils/confirmations');
 const { downloadQuotedMedia } = require('../../services/media/downloadHelpers');
 const { setProfilePicture } = require('../../services/media/profilePicture');
 
-function missing(ctx: CommandContext, usage: string, options: any = {}) {
+function missing(ctx: CommandContext, usage: string | string[], options: any = {}) {
   return replies.reply(
     ctx.sock,
     ctx.msg,
@@ -52,25 +50,53 @@ async function hasGroupPicture(ctx: CommandContext) {
 const groupstatusCommand: CommandDefinition = {
   name: 'groupstatus',
   category: 'Admin',
-  description: 'Show group command statuses',
-  usage: 'groupstatus',
+  description: 'Post a text or media status to this group',
+  usage: ['groupstatus <text>', 'groupstatus (reply to media)'],
   adminOnly: true,
   groupOnly: true,
   order: 2,
   handler: async (ctx) => {
-    const current = groupSettings.get(ctx.sender);
-    const toggles: [string, boolean][] = [
-      ['antilink', current.antilink === true],
-      ['antispam', current.antispam === true],
-      ['antisticker', current.antisticker === true],
-      ['banword', Array.isArray(current.bannedWords) && current.bannedWords.length > 0],
-      ['welcome', current.welcome?.enabled === true],
-      ['goodbye', current.goodbye?.enabled === true]
-    ];
+    const text = (ctx.fullText || '').trim();
 
-    const rows = toggles.map(([name, enabled]) => `• *${name}:* ${enabled ? 'ON' : 'OFF'}`);
+    let media: any = null;
+    try {
+      media = await downloadQuotedMedia(ctx.sock, ctx.msg);
+    } catch (err) {
+      return failed(ctx, 'I could not download the replied media.');
+    }
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, rows.join('\n'));
+    if (!text && !media) {
+      return missing(ctx, ['groupstatus <text>', 'groupstatus (reply to media)']);
+    }
+
+    if (media && media.type !== 'image' && media.type !== 'video') {
+      if (!text) {
+        return failed(ctx, 'Reply to an image or video to post as a group status.');
+      }
+      media = null;
+    }
+
+    try {
+      let content: any;
+      const options: any = { groupStatus: true };
+
+      if (media?.type === 'image') {
+        content = { image: media.buffer };
+        if (text) content.caption = text;
+      } else if (media?.type === 'video') {
+        content = { video: media.buffer };
+        if (text) content.caption = text;
+      } else {
+        content = { text };
+        options.backgroundColor = '#111827';
+        options.font = 1;
+      }
+
+      await ctx.sock.sendMessage(ctx.sender, content, options);
+      return replies.plainReply(ctx.sock, ctx.msg, ctx.sender, '✓ Group status posted.');
+    } catch (err) {
+      return failed(ctx, 'I could not post the group status.');
+    }
   }
 };
 
@@ -107,42 +133,6 @@ const approvalCommand: CommandDefinition = {
     } catch (err) {
       return failed(ctx, 'I could not change the approval setting.');
     }
-  }
-};
-
-const exitCommand: CommandDefinition = {
-  name: 'exit',
-  category: 'Bot',
-  description: 'Make the bot leave this group',
-  usage: 'exit',
-  ownerOnly: true,
-  sudoAllowed: true,
-  groupOnly: true,
-  order: 8,
-  handler: async (ctx) => {
-    const token = confirmations.create(ctx.sender, ctx.userJid, {
-      command: 'exit',
-      onConfirm: async ({ sock, sender }: any) => {
-        try {
-          await sock.groupLeave(sender);
-        } catch (err) {
-          await replies.plainReply(
-            sock,
-            ctx.msg,
-            sender,
-            replies.invalidInput('I could not leave this group.')
-          );
-        }
-      }
-    });
-
-    return confirmations.prompt(ctx.sock, ctx.msg, ctx.sender, {
-      body: '*Leave group?*\n\nThis will remove the bot from this group.',
-      footer: 'This action cannot be undone.',
-      confirmText: 'Leave',
-      cancelText: null,
-      token
-    });
   }
 };
 
@@ -403,7 +393,6 @@ const ephemeralCommand: CommandDefinition = {
 module.exports = [
   groupstatusCommand,
   approvalCommand,
-  exitCommand,
   delgdescCommand,
   delgppCommand,
   gcnameCommand,

@@ -26,7 +26,7 @@ document generation, media editing, group moderation, and everyday utilities.
   purple, snow, dramatic, matrix, and 1917.
 - **Group and admin:** welcome/goodbye, anti-feature toggles, banned words,
   moderation, member management, and group tools.
-- **Owner and bot controls:** mode, sudo, permits, bans, broadcast, reactions,
+- **Owner and bot controls:** mode, sudo, bans, broadcast, reactions,
   reload, shell, update, and shutdown.
 - **General, search, and tools:** notes, profile pictures, reposting, view-once
   viewing, stickers, URL and screenshot tools, encoding, decoding, hashing,
@@ -139,13 +139,13 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**180 commands** across 13 active categories.
+**177 commands** across 13 active categories.
 
 | Category | Count |
 | --- | ---: |
 | Admin | 24 |
 | AI | 5 |
-| Bot | 14 |
+| Bot | 12 |
 | Document | 10 |
 | Downloader | 10 |
 | Adventure | 33 |
@@ -153,7 +153,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Games | 13 |
 | General | 20 |
 | Media Editor | 9 |
-| Owner | 17 |
+| Owner | 16 |
 | Search | 4 |
 | Tools | 14 |
 
