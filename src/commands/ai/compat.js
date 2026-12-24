@@ -3,9 +3,10 @@ const ai = require('../aiCommands');
 module.exports = [
   {
     name: 'chatbot',
-    category: 'AI',
+    category: 'Owner',
     description: 'Replies automatically in chats.',
     usage: 'chatbot on/off',
+    ownerOnly: true,
     order: 1,
     handler: ({ sock, msg, sender, userJid, args }) =>
       ai.chatbot(sock, msg, sender, userJid, args)

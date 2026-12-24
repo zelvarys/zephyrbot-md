@@ -7,7 +7,7 @@ const PAIR_USAGE = 'pair <number>';
 
 const pairCommand: CommandDefinition = {
   name: 'pair',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Generate a WhatsApp pairing code',
   usage: PAIR_USAGE,
   ownerOnly: true,

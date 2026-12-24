@@ -89,6 +89,7 @@ function register(definition, file) {
     usage: definition.usage || name,
     order: Number.isFinite(definition.order) ? definition.order : 999,
     ownerOnly: definition.ownerOnly === true,
+    sudoAllowed: definition.sudoAllowed === true,
     adminOnly: definition.adminOnly === true,
     botAdmin: definition.botAdmin === true,
     groupOnly: definition.groupOnly === true,

@@ -27,6 +27,7 @@ Legend:
 - [x] kick
 - [x] kickall
 - [x] lockgc
+- [x] metasecure
 - [x] pin
 - [x] promote
 - [x] setgpp
@@ -39,7 +40,8 @@ Anti-feature toggles are stored per group in `data/group_settings.json`.
 shows usage, while `list` shows the banned entries.
 `promote`, `demote`, and `kick` accept a mention or a reply. `kickall` requires
 a quick-reply confirmation and is limited to the bot owner, sudo users, or the
-group creator. Group settings, member management, pins, and tags are also
+group creator. `metasecure` is a group admin command that locks or unlocks
+group info editing. Group settings, member management, pins, and tags are also
 admin commands. The bot must be a group admin for actions that change the group.
 
 ## AI
@@ -48,12 +50,11 @@ admin commands. The bot must be a group admin for actions that change the group.
 - [x] mood
 - [x] deepseek
 - [x] claude
-- [x] chatbot
 
 All text and vision AI features use Sandbase's DeepSeek model by default, with
 Gemini as an optional fallback when configured. `/codex`, `/deepseek`, and
 `/claude` are personas over the shared AI client; `/mood` sets the group chatbot
-tone; `/chatbot` toggles automatic replies. The chatbot can read images sent
+tone. The chatbot can read images sent
 directly or quoted in a reply, using captions as prompts or describing bare
 images. Audio transcription remains on Gemini because the Sandbase model does
 not support audio. Text, vision, and image-chatbot requests consume the shared
@@ -61,48 +62,21 @@ daily AI quota where applicable.
 
 ## Bot
 
-- [x] anticall
-- [x] autoreact
 - [x] cdx
-- [x] sudo
 - [x] react
-- [x] cmdreact
-- [x] pair
 - [x] allgroups
 - [x] groups
-- [x] alwaysonline
-- [x] autoread
-- [x] autorecording
-- [x] autotyping
-- [x] ban
-- [x] banlist
-- [x] broadcast
-- [x] callink
-- [x] exit
-- [x] chatbotdm
-- [x] setpp
-- [x] delpp
 - [x] del
 - [x] getprivacy
-- [x] metasecure
-- [x] mode
 - [x] p-status
-- [x] permit
-- [x] unban
-- [x] poststory
-- [x] restart
-- [x] select
-- [x] autostatus
 - [x] ownerstatus
-- [x] shell
-- [x] shutdown
 - [x] stats
 - [x] update
 
-Owner toggles are persisted in `data/bot_settings.json`. `update` runs
-`git pull --ff-only`, and `shell` runs the provided command on the host.
-`poststory` requires a replied media message. `del` deletes a replied bot
-message. Owner details are available from `owner`.
+Bot controls in this category are available to the owner and sudo users.
+`update` runs `git pull --ff-only`, `ownerstatus` shows the owner toggle
+statuses, and `del` deletes a replied bot message. Owner toggles are persisted
+in `data/bot_settings.json`. Owner details are available from `owner`.
 
 ## Document
 
@@ -244,6 +218,40 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] snow
 - [x] dramatic
 - [x] matrix
+
+## Owner
+
+- [x] anticall
+- [x] autoreact
+- [x] sudo
+- [x] chatbot
+- [x] cmdreact
+- [x] pair
+- [x] alwaysonline
+- [x] autoread
+- [x] autorecording
+- [x] autotyping
+- [x] ban
+- [x] banlist
+- [x] broadcast
+- [x] callink
+- [x] exit
+- [x] chatbotdm
+- [x] setpp
+- [x] delpp
+- [x] mode
+- [x] permit
+- [x] unban
+- [x] poststory
+- [x] restart
+- [x] select
+- [x] autostatus
+- [x] shell
+- [x] shutdown
+
+Owner commands are restricted to the bot owner. Sudo users are excluded.
+`chatbot` toggles automatic replies; `shell` runs the provided command on the
+host; `poststory` requires a replied media message.
 
 ## Search
 

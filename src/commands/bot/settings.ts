@@ -38,7 +38,7 @@ function sudoNumber(ctx: CommandContext): string {
 
 const anticallCommand: CommandDefinition = {
   name: 'anticall',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Automatically reject incoming calls',
   usage: 'anticall <on|off>',
   ownerOnly: true,
@@ -76,7 +76,7 @@ const anticallCommand: CommandDefinition = {
 
 const autoreactCommand: CommandDefinition = {
   name: 'autoreact',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Automatically react to incoming messages',
   usage: 'autoreact <on|off>',
   ownerOnly: true,
@@ -144,7 +144,9 @@ const cdxCommand: CommandDefinition = {
     }
 
     const access = command.ownerOnly
-      ? 'Owner/sudo'
+      ? command.sudoAllowed
+        ? 'Owner/sudo'
+        : 'Owner'
       : command.adminOnly
         ? 'Group admins'
         : command.groupOnly
@@ -166,7 +168,7 @@ const cdxCommand: CommandDefinition = {
 
 const sudoCommand: CommandDefinition = {
   name: 'sudo',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Manage sudo users',
   usage: SUDO_USAGE,
   ownerOnly: true,
@@ -252,7 +254,7 @@ const reactCommand: CommandDefinition = {
 
 const cmdreactCommand: CommandDefinition = {
   name: 'cmdreact',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Set the reaction emoji for a command',
   usage: 'cmdreact <command> <emoji>',
   ownerOnly: true,

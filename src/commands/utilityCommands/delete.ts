@@ -1,9 +1,9 @@
-const ownerChecker = require('../../utils/ownerChecker');
+const permissions = require('../../core/permissions');
 const state = require('../../utils/stateHelpers');
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 
-// delete - reply to a bot message to delete it. Owner only.
+// delete - reply to a bot message to delete it. Owner or sudo only.
 async function handle(sock, msg, sender, userJid) {
   const ctx = msg.message?.extendedTextMessage?.contextInfo;
   const repliedToId = ctx?.stanzaId;
@@ -23,9 +23,9 @@ async function handle(sock, msg, sender, userJid) {
     }, { quoted: msg });
   }
 
-  if (!ownerChecker.isOwner(userJid)) {
+  if (!permissions.isOwner(userJid) && !permissions.isSudo(userJid)) {
     return sock.sendMessage(sender, {
-      text: '✗ Only the owner can delete bot messages!'
+      text: '✗ Only the owner or sudo users can delete bot messages!'
     }, { quoted: msg });
   }
 

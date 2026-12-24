@@ -19,6 +19,7 @@ export interface CommandDefinition {
   usage?: string | string[];
   order?: number;
   ownerOnly?: boolean;
+  sudoAllowed?: boolean;
   adminOnly?: boolean;
   botAdmin?: boolean;
   groupOnly?: boolean;

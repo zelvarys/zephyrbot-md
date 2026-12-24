@@ -135,7 +135,7 @@ function flagToggle(
 ): CommandDefinition {
   return {
     name,
-    category: 'Bot',
+    category: 'Owner',
     description,
     usage: `${name} <on|off>`,
     ownerOnly: true,
@@ -183,6 +183,7 @@ const allgroupsCommand: CommandDefinition = {
   description: 'List every group the bot is in',
   usage: 'allgroups',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 2,
   handler: async (ctx) => {
     try {
@@ -218,6 +219,7 @@ const groupsCommand: CommandDefinition = {
   description: 'List groups that have been active since the bot came online',
   usage: 'groups',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 2,
   handler: async (ctx) => {
     const onlineSince = Number(ctx.bot?.onlineSince || 0);
@@ -256,6 +258,7 @@ const ownerstatusCommand: CommandDefinition = {
   description: 'Show all owner toggle statuses',
   usage: 'ownerstatus',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 1,
   handler: async (ctx) => {
     const toggles: [string, boolean][] = [
@@ -284,7 +287,7 @@ const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 
 
 const banCommand: CommandDefinition = {
   name: 'ban',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Ban a user from using the bot',
   usage: ['ban <number>', 'ban @mention'],
   ownerOnly: true,
@@ -307,7 +310,7 @@ const banCommand: CommandDefinition = {
 
 const unbanCommand: CommandDefinition = {
   name: 'unban',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Unban a user',
   usage: ['unban <number>', 'unban @mention'],
   ownerOnly: true,
@@ -331,7 +334,7 @@ const unbanCommand: CommandDefinition = {
 
 const banlistCommand: CommandDefinition = {
   name: 'banlist',
-  category: 'Bot',
+  category: 'Owner',
   description: 'List users who are banned from using the bot',
   usage: 'banlist',
   ownerOnly: true,
@@ -372,7 +375,7 @@ const banlistCommand: CommandDefinition = {
 
 const callinkCommand: CommandDefinition = {
   name: 'callink',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Create a direct WhatsApp chat link',
   usage: 'callink [number]',
   ownerOnly: true,
@@ -397,7 +400,7 @@ const callinkCommand: CommandDefinition = {
 
 const chatbotdmCommand: CommandDefinition = {
   name: 'chatbotdm',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Replies to private chats automatically.',
   usage: 'chatbotdm <on|off>',
   ownerOnly: true,
@@ -436,7 +439,7 @@ const chatbotdmCommand: CommandDefinition = {
 
 const delppCommand: CommandDefinition = {
   name: 'delpp',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Remove the bot profile picture',
   usage: 'delpp',
   ownerOnly: true,
@@ -461,6 +464,7 @@ const delCommand: CommandDefinition = {
   description: 'Delete a bot message',
   usage: 'del (reply a bot message)',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 16,
   handler: ({ sock, msg, sender, userJid }) =>
     deleteCmd.handle(sock, msg, sender, userJid)
@@ -472,6 +476,7 @@ const getprivacyCommand: CommandDefinition = {
   description: 'Show account privacy settings',
   usage: 'getprivacy',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 18,
   handler: async (ctx) => {
     try {
@@ -494,10 +499,11 @@ const getprivacyCommand: CommandDefinition = {
 
 const metasecureCommand: CommandDefinition = {
   name: 'metasecure',
-  category: 'Bot',
+  category: 'Admin',
   description: 'Lock or unlock group info editing',
   usage: 'metasecure <on|off>',
-  ownerOnly: true,
+  adminOnly: true,
+  botAdmin: true,
   groupOnly: true,
   order: 21,
   handler: async (ctx) => {
@@ -553,6 +559,7 @@ const pStatusCommand: CommandDefinition = {
   description: 'Set the bot profile status',
   usage: 'p-status <text>',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 23,
   handler: async (ctx) => {
     const text = (ctx.fullText || '').trim();
@@ -570,7 +577,7 @@ const pStatusCommand: CommandDefinition = {
 
 const permitCommand: CommandDefinition = {
   name: 'permit',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Manage users allowed in private mode',
   usage: 'permit <add|remove|list> [number]',
   ownerOnly: true,
@@ -643,7 +650,7 @@ async function getStatusJidList(sock: any): Promise<string[]> {
 
 const poststoryCommand: CommandDefinition = {
   name: 'poststory',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Post a text or media status',
   usage: ['poststory <text>', 'poststory (reply to media)'],
   ownerOnly: true,
@@ -676,9 +683,10 @@ const poststoryCommand: CommandDefinition = {
 
 const selectCommand: CommandDefinition = {
   name: 'select',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Show the JID of the replied member',
   usage: 'select (reply to a member)',
+  ownerOnly: true,
   groupOnly: true,
   order: 30,
   handler: async (ctx) => {
@@ -697,7 +705,7 @@ const selectCommand: CommandDefinition = {
 
 const setppCommand: CommandDefinition = {
   name: 'setpp',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Set the bot profile picture from a replied image',
   usage: 'setpp (reply an image)',
   ownerOnly: true,
@@ -733,7 +741,7 @@ const setppCommand: CommandDefinition = {
 
 const shellCommand: CommandDefinition = {
   name: 'shell',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Run a shell command',
   usage: 'shell <command>',
   ownerOnly: true,
@@ -768,7 +776,7 @@ const shellCommand: CommandDefinition = {
 
 const shutdownCommand: CommandDefinition = {
   name: 'shutdown',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Save data and stop the bot',
   usage: 'shutdown',
   ownerOnly: true,
@@ -805,6 +813,7 @@ const updateCommand: CommandDefinition = {
   description: 'Pull the latest code from git',
   usage: 'update',
   ownerOnly: true,
+  sudoAllowed: true,
   order: 41,
   handler: async (ctx) => {
     try {

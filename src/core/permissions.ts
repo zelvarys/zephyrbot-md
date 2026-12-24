@@ -127,7 +127,9 @@ async function authorize(command, ctx) {
   }
 
   if (command.ownerOnly) {
-    if (!isOwner(userJid) && !isSudo(userJid)) {
+    const allowed = isOwner(userJid) || (command.sudoAllowed === true && isSudo(userJid));
+
+    if (!allowed) {
       return { ok: false, message: '✗ That command is only available to the bot owner.' };
     }
   } else if (command.adminOnly) {

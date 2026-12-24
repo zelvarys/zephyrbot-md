@@ -112,7 +112,7 @@ const approvalCommand: CommandDefinition = {
 
 const exitCommand: CommandDefinition = {
   name: 'exit',
-  category: 'Bot',
+  category: 'Owner',
   description: 'Make the bot leave this group',
   usage: 'exit',
   ownerOnly: true,

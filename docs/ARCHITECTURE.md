@@ -56,6 +56,7 @@ module.exports = {
   usage: 'ping',
   order: 10,
   ownerOnly: false,
+  sudoAllowed: false,
   adminOnly: false,
   groupOnly: false,
   cooldown: 2000,
@@ -116,9 +117,13 @@ Unlisted commands fall to the end alphabetically.
 - `isSudo(userJid)` - checks the persisted sudo list.
 - `isGroupAdmin(sock, groupJid, userJid)` - uses cached `global.groupData`, then
   refreshes metadata if needed.
-- `authorize(command, ctx)` - returns `{ ok, reason }`.
+- `authorize(command, ctx)` - returns `{ ok, message }`.
 
-Order of checks: group-only, owner, sudo, admin, then general access.
+Order of checks: group-only, strict owner, admin, bot-admin, then general
+access. `ownerOnly` commands admit only the owner unless `sudoAllowed` is also
+set, in which case sudo users are admitted too. `Owner` category commands are
+owner-only without `sudoAllowed`; `adminOnly` commands still let owner and sudo
+bypass group-admin checks.
 
 ## Models and persistence
 
