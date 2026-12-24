@@ -7,16 +7,30 @@ const { hasImageMessage, downloadChatbotImage } = require('../services/media/dow
 // A short acknowledgement beats a full AI round-trip for a bare mention.
 const FIXED_TAG_REPLY = 'Hey, how can I help you?';
 
+async function sendTyping(sock, jid, state) {
+  if (typeof sock.sendPresenceUpdate !== 'function') return;
+
+  try {
+    await sock.sendPresenceUpdate(state, jid);
+  } catch {}
+}
+
 async function respond(sock, msg, text, sender, userJid, stats, hasImage) {
-  const image = hasImage ? await downloadChatbotImage(sock, msg) : null;
-  const cleanText = typeof text === 'string' ? text.trim() : '';
+  await sendTyping(sock, sender, 'composing');
 
-  if (!image && !cleanText) return;
+  try {
+    const image = hasImage ? await downloadChatbotImage(sock, msg) : null;
+    const cleanText = typeof text === 'string' ? text.trim() : '';
 
-  const reply = await chatbotConversation.generateResponse(cleanText, userJid, sender, image);
-  if (reply) {
-    await sock.sendMessage(sender, { text: reply }, { quoted: msg });
-    if (stats) stats.commandsExecuted++;
+    if (!image && !cleanText) return;
+
+    const reply = await chatbotConversation.generateResponse(cleanText, userJid, sender, image);
+    if (reply) {
+      await sock.sendMessage(sender, { text: reply }, { quoted: msg });
+      if (stats) stats.commandsExecuted++;
+    }
+  } finally {
+    await sendTyping(sock, sender, 'paused');
   }
 }
 
