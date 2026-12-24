@@ -44,7 +44,8 @@ async function translate(sock, msg, sender, userJid, args) {
 
   if (result.success) {
     await sock.sendMessage(sender, {
-      text: result.translation
+      text: result.translation,
+      raw: true
     }, { quoted: msg });
   } else {
     await sock.sendMessage(sender, {
