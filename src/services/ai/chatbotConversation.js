@@ -123,9 +123,9 @@ ${instruction}`;
         image.buffer,
         image.mimetype || 'image/jpeg',
         prompt,
-        { temperature: 0.8 }
+        { temperature: 0.8, maxOutputTokens: 256 }
       )
-      : await aiClient.generateChatbotText(prompt);
+      : await aiClient.generateChatbotText(prompt, { maxOutputTokens: 256 });
 
     if (!response || response.startsWith('❌') || response.startsWith('⚠️')) {
       return SERVICE_UNAVAILABLE;

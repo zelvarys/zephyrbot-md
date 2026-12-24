@@ -1,5 +1,7 @@
+const { getMessageContextInfo } = require('./messageHelpers');
+
 function getContextInfo(msg: any): any {
-  return msg?.message?.extendedTextMessage?.contextInfo || null;
+  return getMessageContextInfo(msg);
 }
 
 function getTargetJid(msg: any, fallback: string): string {

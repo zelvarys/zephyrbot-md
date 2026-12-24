@@ -31,8 +31,21 @@ function extractText(message: any): string {
   return '';
 }
 
+function getMessageContextInfo(msg: any): any {
+  const message = unwrapMessage(msg?.message);
+  if (!message) return null;
+
+  for (const value of Object.values(message)) {
+    if (value && typeof value === 'object' && (value as any).contextInfo) {
+      return (value as any).contextInfo;
+    }
+  }
+
+  return (message as any).contextInfo || null;
+}
+
 function getRawQuotedMessage(msg: any): any {
-  return msg?.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
+  return getMessageContextInfo(msg)?.quotedMessage || null;
 }
 
 function getQuotedMessage(msg: any): any {
@@ -70,11 +83,11 @@ function getQuotedText(msg: any): string {
 }
 
 function getQuotedStanzaId(msg: any): string | null {
-  return msg?.message?.extendedTextMessage?.contextInfo?.stanzaId || null;
+  return getMessageContextInfo(msg)?.stanzaId || null;
 }
 
 function getMentionedJids(msg: any): string[] {
-  const mentioned = msg?.message?.extendedTextMessage?.contextInfo?.mentionedJid;
+  const mentioned = getMessageContextInfo(msg)?.mentionedJid;
   return Array.isArray(mentioned) ? mentioned : [];
 }
 
@@ -85,6 +98,7 @@ function getFirstMentioned(msg: any): string | null {
 module.exports = {
   unwrapMessage,
   extractText,
+  getMessageContextInfo,
   getRawQuotedMessage,
   getQuotedMessage,
   getQuotedText,

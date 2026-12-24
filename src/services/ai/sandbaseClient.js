@@ -1,7 +1,7 @@
 const config = require('../../config');
 
 const DEFAULT_MAX_TOKENS = 2048;
-const MIN_MAX_TOKENS = 1024;
+const MIN_MAX_TOKENS = 64;
 const MAX_MAX_TOKENS = 8192;
 const REQUEST_TIMEOUT_MS = 60000;
 
@@ -43,7 +43,8 @@ async function complete(messages, generationConfig = {}, defaultTemperature = 0.
         model: config.sandbaseModel,
         messages,
         max_tokens: maxTokens,
-        temperature
+        temperature,
+        reasoning_effort: 'none'
       }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });

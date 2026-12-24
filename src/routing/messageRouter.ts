@@ -12,6 +12,7 @@ const reactions = require('../utils/messageReactions');
 const groupModeration = require('../services/groupModeration');
 const confirmations = require('../utils/confirmations');
 const { markMessageRead } = require('../utils/readReceipts');
+const { extractText, getMessageContextInfo } = require('../utils/messageHelpers');
 const { notifyBannedUser } = require('../utils/bannedNotice');
 
 function sameUser(first: string, second: string): boolean {
@@ -32,7 +33,7 @@ async function routeMessage(sock, bot, msg, stats) {
   ].filter(Boolean);
   const isSelf = selfIds.some((jid: string) => sameUser(userJid, jid));
 
-  const ctx = msg.message?.extendedTextMessage?.contextInfo;
+  const ctx = getMessageContextInfo(msg);
   const repliedToMessageId = ctx?.stanzaId;
 
   if (botState.getFlag('autoread') && !isSelf) {
@@ -136,12 +137,7 @@ async function fetchGroupMetadata(sock, jid) {
 }
 
 function extractMessageText(msg) {
-  if (msg.message?.conversation) return msg.message.conversation;
-  if (msg.message?.extendedTextMessage?.text) return msg.message.extendedTextMessage.text;
-  if (msg.message?.imageMessage?.caption) return msg.message.imageMessage.caption;
-  if (msg.message?.videoMessage?.caption) return msg.message.videoMessage.caption;
-  if (msg.message?.documentMessage?.caption) return msg.message.documentMessage.caption;
-  return '';
+  return extractText(msg?.message);
 }
 
 function storeChatHistory(sender, userJid, text) {

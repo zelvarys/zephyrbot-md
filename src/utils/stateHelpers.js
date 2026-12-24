@@ -8,6 +8,7 @@
 // bot.
 
 const config = require('../config');
+const { getMessageContextInfo } = require('./messageHelpers');
 
 const downloadLocks = new Map();
 const DOWNLOAD_LOCK_MAX_MS = 120 * 1000;
@@ -77,7 +78,7 @@ function isReplyToBot(msg) {
   const chatJid = msg.key.remoteJid;
   if (!chatJid.endsWith('@g.us')) return true;
 
-  const ctx = msg.message?.extendedTextMessage?.contextInfo;
+  const ctx = getMessageContextInfo(msg);
   if (!ctx) return false;
 
   return isBotMessageId(ctx.stanzaId);

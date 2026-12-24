@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const config = require('../config');
+const { unwrapMessage } = require('./messageHelpers');
 
 function getBotLid() {
   if (global.botInstance && global.botInstance.botLid) {
@@ -35,12 +36,34 @@ function getBotNumber() {
   return botUserId.split(':')[0].split('@')[0];
 }
 
+function collectMentionedJids(msg) {
+  const message = unwrapMessage(msg?.message);
+  if (!message) return [];
+
+  const mentioned = [];
+
+  for (const value of Object.values(message)) {
+    if (!value || typeof value !== 'object') continue;
+
+    const contextInfo = value.contextInfo;
+    if (Array.isArray(contextInfo?.mentionedJid)) {
+      mentioned.push(...contextInfo.mentionedJid);
+    }
+  }
+
+  if (Array.isArray(message.contextInfo?.mentionedJid)) {
+    mentioned.push(...message.contextInfo.mentionedJid);
+  }
+
+  return mentioned;
+}
+
 function isBotMentioned(msg, text) {
   const botNumber = getBotNumber();
   const botLid = getBotLid();
 
-  const mentionedJids = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid;
-  if (Array.isArray(mentionedJids) && mentionedJids.length > 0) {
+  const mentionedJids = collectMentionedJids(msg);
+  if (mentionedJids.length > 0) {
     const hit = mentionedJids.some((mentionedJid) => {
       const clean = mentionedJid.split(':')[0].split('@')[0];
       if (botNumber && clean === botNumber) return true;
@@ -56,7 +79,9 @@ function isBotMentioned(msg, text) {
     if (
       lower.includes('@zephyrbot') ||
       lower.includes('@bot') ||
-      lower.includes(`@${config.botName.toLowerCase()}`)
+      lower.includes(`@${config.botName.toLowerCase()}`) ||
+      (botNumber && lower.includes(`@${botNumber}`)) ||
+      (botLid && lower.includes(`@${botLid}`))
     ) {
       return true;
     }

@@ -102,7 +102,8 @@ async function getMetadata(sock, groupJid) {
 }
 
 function contextInfo(msg) {
-  return msg?.message?.extendedTextMessage?.contextInfo || null;
+  const { getMessageContextInfo } = require('./messageHelpers');
+  return getMessageContextInfo(msg);
 }
 
 function mentionedJids(msg) {
