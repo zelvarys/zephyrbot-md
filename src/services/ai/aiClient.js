@@ -6,13 +6,18 @@ function hasGemini() {
   return Array.isArray(config.geminiApiKeys) && config.geminiApiKeys.length > 0;
 }
 
+function sanitizeAiText(text) {
+  if (typeof text !== 'string') return text;
+  return text.replace(/[\u2014\u2015]/g, '-');
+}
+
 async function withFallback(sandbaseCall, geminiCall) {
   const result = await sandbaseCall();
 
-  if (result) return result;
+  if (result) return sanitizeAiText(result);
   if (!hasGemini()) return null;
 
-  return geminiCall();
+  return sanitizeAiText(await geminiCall());
 }
 
 async function generateText(prompt, generationConfig = {}) {
@@ -38,10 +43,11 @@ async function generateImageText(buffer, mimeType, prompt, generationConfig = {}
 
 async function generateAudioText(buffer, mimeType, prompt, generationConfig = {}) {
   if (!hasGemini()) return null;
-  return geminiClient.generateAudioText(buffer, mimeType, prompt, generationConfig);
+  return sanitizeAiText(await geminiClient.generateAudioText(buffer, mimeType, prompt, generationConfig));
 }
 
 module.exports = {
+  sanitizeAiText,
   generateText,
   generateChatbotText,
   generateImageText,

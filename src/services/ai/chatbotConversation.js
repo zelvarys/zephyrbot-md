@@ -103,8 +103,8 @@ async function generateResponse(text, userJid, chatJid, image = null) {
     const persona = moodPrompts.getPersona(mood);
 
     const instruction = image
-      ? `Reply to ${senderName} about the attached image. 2 sentences max. No name prefix. No filler.`
-      : `Reply to ${senderName}. 2 sentences max. No name prefix. No filler.`;
+      ? `Reply to ${senderName} about the attached image. 2 sentences max. No name prefix. No filler. Never use em dashes.`
+      : `Reply to ${senderName}. 2 sentences max. No name prefix. No filler. Never use em dashes.`;
 
     const prompt = context
       ? `${persona}
