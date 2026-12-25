@@ -111,7 +111,8 @@ async function username(sock, msg, sender, userJid, args) {
   userModel.updateUser(userJid, { username: newUsername });
 
   await sock.sendMessage(sender, {
-    text: `✓ *Username Updated!*\n• *New Username:* ${newUsername}`
+    text: `✓ Username updated to *${newUsername}*`,
+    raw: true
   }, { quoted: msg });
 }
 
