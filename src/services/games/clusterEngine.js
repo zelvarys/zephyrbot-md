@@ -1,5 +1,4 @@
 const wordValidator = require('../../utils/wordValidator');
-const userModel = require('../../models/userModel');
 
 const minPlayers = 3;
 const maxPlayers = 8;
@@ -101,10 +100,6 @@ function startGame(orderedPlayers) {
     gameMessageId: null,
     lastMessageId: null
   };
-
-  for (const player of orderedPlayers) {
-    userModel.recordParticipation(player);
-  }
 
   const text = `One player at a time. 20 seconds to answer.
 Reply with any valid English word ${describeChallenge(state.challenge)}.

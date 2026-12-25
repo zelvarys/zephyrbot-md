@@ -2,17 +2,12 @@ const config = require('../../config');
 const { load } = require('../../utils/contentLoader');
 const gameRules = require('../../utils/gameRules');
 const userModel = require('../../models/userModel');
-const gameStatsModel = require('../../models/gameStatsModel');
 const { isWord } = require('../../utils/wordValidator');
 
 function activeGameMessage(chatJid) {
   if (gameRules.canStartGame(chatJid, 'wordle')) return null;
   const active = global.activeGames.get(chatJid);
   return `❌ A ${gameRules.gameLabel(active.type)} game is already active!`;
-}
-
-function recordParticipation(userJid) {
-  if (userJid) userModel.recordParticipation(userJid);
 }
 
 function scoreWordle(guess, answer) {
@@ -48,8 +43,6 @@ function startWordle(chatJid, bot, userJid) {
   const blocked = activeGameMessage(chatJid);
   if (blocked) return blocked;
 
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const words = load('wordle');
   const word = words[Math.floor(Math.random() * words.length)].toLowerCase();
   const now = Date.now();
@@ -66,8 +59,6 @@ function startWordle(chatJid, bot, userJid) {
     lastMessageId: null
   });
 
-  recordParticipation(userJid);
-
   return `Guess the 5-letter word in 6 tries.
 🟩 right letter, right spot
 🟨 right letter, wrong spot
@@ -81,7 +72,6 @@ function processWordle(chatJid, userJid, rawGuess) {
   if (!game || game.type !== 'wordle') return null;
 
   gameRules.touchGame(game);
-  recordParticipation(userJid);
 
   const guess = String(rawGuess).trim().toLowerCase();
 
@@ -103,8 +93,6 @@ function processWordle(chatJid, userJid, rawGuess) {
   if (guess === game.word) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 50);
-    userModel.addWin(userJid);
-    gameStatsModel.increment('wordle', 50);
 
     return {
       result: `🎉 *SOLVED* +50 points!\n${board}\n\nThe word was *${game.word.toUpperCase()}*`,
@@ -116,7 +104,6 @@ function processWordle(chatJid, userJid, rawGuess) {
   if (game.guesses.length >= game.maxAttempts) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 10);
-    gameStatsModel.increment('wordle', 10);
 
     return {
       result: `❌ *Game Over*\n${board}\n\nThe word was *${game.word.toUpperCase()}*\n• Play again: ${config.prefix}wordle`,
@@ -137,8 +124,6 @@ function startWordChain(chatJid, bot, userJid) {
   const blocked = activeGameMessage(chatJid);
   if (blocked) return blocked;
 
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const starters = load('wordchain_starters');
   const starter = starters[Math.floor(Math.random() * starters.length)].toLowerCase();
   const now = Date.now();
@@ -147,14 +132,11 @@ function startWordChain(chatJid, bot, userJid) {
     type: 'wordchain',
     lastWord: starter,
     used: [starter],
-    scores: {},
     startTime: now,
     lastActivity: now,
     gameMessageId: null,
     lastMessageId: null
   });
-
-  recordParticipation(userJid);
 
   return `Start: *${starter.toUpperCase()}*
 
@@ -167,7 +149,6 @@ function processWordChain(chatJid, userJid, rawGuess) {
   if (!game || game.type !== 'wordchain') return null;
 
   gameRules.touchGame(game);
-  recordParticipation(userJid);
 
   const guess = String(rawGuess).toLowerCase().replace(/[^a-z]/g, '');
 
@@ -194,10 +175,8 @@ function processWordChain(chatJid, userJid, rawGuess) {
 
   game.used.push(guess);
   game.lastWord = guess;
-  game.scores[userJid || 'unknown'] = (game.scores[userJid || 'unknown'] || 0) + 5;
 
   userModel.addPoints(userJid, 5);
-  gameStatsModel.increment('wordchain', 5);
 
   return {
     result: `✅ *+5 points*\nNext word must start with *${guess.slice(-1).toUpperCase()}*.\nWords used: ${game.used.length}`,

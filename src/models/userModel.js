@@ -27,8 +27,6 @@ function getUser(jid) {
       points: 0,
       xp: 0,
       level: 1,
-      gamesPlayed: 0,
-      gamesWon: 0,
       totalPoints: 0,
       joinDate: new Date().toISOString(),
       lastActive: new Date().toISOString()
@@ -62,21 +60,6 @@ function addPoints(jid, points) {
     newLevel: user.level,
     leveledUp: user.level > oldLevel
   };
-}
-
-function recordParticipation(jid) {
-  const user = getUser(jid);
-  user.gamesPlayed += 1;
-  saveAll();
-  return user.gamesPlayed;
-}
-
-function addWin(jid) {
-  const user = getUser(jid);
-  user.gamesWon += 1;
-  user.gamesPlayed += 1;
-  saveAll();
-  return user.gamesWon;
 }
 
 function getLeaderboard(limit = 10) {
@@ -116,8 +99,6 @@ module.exports = {
   getUser,
   updateUser,
   addPoints,
-  recordParticipation,
-  addWin,
   getLeaderboard,
   getUserRank,
   getDisplayName,

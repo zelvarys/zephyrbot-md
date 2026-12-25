@@ -1,6 +1,5 @@
 const config = require('../config');
 const userModel = require('../models/userModel');
-const gameStatsModel = require('../models/gameStatsModel');
 const jid = require('./jidHelpers');
 
 const GAME_INFO = {
@@ -239,7 +238,6 @@ async function endGame(sender, lobby, outcome) {
 
   for (const winner of winners) {
     userModel.addPoints(winner, 60);
-    userModel.addWin(winner);
   }
 
   for (const loser of losers) {
@@ -247,8 +245,6 @@ async function endGame(sender, lobby, outcome) {
       userModel.addPoints(loser, 5);
     }
   }
-
-  gameStatsModel.increment(lobby.gameType, 60 * winners.length);
 
   if (lobby.turnTimeout) {
     clearTimeout(lobby.turnTimeout);

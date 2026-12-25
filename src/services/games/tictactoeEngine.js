@@ -1,5 +1,4 @@
 const userModel = require('../../models/userModel');
-const gameStatsModel = require('../../models/gameStatsModel');
 
 const WIN_PATTERNS = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -64,9 +63,6 @@ function startPvP(chatJid, userJid, opponent) {
     lastMessageId: null
   });
 
-  userModel.recordParticipation(userJid);
-  userModel.recordParticipation(opponent);
-
   const board = formatBoard(Array(9).fill(' '));
 
   return {
@@ -101,8 +97,6 @@ function startVsBot(chatJid, userJid) {
     gameMessageId: null,
     lastMessageId: null
   });
-
-  userModel.recordParticipation(userJid);
 
   const board = formatBoard(Array(9).fill(' '));
   const starterName = starter === 'bot' ? 'Bot' : 'Player';
@@ -144,8 +138,6 @@ function processMove(chatJid, userJid, position, gameId, game) {
 
     if (winnerJid && winnerJid !== 'bot') {
       userModel.addPoints(winnerJid, 50);
-      userModel.addWin(winnerJid);
-      gameStatsModel.increment('tictactoe', 50);
       winMessage += '\nWinner got 50 points!';
     }
 
@@ -221,8 +213,6 @@ function processBotMove(gameId, game) {
     if (winner === 'X') {
       msg = '🎉 *You win against the bot!*';
       userModel.addPoints(game.player1, 50);
-      userModel.addWin(game.player1);
-      gameStatsModel.increment('tictactoe', 50);
     } else if (winner === 'O') {
       msg = '*Bot wins!* Better luck next time!';
     }

@@ -1,5 +1,4 @@
 const userModel = require('../models/userModel');
-const gameStatsModel = require('../models/gameStatsModel');
 const botState = require('../models/botStateModel');
 const contactNameModel = require('../models/contactNameModel');
 const chatbotConversation = require('../services/ai/chatbotConversation');
@@ -25,7 +24,6 @@ function setupIntervals() {
 
   intervals.push(setInterval(() => {
     userModel.saveAll();
-    gameStatsModel.saveAll();
     botState.save();
     contactNameModel.saveAll();
     console.log('✓ Auto-saved all data');
@@ -113,7 +111,6 @@ function handleShutdown(signal) {
 
   try {
     userModel.saveAll();
-    gameStatsModel.saveAll();
     botState.save();
     contactNameModel.saveAll();
   } catch (err) {

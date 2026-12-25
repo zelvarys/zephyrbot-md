@@ -4,7 +4,6 @@ const environment = require('./environment');
 // Data files (runtime, user-specific, gitignored)
 const dataDir = path.join(__dirname, '../../data');
 const userProfilesPath = path.join(dataDir, 'user_profiles.json');
-const gameStatisticsPath = path.join(dataDir, 'game_statistics.json');
 const botSettingsPath = path.join(dataDir, 'bot_settings.json');
 const notesPath = path.join(dataDir, 'notes.json');
 const groupSettingsPath = path.join(dataDir, 'group_settings.json');
@@ -109,7 +108,6 @@ const categoryReactions = {
 module.exports = {
   dataDir,
   userProfilesPath,
-  gameStatisticsPath,
   botSettingsPath,
   notesPath,
   groupSettingsPath,

@@ -1,6 +1,5 @@
 function initialize() {
   global.userData = {};
-  global.gameStats = {};
 
   global.botMode = 'public';
   global.chatbotState = false;
@@ -40,7 +39,6 @@ function initialize() {
   global.botStats = global.botStats || {
     messagesReceived: 0,
     commandsExecuted: 0,
-    gamesPlayed: 0,
     startTime: new Date()
   };
 }

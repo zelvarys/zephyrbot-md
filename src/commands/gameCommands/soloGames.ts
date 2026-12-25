@@ -32,8 +32,6 @@ async function flag(sock, msg, sender, userJid, bot) {
 }
 
 async function hangman(sock, msg, sender, userJid, bot) {
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const result = hangmanEngine.start(sender, userJid);
   if (result.error) {
     return sock.sendMessage(sender, { text: result.error }, { quoted: msg });

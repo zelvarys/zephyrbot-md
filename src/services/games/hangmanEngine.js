@@ -1,7 +1,6 @@
 const config = require('../../config');
 const { load } = require('../../utils/contentLoader');
 const userModel = require('../../models/userModel');
-const gameStatsModel = require('../../models/gameStatsModel');
 const gameRules = require('../../utils/gameRules');
 
 const POINTS_PER_CORRECT_LETTER = 15;
@@ -55,8 +54,6 @@ function start(chatJid, userJid) {
     isGroup: chatJid.endsWith('@g.us')
   });
 
-  if (userJid) userModel.recordParticipation(userJid);
-
   const game = global.activeGames.get(chatJid);
   return { text: `${buildDisplay(game)}\n\n• Reply with a single letter to guess.` };
 }
@@ -87,7 +84,6 @@ function processGuess(chatJid, userJid, rawGuess) {
 
   if (userJid && !game.participants.includes(userJid)) {
     game.participants.push(userJid);
-    userModel.recordParticipation(userJid);
   }
 
   game.guessedLetters.push(letter);
@@ -105,12 +101,6 @@ function processGuess(chatJid, userJid, rawGuess) {
   if (won) {
     global.activeGames.delete(chatJid);
 
-    for (const participant of game.participants) {
-      userModel.addWin(participant);
-    }
-
-    gameStatsModel.increment('hangman', POINTS_PER_CORRECT_LETTER * game.participants.length);
-
     return {
       result: `🎉 *SOLVED!*\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}hangman`,
       won: true,
@@ -127,8 +117,6 @@ function processGuess(chatJid, userJid, rawGuess) {
     for (const participant of game.participants) {
       userModel.addPoints(participant, POINTS_ON_LOSS);
     }
-
-    gameStatsModel.increment('hangman', POINTS_ON_LOSS * game.participants.length);
 
     return {
       result: `💀 *GAME OVER*\nThe word was *${game.word}*\n\n• +${POINTS_ON_LOSS} points to every participant`,

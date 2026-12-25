@@ -121,7 +121,6 @@ async function stats(sock, sender) {
     '',
     `*Messages:* ${s.messagesReceived}`,
     `*Commands Executed:* ${s.commandsExecuted}`,
-    `*Games Played:* ${s.gamesPlayed}`,
     `*Groups Joined:* ${Object.keys(global.groupData).length}`,
     `*Uptime:* ${formatUptime(uptimeMs)}`,
     '',

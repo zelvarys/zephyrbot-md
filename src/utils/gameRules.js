@@ -1,6 +1,5 @@
 const { load } = require('./contentLoader');
 const userModel = require('../models/userModel');
-const gameStatsModel = require('../models/gameStatsModel');
 const config = require('../config');
 
 const FAST_STALE_MS = 20 * 1000;
@@ -114,8 +113,6 @@ function startGuessNumber(chatJid, bot, userJid) {
     return `❌ A ${gameLabel(active.type)} game is already active!`;
   }
 
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const now = Date.now();
   const number = Math.floor(Math.random() * 100) + 1;
 
@@ -129,8 +126,6 @@ function startGuessNumber(chatJid, bot, userJid) {
     gameMessageId: null,
     lastMessageId: null
   });
-
-  if (userJid) userModel.recordParticipation(userJid);
 
   return `Guess a number between 1 and 100.
 You have ${config.gameSettings.guessMaxAttempts} attempts.
@@ -158,8 +153,6 @@ function processGuess(chatJid, userJid, rawGuess) {
   if (guess === game.number) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 50);
-    userModel.addWin(userJid);
-    gameStatsModel.increment('guess', 50);
 
     return {
       result: `🎉 *Correct* +50 points!\n• Play again: ${config.prefix}numguess`,
@@ -171,7 +164,6 @@ function processGuess(chatJid, userJid, rawGuess) {
   if (game.attempts >= game.maxAttempts) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 10);
-    gameStatsModel.increment('guess', 10);
 
     return {
       result: `❌ *Game Over* +10 points!\nThe number was ${game.number}\n\n• Play again: ${config.prefix}numguess`,
@@ -195,8 +187,6 @@ function startTrivia(chatJid, bot, userJid) {
     return `❌ A ${gameLabel(active.type)} game is already active!`;
   }
 
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const now = Date.now();
   const questions = load('trivia_questions');
   const question = questions[Math.floor(Math.random() * questions.length)];
@@ -211,8 +201,6 @@ function startTrivia(chatJid, bot, userJid) {
     isGroup: chatJid.endsWith('@g.us'),
     participants: userJid ? [userJid] : []
   });
-
-  if (userJid) userModel.recordParticipation(userJid);
 
   return `${question.question}
 
@@ -229,7 +217,6 @@ function processTriviaAnswer(chatJid, userJid, answer) {
 
   if (userJid && !game.participants.includes(userJid)) {
     game.participants.push(userJid);
-    userModel.recordParticipation(userJid);
   }
 
   const userAnswer = String(answer).trim().toUpperCase();
@@ -238,8 +225,6 @@ function processTriviaAnswer(chatJid, userJid, answer) {
   if (userAnswer === correct) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 20);
-    userModel.addWin(userJid);
-    gameStatsModel.increment('trivia', 20);
 
     return {
       result: `🎉 *Correct* +20 points!\nPlay again: ${config.prefix}trivia`,
@@ -263,8 +248,6 @@ function startWordScramble(chatJid, bot, userJid) {
     return `❌ A ${gameLabel(active.type)} game is already active!`;
   }
 
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const now = Date.now();
   const words = load('word_scramble');
   const wordData = words[Math.floor(Math.random() * words.length)];
@@ -284,8 +267,6 @@ function startWordScramble(chatJid, bot, userJid) {
     participants: userJid ? [userJid] : []
   });
 
-  if (userJid) userModel.recordParticipation(userJid);
-
   return `*Unscramble:* ${wordData.scrambled}
 *Hint:* ${wordData.hint}
 
@@ -300,7 +281,6 @@ function processWordScramble(chatJid, userJid, guess) {
 
   if (userJid && !game.participants.includes(userJid)) {
     game.participants.push(userJid);
-    userModel.recordParticipation(userJid);
   }
 
   const userGuess = String(guess).trim().toUpperCase();
@@ -309,8 +289,6 @@ function processWordScramble(chatJid, userJid, guess) {
   if (userGuess === correct) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 30);
-    userModel.addWin(userJid);
-    gameStatsModel.increment('wordScramble', 30);
 
     return {
       result: `🎉 *CORRECT* +30 points!\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}scramble`,
@@ -357,8 +335,6 @@ function startRiddle(chatJid, bot, userJid) {
     return `❌ A ${gameLabel(active.type)} game is already active!`;
   }
 
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const now = Date.now();
   const riddles = load('riddles');
   const riddle = riddles[Math.floor(Math.random() * riddles.length)];
@@ -377,8 +353,6 @@ function startRiddle(chatJid, bot, userJid) {
     participants: userJid ? [userJid] : []
   });
 
-  if (userJid) userModel.recordParticipation(userJid);
-
   return `${riddle.question}
 
 • Reply with your answer!
@@ -393,7 +367,6 @@ function processRiddle(chatJid, userJid, guess) {
 
   if (userJid && !game.participants.includes(userJid)) {
     game.participants.push(userJid);
-    userModel.recordParticipation(userJid);
   }
 
   const isCorrect = isSimilarAnswer(guess, game.answer);
@@ -401,8 +374,6 @@ function processRiddle(chatJid, userJid, guess) {
   if (isCorrect) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 25);
-    userModel.addWin(userJid);
-    gameStatsModel.increment('riddle', 25);
 
     return {
       result: `🎉 *CORRECT* +25 points!\nThe answer is *${game.answer}*\n\n• Play again: ${config.prefix}riddle`,
@@ -439,8 +410,6 @@ function startFlagQuiz(chatJid, bot, userJid) {
     return `❌ A ${gameLabel(active.type)} game is already active!`;
   }
 
-  if (bot && bot.stats) bot.stats.gamesPlayed++;
-
   const now = Date.now();
   const flags = load('country_flags');
   const flagData = flags[Math.floor(Math.random() * flags.length)];
@@ -458,8 +427,6 @@ function startFlagQuiz(chatJid, bot, userJid) {
     participants: userJid ? [userJid] : []
   });
 
-  if (userJid) userModel.recordParticipation(userJid);
-
   return `Guess the country: ${flagData.flag}
 You have ${config.gameSettings.flagMaxAttempts} attempts!
 
@@ -474,7 +441,6 @@ function processFlagGuess(chatJid, userJid, guess) {
 
   if (userJid && !game.participants.includes(userJid)) {
     game.participants.push(userJid);
-    userModel.recordParticipation(userJid);
   }
 
   game.attempts++;
@@ -484,8 +450,6 @@ function processFlagGuess(chatJid, userJid, guess) {
   if (isCorrect) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 30);
-    userModel.addWin(userJid);
-    gameStatsModel.increment('flag', 30);
 
     return {
       result: `✅ *CORRECT* +30 points\nThe country is *${game.country}* ${game.flag}\n\n• Play again: ${config.prefix}flag`,
@@ -497,7 +461,6 @@ function processFlagGuess(chatJid, userJid, guess) {
   if (game.attempts >= game.maxAttempts) {
     global.activeGames.delete(chatJid);
     userModel.addPoints(userJid, 5);
-    gameStatsModel.increment('flag', 5);
 
     return {
       result: `❌ Game Over +5 points!\nThe country was *${game.country}* ${game.flag}\n\n• Play again: ${config.prefix}flag`,

@@ -2,7 +2,6 @@ export {};
 
 declare global {
   var userData: Record<string, any>;
-  var gameStats: Record<string, any>;
   var botMode: string;
   var chatbotState: boolean;
   var groupMoods: Record<string, string>;
@@ -40,7 +39,6 @@ declare global {
   var botStats: {
     messagesReceived: number;
     commandsExecuted: number;
-    gamesPlayed: number;
     startTime: Date;
   };
 }

@@ -1,7 +1,6 @@
 const config = require('../config');
 const botState = require('../models/botStateModel');
 const userModel = require('../models/userModel');
-const gameStatsModel = require('../models/gameStatsModel');
 const formatter = require('../utils/commandFormat');
 const replies = require('../utils/replyHelpers');
 const confirmations = require('../utils/confirmations');
@@ -139,7 +138,6 @@ async function restart(sock, msg, sender) {
 
   try {
     userModel.saveAll();
-    gameStatsModel.saveAll();
     botState.save();
   } catch (err) {
     console.error('Save on restart failed:', (err as Error).message);

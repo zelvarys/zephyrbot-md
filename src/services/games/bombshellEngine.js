@@ -1,5 +1,4 @@
 const wordValidator = require('../../utils/wordValidator');
-const userModel = require('../../models/userModel');
 
 const minPlayers = 3;
 const maxPlayers = 8;
@@ -67,10 +66,6 @@ function startGame(orderedPlayers) {
     gameMessageId: null,
     lastMessageId: null
   };
-
-  for (const player of orderedPlayers) {
-    userModel.recordParticipation(player);
-  }
 
   return {
     text: `The bomb passes to the first player.
