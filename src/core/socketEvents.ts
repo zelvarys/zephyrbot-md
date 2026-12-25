@@ -43,7 +43,6 @@ function rememberPushName(key, pushName) {
   contactNameModel.rememberContact({
     id: senderJid,
     phoneNumber: senderAlt,
-    lid: senderAlt,
     notify: pushName
   });
 }

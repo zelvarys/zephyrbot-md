@@ -1,13 +1,6 @@
 const config = require('../config');
 const repo = require('./jsonRepository');
-
-// In-memory store of all users. Persisted to config.userProfilesPath.
-//
-// gamesPlayed is only incremented when a user actually takes part in a
-// game, not on every point award. addPoints is called for individual
-// turns (a correct hangman letter, a trivia answer) and must not touch
-// participation counters. addWin increments both gamesWon and
-// gamesPlayed, because a win is by definition a game played.
+const groupHelpers = require('../utils/groupHelpers');
 
 function loadAll() {
   const data = repo.readJson(config.userProfilesPath, {});
@@ -31,7 +24,6 @@ function defaultUsername(jid) {
 function getUser(jid) {
   if (!global.userData[jid]) {
     global.userData[jid] = {
-      username: defaultUsername(jid),
       points: 0,
       xp: 0,
       level: 1,
@@ -54,8 +46,6 @@ function updateUser(jid, patch) {
   saveAll();
 }
 
-// Awards points and XP. Does not touch gamesPlayed — participation is
-// recorded separately via recordParticipation or addWin.
 function addPoints(jid, points) {
   const user = getUser(jid);
   user.points += points;
@@ -74,7 +64,6 @@ function addPoints(jid, points) {
   };
 }
 
-// Records that a user played a game without winning it.
 function recordParticipation(jid) {
   const user = getUser(jid);
   user.gamesPlayed += 1;
@@ -82,7 +71,6 @@ function recordParticipation(jid) {
   return user.gamesPlayed;
 }
 
-// Records a win. A win implies a game was played, so both counters move.
 function addWin(jid) {
   const user = getUser(jid);
   user.gamesWon += 1;
@@ -107,13 +95,15 @@ function getUserRank(jid) {
 }
 
 function getDisplayName(jid) {
-  return getUser(jid).username;
-}
-
-function hasRegisteredName(jid) {
   const user = global.userData && global.userData[jid];
-  if (!user || typeof user.username !== 'string') return false;
-  return user.username.trim() !== '' && user.username !== defaultUsername(jid);
+  if (user && typeof user.username === 'string' && user.username.trim()) {
+    return user.username.trim();
+  }
+
+  const whatsappName = groupHelpers.contactNameFor({ id: jid });
+  if (whatsappName) return whatsappName;
+
+  return defaultUsername(jid);
 }
 
 function getAllCount() {
@@ -131,6 +121,5 @@ module.exports = {
   getLeaderboard,
   getUserRank,
   getDisplayName,
-  hasRegisteredName,
   getAllCount
 };

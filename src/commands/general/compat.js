@@ -13,13 +13,13 @@ module.exports = [
       stickerCmd.handle(sock, msg, sender)
   },
   {
-    name: 'register',
+    name: 'username',
     category: 'Adventure',
-    description: 'Register a username',
-    usage: 'register <username>',
+    description: 'Set your display username',
+    usage: 'username <username>',
     order: 4,
     handler: ({ sock, msg, sender, userJid, args }) =>
-      userCommands.register(sock, msg, sender, userJid, args)
+      userCommands.username(sock, msg, sender, userJid, args)
   },
   {
     name: 'feedback',

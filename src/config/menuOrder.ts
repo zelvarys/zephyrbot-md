@@ -175,7 +175,7 @@ const MENU_ORDER = {
   'mood': 4,
   'bombshell': 18,
   'cluster': 19,
-  'register': 3,
+  'username': 3,
   'compress': 3,
   'qrcode': 14,
   'crypto': 4,

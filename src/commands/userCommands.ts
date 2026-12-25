@@ -6,27 +6,11 @@ const jid = require('../utils/jidHelpers');
 const { getTierName, getLevelProgress } = require('../utils/formatHelpers');
 const replies = require('../utils/replyHelpers');
 
-function needRegistration(sock, msg, sender, action) {
-  return sock.sendMessage(sender, {
-    text: `You need to register a username before ${action}. Use ${config.prefix}register <username>.`
-  }, { quoted: msg });
-}
-
 // -------------------- profile --------------------
 
 async function profile(sock, msg, sender, userJid) {
   const mentioned = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid;
   const targetJid = mentioned && mentioned.length ? mentioned[0] : userJid;
-
-  if (!userModel.hasRegisteredName(userJid)) {
-    return needRegistration(sock, msg, sender, 'viewing your profile');
-  }
-
-  if (!userModel.hasRegisteredName(targetJid)) {
-    return sock.sendMessage(sender, {
-      text: 'That user needs to register a username before their profile can be viewed.'
-    }, { quoted: msg });
-  }
 
   const user = userModel.getUser(targetJid);
   const balance = economy.get(targetJid);
@@ -34,10 +18,11 @@ async function profile(sock, msg, sender, userJid) {
   const tier = getTierName(user.level);
   const { progress, nextLevelXp, bar } = getLevelProgress(user.xp);
   const netWorth = balance.wallet + balance.bank;
+  const displayName = userModel.getDisplayName(targetJid);
 
   const text = `*BASIC INFO*
 
-*Name:* ${user.username}
+*Name:* ${displayName}
 *Tier:* ${tier}
 *Economy Rank:* #${rank}
 *Level:* ${user.level} (${progress}% to next)
@@ -48,12 +33,6 @@ ${bar}
 *Wallet:* ${economy.formatAmount(balance.wallet)}
 *Bank:* ${economy.formatAmount(balance.bank)}
 *Net Worth:* ${economy.formatAmount(netWorth)}
-
-*STATISTICS*
-
-*Games Played:* ${user.gamesPlayed}
-*Games Won:* ${user.gamesWon}
-*Win Rate:* ${user.gamesPlayed > 0 ? Math.round((user.gamesWon / user.gamesPlayed) * 100) : 0}%
 
 *PROGRESS*
 
@@ -67,10 +46,6 @@ ${bar}
 // -------------------- leaderboard --------------------
 
 async function leaderboard(sock, msg, sender, userJid, args) {
-  if (!userModel.hasRegisteredName(userJid)) {
-    return needRegistration(sock, msg, sender, 'viewing the leaderboard');
-  }
-
   let limit = args[0] ? parseInt(args[0]) : 10;
   if (limit > 100) limit = 100;
 
@@ -79,8 +54,8 @@ async function leaderboard(sock, msg, sender, userJid, args) {
   let text = '';
 
   users.forEach((user, index) => {
-    const savedUsername = userModel.getUser(user.jid).username;
-    text += `#${index + 1}. ${savedUsername}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
+    const displayName = userModel.getDisplayName(user.jid);
+    text += `#${index + 1}. ${displayName}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
 
     if (index < users.length - 1) {
       text += '\n\n';
@@ -94,34 +69,37 @@ async function leaderboard(sock, msg, sender, userJid, args) {
   await sock.sendMessage(sender, { text }, { quoted: msg });
 }
 
-// -------------------- register --------------------
+// -------------------- username --------------------
 
-async function register(sock, msg, sender, userJid, args) {
+async function username(sock, msg, sender, userJid, args) {
   if (args.length === 0) {
     return sock.sendMessage(sender, {
-      text: replies.missingInput('register <username>', config.prefix, {
-        command: 'register',
-        description: 'Creates your profile username.'
+      text: replies.missingInput('username <username>', config.prefix, {
+        command: 'username',
+        description: 'Sets your display username.'
       })
     }, { quoted: msg });
   }
 
-  const username = args[0];
+  const newUsername = args[0];
 
-  if (username.length < 3 || username.length > 20) {
+  if (newUsername.length < 3 || newUsername.length > 20) {
     return sock.sendMessage(sender, {
       text: '✗ Username must be 3-20 characters long!'
     }, { quoted: msg });
   }
 
-  if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+  if (!/^[a-zA-Z0-9_]+$/.test(newUsername)) {
     return sock.sendMessage(sender, {
       text: '✗ Username can only contain letters, numbers, and underscores!'
     }, { quoted: msg });
   }
 
-  const taken = Object.values(global.userData).some(
-    (u) => u.username && u.username.toLowerCase() === username.toLowerCase()
+  const taken = Object.entries(global.userData).some(
+    ([jid, u]) =>
+      jid !== userJid &&
+      typeof u?.username === 'string' &&
+      u.username.trim().toLowerCase() === newUsername.toLowerCase()
   );
 
   if (taken) {
@@ -130,10 +108,10 @@ async function register(sock, msg, sender, userJid, args) {
     }, { quoted: msg });
   }
 
-  userModel.updateUser(userJid, { username });
+  userModel.updateUser(userJid, { username: newUsername });
 
   await sock.sendMessage(sender, {
-    text: `✓ *Registered Successfully!*\n• *New Username:* ${username}`
+    text: `✓ *Username Updated!*\n• *New Username:* ${newUsername}`
   }, { quoted: msg });
 }
 
@@ -248,7 +226,7 @@ ${feedbackText}`;
 module.exports = {
   profile,
   leaderboard,
-  register,
+  username,
   crypto,
   feedback
 };

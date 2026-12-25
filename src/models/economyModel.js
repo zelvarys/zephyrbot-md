@@ -161,7 +161,7 @@ function getLeaderboard(limit = 10) {
   return Object.entries(global.userData || {})
     .map(([jid, data]) => ({
       jid,
-      username: data.username || jid.split('@')[0],
+      username: userModel.getDisplayName(jid),
       wallet: typeof data.wallet === 'number' ? data.wallet : 100,
       bank: typeof data.bank === 'number' ? data.bank : 0,
       level: Number(data.level) || 1,
