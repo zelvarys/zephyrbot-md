@@ -110,6 +110,12 @@ function getDisplayName(jid) {
   return getUser(jid).username;
 }
 
+function hasRegisteredName(jid) {
+  const user = global.userData && global.userData[jid];
+  if (!user || typeof user.username !== 'string') return false;
+  return user.username.trim() !== '' && user.username !== defaultUsername(jid);
+}
+
 function getAllCount() {
   return Object.keys(global.userData).length;
 }
@@ -125,5 +131,6 @@ module.exports = {
   getLeaderboard,
   getUserRank,
   getDisplayName,
+  hasRegisteredName,
   getAllCount
 };
