@@ -154,7 +154,9 @@ audio for a track link.
 - [x] work
 
 The economy uses `src/models/economyModel.js` and `content/economy.json`.
-`profile`, `leaderboard`, and `rank` use economy wallet and bank balances.
+Users must register a username with `/register <username>` before using
+`profile`, `leaderboard`, or `rank`. `profile`, `leaderboard`, and `rank` use
+economy wallet and bank balances.
 
 ## Fun
 
