@@ -143,20 +143,21 @@ audio for a track link.
 - [x] petstore
 - [x] profile
 - [x] rank
-- [x] register
 - [x] roulette
 - [x] sell
 - [x] shop
 - [x] slots
 - [x] treasure
+- [x] username
 - [x] weekly
 - [x] withdraw
 - [x] work
 
 The economy uses `src/models/economyModel.js` and `content/economy.json`.
-Users must register a username with `/register <username>` before using
-`profile`, `leaderboard`, or `rank`. `profile`, `leaderboard`, and `rank` use
-economy wallet and bank balances.
+`profile`, `leaderboard`, and `rank` are available without registering. Names
+come from the user's WhatsApp contact name via LID, fall back to `user_***`
+when unavailable, and can be changed with `/username <username>`. `profile`,
+`leaderboard`, and `rank` use economy wallet and bank balances.
 
 ## Fun
 

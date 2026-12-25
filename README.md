@@ -161,7 +161,6 @@ Runtime state lives in `data/` and is gitignored:
 
 - `user_profiles.json` - profiles, points, levels, economy balances, inventory,
   pets, and cooldowns
-- `game_statistics.json` - per-game play counts and total points
 - `bot_settings.json` - mode, chatbot state, sudo, vars, custom commands,
   reactions, flags, bans, and permits
 - `group_settings.json` - per-group toggles, welcome/goodbye text, and

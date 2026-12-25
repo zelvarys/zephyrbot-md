@@ -135,7 +135,6 @@ All models use `src/models/jsonRepository.js` for atomic-ish JSON writes.
 - `botStateModel` - mode, chatbot, moods, global toggles, sudo, bans, permits,
   variables, custom commands, and reactions.
 - `notesModel` - per-chat notes.
-- `gameStatsModel` - per-game play counts and points.
 
 Runtime files stay under `data/` and are gitignored.
 
