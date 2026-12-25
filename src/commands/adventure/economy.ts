@@ -1020,6 +1020,15 @@ const rankCommand: CommandDefinition = {
   description: 'Show your economy rank',
   usage: 'rank',
   handler: async (ctx) => {
+    if (!userModel.hasRegisteredName(ctx.userJid)) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput(`You need to register a username before checking your rank. Use ${config.prefix}register <username>.`)
+      );
+    }
+
     const user = economy.get(ctx.userJid);
     const rank = economy.getRank(ctx.userJid);
 

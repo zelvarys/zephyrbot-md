@@ -6,11 +6,27 @@ const jid = require('../utils/jidHelpers');
 const { getTierName, getLevelProgress } = require('../utils/formatHelpers');
 const replies = require('../utils/replyHelpers');
 
+function needRegistration(sock, msg, sender, action) {
+  return sock.sendMessage(sender, {
+    text: `You need to register a username before ${action}. Use ${config.prefix}register <username>.`
+  }, { quoted: msg });
+}
+
 // -------------------- profile --------------------
 
 async function profile(sock, msg, sender, userJid) {
   const mentioned = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid;
   const targetJid = mentioned && mentioned.length ? mentioned[0] : userJid;
+
+  if (!userModel.hasRegisteredName(userJid)) {
+    return needRegistration(sock, msg, sender, 'viewing your profile');
+  }
+
+  if (!userModel.hasRegisteredName(targetJid)) {
+    return sock.sendMessage(sender, {
+      text: 'That user needs to register a username before their profile can be viewed.'
+    }, { quoted: msg });
+  }
 
   const user = userModel.getUser(targetJid);
   const balance = economy.get(targetJid);
@@ -50,7 +66,11 @@ ${bar}
 
 // -------------------- leaderboard --------------------
 
-async function leaderboard(sock, msg, sender, args) {
+async function leaderboard(sock, msg, sender, userJid, args) {
+  if (!userModel.hasRegisteredName(userJid)) {
+    return needRegistration(sock, msg, sender, 'viewing the leaderboard');
+  }
+
   let limit = args[0] ? parseInt(args[0]) : 10;
   if (limit > 100) limit = 100;
 

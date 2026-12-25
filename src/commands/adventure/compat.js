@@ -16,7 +16,7 @@ module.exports = [
     description: 'Show the points leaderboard',
     usage: 'leaderboard [count]',
     order: 2,
-    handler: ({ sock, msg, sender, args }) =>
-      userCommands.leaderboard(sock, msg, sender, args)
+    handler: ({ sock, msg, sender, userJid, args }) =>
+      userCommands.leaderboard(sock, msg, sender, userJid, args)
   }
 ];
