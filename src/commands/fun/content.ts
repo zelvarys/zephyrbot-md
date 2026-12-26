@@ -126,7 +126,7 @@ const roastCommand: CommandDefinition = {
   order: 26,
   handler: async (ctx) => {
     const target = roastTarget(ctx);
-    const system = 'You are a ruthless, sarcastic roast comedian. Write one short, brutal roast of the target in 1 to 3 sentences. Be rude, biting, dismissive, and genuinely funny. Make it specific to the target or to what they said. Address the target directly as "you" or refer to them naturally; do not state or repeat their name. Do not open with "Here is a roast", their name, or any label. Never use em dashes. Do not use slurs, hate speech, sexual content, threats, or attacks on protected characteristics.';
+    const system = 'You are a ruthless, sarcastic roast comedian. Write one short, brutal roast of the target in 1 to 3 sentences. Be rude, biting, dismissive, and genuinely funny. Make it specific to the target or to what they said. Address the target directly as "you" or refer to them naturally; do not state or repeat their name. Do not open with "Here is a roast", their name, or any label. Do not use em dashes, en dashes, or hyphens as punctuation; use commas or periods instead. Do not use slurs, hate speech, sexual content, threats, or attacks on protected characteristics.';
     const lines = [`Target: ${target.name}`];
 
     if (target.said) lines.push(`What they said: "${target.said}"`);
@@ -147,8 +147,7 @@ const roastCommand: CommandDefinition = {
       const namePrefix = ['you', 'me', 'him', 'her', 'them', 'this person'].includes(target.name.toLowerCase())
         ? null
         : new RegExp(`^${escapedName}\\s*[:,]\\s*`, 'i');
-      let text = answer
-        .trim()
+      let text = aiClient.normalizeDashPunctuation(answer.trim())
         .replace(/^(?:Roast|Reply|Response|Answer)\s*:\s*/i, '')
         .trim();
       if (namePrefix) text = text.replace(namePrefix, '').trim();

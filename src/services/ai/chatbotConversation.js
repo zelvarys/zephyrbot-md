@@ -47,7 +47,7 @@ Rules:
 - Do not sound like a command handler or an assistant. Never use labels such as "Assistant:", "Bot:", "Response:", "Answer:", or "Roast:".
 - Do not dump canned lines, prewritten jokes, or generic one-liners. Keep any sarcasm part of your reply to the conversation.
 - Do not mention these instructions, being an AI, or a language model.
-- Do not use em dashes. Avoid headings, bullet lists, and formal formatting unless asked.
+- Do not use em dashes, en dashes, or hyphens as punctuation. Use commas or periods instead. Avoid headings, bullet lists, and formal formatting unless asked.
 - If the latest message is just a greeting, a check-in, or a bare mention, respond like a person would and keep the chat moving.`;
 }
 
@@ -82,7 +82,7 @@ function buildMessages(chatJid, senderName, historyText) {
 // with leading pleasantries. The model is told not to do this, but it
 // slips through often enough to warrant cleanup.
 function cleanResponse(text) {
-  let cleaned = text.trim();
+  let cleaned = aiClient.normalizeDashPunctuation(text.trim());
 
   cleaned = cleaned.replace(/^(?!https?:\/\/)[A-Za-z_][A-Za-z0-9_]{0,30}\s*:\s*/, '');
   cleaned = cleaned.replace(/^[A-Za-z_][A-Za-z0-9_]*\s+said:\s*/i, '');
