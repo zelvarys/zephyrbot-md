@@ -49,13 +49,16 @@ async function leaderboard(sock, msg, sender, userJid, args) {
   let limit = args[0] ? parseInt(args[0]) : 10;
   if (limit > 100) limit = 100;
 
-  const users = economy.getLeaderboard(limit);
+  const users = userModel.getLeaderboard(limit);
 
   let text = '';
 
   users.forEach((user, index) => {
     const displayName = userModel.getDisplayName(user.jid);
-    text += `#${index + 1}. ${displayName}\n   Level ${user.level} • ${economy.formatAmount(user.netWorth)} net worth`;
+    const xp = Number(user.xp) || 0;
+    const level = Math.floor(xp / 100) + 1;
+    const tier = getTierName(level);
+    text += `#${index + 1}. ${displayName}\n   Lv ${level} • ${tier} • ${xp} XP`;
 
     if (index < users.length - 1) {
       text += '\n\n';

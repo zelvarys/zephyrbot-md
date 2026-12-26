@@ -5,6 +5,7 @@ const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
 const economy = require('../../models/economyModel');
 const userModel = require('../../models/userModel');
+const { getTierName } = require('../../utils/formatHelpers');
 const content = require('../../../content/economy.json');
 
 const SHOP: any[] = content.shop || [];
@@ -599,7 +600,7 @@ const arenaCommand: CommandDefinition = {
     if (Math.random() < chance) {
       const reward = enemy.reward + randomInt(0, 40);
       economy.add(ctx.userJid, reward);
-      userModel.addPoints(ctx.userJid, enemy.xp);
+      userModel.addXp(ctx.userJid, enemy.xp);
       return replies.reply(
         ctx.sock,
         ctx.msg,
@@ -632,7 +633,7 @@ const dungeonCommand: CommandDefinition = {
     if (Math.random() < chance) {
       const reward = dungeon.reward + randomInt(0, 80);
       economy.add(ctx.userJid, reward);
-      userModel.addPoints(ctx.userJid, dungeon.xp);
+      userModel.addXp(ctx.userJid, dungeon.xp);
       return replies.reply(
         ctx.sock,
         ctx.msg,
@@ -1017,22 +1018,21 @@ const levelupCommand: CommandDefinition = {
 const rankCommand: CommandDefinition = {
   name: 'rank',
   category: 'Adventure',
-  description: 'Show your economy rank',
+  description: 'Show the available tiers',
   usage: 'rank',
   handler: async (ctx) => {
-    const user = economy.get(ctx.userJid);
-    const rank = economy.getRank(ctx.userJid);
+    const user = userModel.getUser(ctx.userJid);
+    const level = Math.floor((Number(user.xp) || 0) / 100) + 1;
+    const currentTier = getTierName(level);
+    const tiers = [...config.tiers]
+      .sort((a: any, b: any) => a.minLevel - b.minLevel)
+      .map((tier: any) => tier.name === currentTier ? `✓ *${tier.name}*` : tier.name);
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      [
-        `🏅 Rank: #${rank}`,
-        `⭐ Level: ${user.level}`,
-        `✨ XP: ${user.xp}`,
-        `💰 Net worth: ${economy.formatAmount(user.wallet + user.bank)}`
-      ].join('\n')
+      ['*Tiers*', ...tiers].join('\n')
     );
   }
 };

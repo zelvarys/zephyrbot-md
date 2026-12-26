@@ -129,7 +129,7 @@ checks.
 
 All models use `src/models/jsonRepository.js` for atomic-ish JSON writes.
 
-- `userModel` - profile, points, XP, level.
+- `userModel` - profile, XP, level, and tier support.
 - `economyModel` - balance, bank, inventory, pets, daily/weekly timestamps.
 - `groupSettingsModel` - per-group feature toggles and welcome/goodbye.
 - `botStateModel` - mode, chatbot, global toggles, sudo, bans, permits,

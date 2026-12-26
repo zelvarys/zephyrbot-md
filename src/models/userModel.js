@@ -62,16 +62,38 @@ function addPoints(jid, points) {
   };
 }
 
+function addXp(jid, xp) {
+  const user = getUser(jid);
+  const amount = Math.max(0, Math.floor(Number(xp) || 0));
+
+  user.xp += amount;
+
+  const oldLevel = user.level;
+  user.level = Math.floor(user.xp / 100) + 1;
+
+  saveAll();
+
+  return {
+    oldLevel,
+    newLevel: user.level,
+    leveledUp: user.level > oldLevel
+  };
+}
+
+function xpOf(data) {
+  return Number(data && data.xp) || 0;
+}
+
 function getLeaderboard(limit = 10) {
   return Object.entries(global.userData)
     .map(([jid, data]) => ({ jid, ...data }))
-    .sort((a, b) => b.points - a.points)
+    .sort((a, b) => xpOf(b) - xpOf(a))
     .slice(0, limit);
 }
 
 function getUserRank(jid) {
   const sorted = Object.entries(global.userData)
-    .sort((a, b) => b[1].points - a[1].points);
+    .sort((a, b) => xpOf(b[1]) - xpOf(a[1]));
 
   const index = sorted.findIndex(([id]) => id === jid);
   return index >= 0 ? index + 1 : sorted.length + 1;
@@ -99,6 +121,7 @@ module.exports = {
   getUser,
   updateUser,
   addPoints,
+  addXp,
   getLeaderboard,
   getUserRank,
   getDisplayName,

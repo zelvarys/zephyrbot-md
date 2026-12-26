@@ -62,11 +62,11 @@ const lobbySettings = {
 
 const tiers = [
   { name: 'Legend', minLevel: 50 },
-  { name: 'Champion', minLevel: 30 },
-  { name: 'Elite', minLevel: 20 },
-  { name: 'Veteran', minLevel: 10 },
-  { name: 'Apprentice', minLevel: 5 },
-  { name: 'Rookie', minLevel: 1 }
+  { name: 'Hero', minLevel: 30 },
+  { name: 'Pathfinder', minLevel: 20 },
+  { name: 'Adventurer', minLevel: 10 },
+  { name: 'Explorer', minLevel: 5 },
+  { name: 'Wanderer', minLevel: 1 }
 ];
 
 const commandReactions = {
