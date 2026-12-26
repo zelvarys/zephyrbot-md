@@ -79,6 +79,7 @@ bare images. Audio transcription converts audio to MP3 and uses Omni.
 - [x] broadcast
 - [x] ban
 - [x] unban
+- [x] chatbot
 - [x] chatbotdm
 - [x] delpp
 - [x] autovn
@@ -89,7 +90,6 @@ bare images. Audio transcription converts audio to MP3 and uses Omni.
 - [x] shell
 - [x] select
 - [x] shutdown
-- [x] chatbot
 
 `cdx` is public, and `chatbot` is available to group admins, owner, and sudo
 users. Every other command in this category is owner-only; commands that also
