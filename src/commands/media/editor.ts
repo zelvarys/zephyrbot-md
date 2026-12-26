@@ -103,7 +103,7 @@ function createHandler(effect: Effect) {
 
 const commands: CommandDefinition[] = EFFECTS.map((effect, index) => ({
   name: effect.name,
-  category: 'Media Editor',
+  category: 'IMAGE-FX',
   description: effect.description,
   usage: `${effect.name} (reply an image)`,
   order: 10 + index,

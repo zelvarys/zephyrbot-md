@@ -91,15 +91,12 @@ const categoryReactions = {
   Admin: '⏳️',
   AI: '⏳️',
   Bot: '⏳️',
-  Document: '⏳️',
   Downloader: '⏳️',
   Adventure: '⏳️',
   Fun: '⏳️',
   Games: '⏳️',
   General: '⏳️',
-  Media: '⏳️',
-  'Media Editor': '⏳️',
-  Owner: '⏳️',
+  'IMAGE-FX': '⏳️',
   Search: '🔍',
   Tools: '⏳️'
 };

@@ -316,7 +316,7 @@ function parseContacts(text: string): Array<{ name: string; phone: string }> {
 
 const getfileCommand: CommandDefinition = {
   name: 'getfile',
-  category: 'Document',
+  category: 'Tools',
   description: 'Download a URL or media as a document',
   usage: 'getfile <url> (or reply to media)',
   handler: async (ctx) => {
@@ -347,7 +347,7 @@ const getfileCommand: CommandDefinition = {
 
 const chartCommand: CommandDefinition = {
   name: 'chart',
-  category: 'Document',
+  category: 'Tools',
   description: 'Create a simple bar chart image',
   usage: 'chart <value1,value2,...>',
   handler: async (ctx) => {
@@ -365,7 +365,7 @@ const chartCommand: CommandDefinition = {
 
 const xmlCommand: CommandDefinition = {
   name: 'xml',
-  category: 'Document',
+  category: 'Tools',
   description: 'Convert JSON to XML or format XML',
   usage: 'xml (reply to a JSON or XML file)',
   handler: async (ctx) => {
@@ -393,7 +393,7 @@ const xmlCommand: CommandDefinition = {
 
 const compyCommand: CommandDefinition = {
   name: 'compy',
-  category: 'Document',
+  category: 'Tools',
   description: 'Compile Python files',
   usage: 'compy (reply a Python file)',
   handler: async (ctx) => {
@@ -420,7 +420,7 @@ const compyCommand: CommandDefinition = {
 
 const excelCommand: CommandDefinition = {
   name: 'excel',
-  category: 'Document',
+  category: 'Tools',
   description: 'Create an Excel file from CSV or JSON',
   usage: 'excel (reply to a CSV or JSON file)',
   handler: async (ctx) => {
@@ -443,7 +443,7 @@ const excelCommand: CommandDefinition = {
 
 const html2imgCommand: CommandDefinition = {
   name: 'html2img',
-  category: 'Document',
+  category: 'Tools',
   description: 'Render HTML as an image',
   usage: 'html2img (reply to an HTML file)',
   handler: async (ctx) => {
@@ -475,7 +475,7 @@ const html2imgCommand: CommandDefinition = {
 
 const comcppCommand: CommandDefinition = {
   name: 'comcpp',
-  category: 'Document',
+  category: 'Tools',
   description: 'Compile C++ files',
   usage: 'comcpp (reply a C++ file)',
   handler: async (ctx) => {
@@ -498,7 +498,7 @@ const comcppCommand: CommandDefinition = {
 
 const comrustCommand: CommandDefinition = {
   name: 'comrust',
-  category: 'Document',
+  category: 'Tools',
   description: 'Compile Rust files',
   usage: 'comrust (reply a Rust file)',
   handler: async (ctx) => {
@@ -520,7 +520,7 @@ const comrustCommand: CommandDefinition = {
 
 const scanCommand: CommandDefinition = {
   name: 'scan',
-  category: 'Document',
+  category: 'Tools',
   description: 'Extract text and QR content from images',
   usage: 'scan (reply an image)',
   handler: async (ctx) => {
@@ -562,7 +562,7 @@ const scanCommand: CommandDefinition = {
 
 const vcfCommand: CommandDefinition = {
   name: 'vcf',
-  category: 'Document',
+  category: 'Tools',
   description: 'Create a formatted contacts file',
   usage: 'vcf <name> <number>',
   handler: async (ctx) => {

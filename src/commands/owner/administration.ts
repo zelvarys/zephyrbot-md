@@ -254,13 +254,13 @@ const groupsCommand: CommandDefinition = {
 };
 
 const autoreadCommand = flagToggle('autoread', 'Auto-read', 'autoread', 4, 'Marks incoming messages as read.');
-const autorecordingCommand = flagToggle('autorecording', 'Auto-recording', 'autorecording', 5, 'Keeps the recording indicator active.');
+const autovnCommand = flagToggle('autovn', 'Auto-recording', 'autorecording', 5, 'Keeps the recording indicator active.');
 const autostatusCommand = flagToggle('autostatus', 'Auto-view statuses', 'autostatus', 6, 'Views new status updates.');
 const autotypingCommand = flagToggle('autotyping', 'Auto-typing', 'autotyping', 7, 'Keeps the typing indicator active.');
 
 const banCommand: CommandDefinition = {
   name: 'ban',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Ban a user from using the bot',
   usage: ['ban <number>', 'ban @mention'],
   ownerOnly: true,
@@ -283,7 +283,7 @@ const banCommand: CommandDefinition = {
 
 const unbanCommand: CommandDefinition = {
   name: 'unban',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Unban a user',
   usage: ['unban <number>', 'unban @mention'],
   ownerOnly: true,
@@ -307,7 +307,7 @@ const unbanCommand: CommandDefinition = {
 
 const banlistCommand: CommandDefinition = {
   name: 'banlist',
-  category: 'Owner',
+  category: 'Bot',
   description: 'List users who are banned from using the bot',
   usage: 'banlist',
   ownerOnly: true,
@@ -348,7 +348,7 @@ const banlistCommand: CommandDefinition = {
 
 const chatbotdmCommand: CommandDefinition = {
   name: 'chatbotdm',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Replies to private chats automatically.',
   usage: 'chatbotdm <on|off>',
   ownerOnly: true,
@@ -387,7 +387,7 @@ const chatbotdmCommand: CommandDefinition = {
 
 const delppCommand: CommandDefinition = {
   name: 'delpp',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Remove the bot profile picture',
   usage: 'delpp',
   ownerOnly: true,
@@ -420,7 +420,7 @@ const delCommand: CommandDefinition = {
 
 const getprivacyCommand: CommandDefinition = {
   name: 'getprivacy',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Show account privacy settings',
   usage: 'getprivacy',
   ownerOnly: true,
@@ -520,7 +520,7 @@ async function getStatusJidList(sock: any): Promise<string[]> {
 
 const poststoryCommand: CommandDefinition = {
   name: 'poststory',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Post a text or media status',
   usage: ['poststory <text>', 'poststory (reply to media)'],
   ownerOnly: true,
@@ -553,7 +553,7 @@ const poststoryCommand: CommandDefinition = {
 
 const selectCommand: CommandDefinition = {
   name: 'select',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Show the JID of the replied member',
   usage: 'select (reply to a member)',
   ownerOnly: true,
@@ -575,7 +575,7 @@ const selectCommand: CommandDefinition = {
 
 const setppCommand: CommandDefinition = {
   name: 'setpp',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Set the bot profile picture from a replied image',
   usage: 'setpp (reply an image)',
   ownerOnly: true,
@@ -611,7 +611,7 @@ const setppCommand: CommandDefinition = {
 
 const shellCommand: CommandDefinition = {
   name: 'shell',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Run a shell command',
   usage: 'shell <command>',
   ownerOnly: true,
@@ -646,7 +646,7 @@ const shellCommand: CommandDefinition = {
 
 const shutdownCommand: CommandDefinition = {
   name: 'shutdown',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Save data and stop the bot',
   usage: 'shutdown',
   ownerOnly: true,
@@ -713,7 +713,7 @@ module.exports = [
   allgroupsCommand,
   groupsCommand,
   autoreadCommand,
-  autorecordingCommand,
+  autovnCommand,
   autostatusCommand,
   autotypingCommand,
   banCommand,

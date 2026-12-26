@@ -169,7 +169,7 @@ const cdxCommand: CommandDefinition = {
 
 const sudoCommand: CommandDefinition = {
   name: 'sudo',
-  category: 'Owner',
+  category: 'Bot',
   description: 'Manage sudo users',
   usage: SUDO_USAGE,
   ownerOnly: true,
