@@ -1,10 +1,6 @@
 const config = require('../../config');
 const { load } = require('../../utils/contentLoader');
-const userModel = require('../../models/userModel');
 const gameRules = require('../../utils/gameRules');
-
-const POINTS_PER_CORRECT_LETTER = 15;
-const POINTS_ON_LOSS = 5;
 
 function buildDisplay(game) {
   const word = game.word.toUpperCase();
@@ -90,9 +86,7 @@ function processGuess(chatJid, userJid, rawGuess) {
 
   const isInWord = game.word.includes(letter);
 
-  if (isInWord) {
-    userModel.addPoints(userJid, POINTS_PER_CORRECT_LETTER);
-  } else {
+  if (!isInWord) {
     game.wrongLetters.push(letter);
   }
 
@@ -114,12 +108,8 @@ function processGuess(chatJid, userJid, rawGuess) {
   if (lost) {
     global.activeGames.delete(chatJid);
 
-    for (const participant of game.participants) {
-      userModel.addPoints(participant, POINTS_ON_LOSS);
-    }
-
     return {
-      result: `💀 *GAME OVER*\nThe word was *${game.word}*\n\n• +${POINTS_ON_LOSS} points to every participant`,
+      result: `💀 *GAME OVER*\nThe word was *${game.word}*`,
       won: false,
       gameOver: true,
       mention: game.isGroup ? game.participants : null
@@ -127,7 +117,7 @@ function processGuess(chatJid, userJid, rawGuess) {
   }
 
   const letterFeedback = isInWord
-    ? `✅ *${letter}* is in the word (+${POINTS_PER_CORRECT_LETTER} points)`
+    ? `✅ *${letter}* is in the word`
     : `❌ *${letter}* is not in the word`;
 
   return {

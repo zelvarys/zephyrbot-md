@@ -1,7 +1,6 @@
 const config = require('../../config');
 const { load } = require('../../utils/contentLoader');
 const gameRules = require('../../utils/gameRules');
-const userModel = require('../../models/userModel');
 const { isWord } = require('../../utils/wordValidator');
 
 function activeGameMessage(chatJid) {
@@ -92,10 +91,9 @@ function processWordle(chatJid, userJid, rawGuess) {
 
   if (guess === game.word) {
     global.activeGames.delete(chatJid);
-    userModel.addPoints(userJid, 50);
 
     return {
-      result: `🎉 *SOLVED* +50 points!\n${board}\n\nThe word was *${game.word.toUpperCase()}*`,
+      result: `🎉 *SOLVED!*\n${board}\n\nThe word was *${game.word.toUpperCase()}*`,
       won: true,
       gameOver: true
     };
@@ -103,7 +101,6 @@ function processWordle(chatJid, userJid, rawGuess) {
 
   if (game.guesses.length >= game.maxAttempts) {
     global.activeGames.delete(chatJid);
-    userModel.addPoints(userJid, 10);
 
     return {
       result: `❌ *Game Over*\n${board}\n\nThe word was *${game.word.toUpperCase()}*\n• Play again: ${config.prefix}wordle`,
@@ -140,8 +137,7 @@ function startWordChain(chatJid, bot, userJid) {
 
   return `Start: *${starter.toUpperCase()}*
 
-• Reply with a word starting with *${starter.slice(-1).toUpperCase()}*.
-• Each valid word earns 5 points.`;
+• Reply with a word starting with *${starter.slice(-1).toUpperCase()}*.`;
 }
 
 function processWordChain(chatJid, userJid, rawGuess) {
@@ -176,10 +172,8 @@ function processWordChain(chatJid, userJid, rawGuess) {
   game.used.push(guess);
   game.lastWord = guess;
 
-  userModel.addPoints(userJid, 5);
-
   return {
-    result: `✅ *+5 points*\nNext word must start with *${guess.slice(-1).toUpperCase()}*.\nWords used: ${game.used.length}`,
+    result: `✅ *Accepted!*\nNext word must start with *${guess.slice(-1).toUpperCase()}*.\nWords used: ${game.used.length}`,
     won: true,
     gameOver: false
   };

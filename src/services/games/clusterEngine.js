@@ -129,8 +129,7 @@ function handleTurn(game, userJid, text) {
     return {
       text: `✅ *${answer}* accepted.
 
-🏆 *@${winner.split('@')[0]} WINS CLUSTER!*
-• +60 points`,
+🏆 *@${winner.split('@')[0]} WINS CLUSTER!*`,
       mentions: [winner],
       gameOver: { winners: [winner], losers: game.eliminated }
     };
@@ -163,8 +162,7 @@ function eliminatePlayer(game, reason) {
     return {
       text: `💥 @${loser.split('@')[0]} is out (${reason})!
 
-🏆 *@${winner.split('@')[0]} WINS CLUSTER!*
-• +60 points`,
+🏆 *@${winner.split('@')[0]} WINS CLUSTER!*`,
       mentions: [loser, winner],
       gameOver: { winners: [winner], losers: game.eliminated }
     };

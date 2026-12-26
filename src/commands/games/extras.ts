@@ -34,66 +34,6 @@ const wordleCommand: CommandDefinition = {
   handler: (ctx) => startGame(ctx, wordGames.startWordle)
 };
 
-function hintFor(game: any): string {
-  switch (game.type) {
-    case 'wordle': {
-      const unrevealed = [0, 1, 2, 3, 4].filter((index) => !game.revealed.includes(index));
-
-      if (unrevealed.length === 0) return 'I have already revealed every letter.';
-
-      const position = unrevealed[Math.floor(Math.random() * unrevealed.length)];
-      game.revealed.push(position);
-
-      return `Hint: position ${position + 1} is *${game.word[position].toUpperCase()}*.`;
-    }
-
-    case 'wordchain':
-      return `Hint: your next word must start with *${String(game.lastWord).slice(-1).toUpperCase()}*.`;
-
-    case 'wordScramble':
-      return `Hint: ${game.hint || 'look at the first letter.'}`;
-
-    case 'guess':
-      return 'Hint: the number is between 1 and 100.';
-
-    case 'trivia':
-      return `Hint: the answer starts with *${String(game.question?.answer || '?').charAt(0).toUpperCase()}*.`;
-
-    case 'flag':
-      return `Hint: the country starts with *${String(game.country).charAt(0).toUpperCase()}*.`;
-
-    case 'riddle':
-      return 'Hint: read the riddle slowly and think about the wording.';
-
-    default:
-      return 'There is no hint available for this game.';
-  }
-}
-
-const hintCommand: CommandDefinition = {
-  name: 'hint',
-  category: 'Games',
-  description: 'Get a hint for the active game',
-  usage: 'hint',
-  order: 14,
-  handler: async (ctx) => {
-    const game = global.activeGames.get(ctx.sender);
-
-    if (!game) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        'There is no active game right now.'
-      );
-    }
-
-    gameRules.touchGame(game);
-
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, hintFor(game));
-  }
-};
-
 const wyrCommand: CommandDefinition = {
   name: 'wyr',
   category: 'Games',
@@ -176,7 +116,6 @@ const flagCommand: CommandDefinition = {
 module.exports = [
   wordchainCommand,
   wordleCommand,
-  hintCommand,
   wyrCommand,
   hangmanCommand,
   numguessCommand,

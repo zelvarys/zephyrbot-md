@@ -130,8 +130,7 @@ function eliminateCurrent(game, reason) {
     return {
       text: `💥 @${loser.split('@')[0]} is out (${reason})!
 
-🏆 *@${winner.split('@')[0]} WINS BOMBSHELL!*
-• +60 points`,
+🏆 *@${winner.split('@')[0]} WINS BOMBSHELL!*`,
       mentions: [loser, winner],
       gameOver: { winners: [winner], losers: game.eliminated }
     };

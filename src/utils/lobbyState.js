@@ -1,5 +1,4 @@
 const config = require('../config');
-const userModel = require('../models/userModel');
 const jid = require('./jidHelpers');
 
 const GAME_INFO = {
@@ -188,7 +187,7 @@ async function handleGameTurn(sock, msg, sender, userJid, text, lobby) {
   }
 
   if (result.gameOver) {
-    await endGame(sender, lobby, result.gameOver);
+    await endGame(sender, lobby);
     return true;
   }
 
@@ -225,7 +224,7 @@ function scheduleTurnTimeout(sock, sender, lobby) {
     }
 
     if (result.gameOver) {
-      await endGame(sender, lobby, result.gameOver);
+      await endGame(sender, lobby);
       return;
     }
 
@@ -233,19 +232,7 @@ function scheduleTurnTimeout(sock, sender, lobby) {
   }, config.lobbySettings.turnTimeoutMs);
 }
 
-async function endGame(sender, lobby, outcome) {
-  const { winners, losers } = outcome;
-
-  for (const winner of winners) {
-    userModel.addPoints(winner, 60);
-  }
-
-  for (const loser of losers) {
-    if (!winners.includes(loser)) {
-      userModel.addPoints(loser, 5);
-    }
-  }
-
+async function endGame(sender, lobby) {
   if (lobby.turnTimeout) {
     clearTimeout(lobby.turnTimeout);
     lobby.turnTimeout = null;

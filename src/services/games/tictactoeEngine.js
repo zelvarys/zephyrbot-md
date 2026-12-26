@@ -1,5 +1,3 @@
-const userModel = require('../../models/userModel');
-
 const WIN_PATTERNS = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
   [0, 3, 6], [1, 4, 7], [2, 5, 8],
@@ -126,19 +124,11 @@ function processMove(chatJid, userJid, position, gameId, game) {
 
   if (winner) {
     let winMessage = '';
-    let winnerJid = null;
 
     if (winner === 'X') {
       winMessage = '🎉 *Player X wins!*';
-      winnerJid = game.player1;
     } else if (winner === 'O') {
       winMessage = '🎉 *Player O wins!*';
-      winnerJid = game.player2;
-    }
-
-    if (winnerJid && winnerJid !== 'bot') {
-      userModel.addPoints(winnerJid, 50);
-      winMessage += '\nWinner got 50 points!';
     }
 
     global.tictactoeGames.delete(gameId);
@@ -212,7 +202,6 @@ function processBotMove(gameId, game) {
     let msg = '';
     if (winner === 'X') {
       msg = '🎉 *You win against the bot!*';
-      userModel.addPoints(game.player1, 50);
     } else if (winner === 'O') {
       msg = '*Bot wins!* Better luck next time!';
     }
