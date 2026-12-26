@@ -124,8 +124,8 @@ const roastCommand: CommandDefinition = {
   order: 26,
   handler: async (ctx) => {
     const target = roastTarget(ctx);
-    const system = 'You are a witty, playful roast comedian. Write one short, original roast of the target in 1 to 3 sentences. Make it specific to the target or to what they said. Keep it funny, sharp, and conversational. Do not open with "Here is a roast" or any label. Never use em dashes. Do not use slurs, hate speech, sexual content, threats, or attacks on protected characteristics.';
-    const lines = [`Roast: ${target.name}`];
+    const system = 'You are a ruthless, sarcastic roast comedian. Write one short, brutal roast of the target in 1 to 3 sentences. Be rude, biting, dismissive, and genuinely funny. Make it specific to the target or to what they said. Address the target directly as "you" or refer to them naturally; do not state or repeat their name. Do not open with "Here is a roast", their name, or any label. Never use em dashes. Do not use slurs, hate speech, sexual content, threats, or attacks on protected characteristics.';
+    const lines = [`Target: ${target.name}`];
 
     if (target.said) lines.push(`What they said: "${target.said}"`);
     if (target.context) lines.push(`Extra context: ${target.context.slice(0, 300)}`);
@@ -136,15 +136,20 @@ const roastCommand: CommandDefinition = {
           { role: 'system', content: system },
           { role: 'user', content: lines.join('\n') }
         ],
-        { temperature: 0.9, maxOutputTokens: 300 }
+        { temperature: 0.95, maxOutputTokens: 300 }
       );
 
       if (!answer) return send(ctx, replies.unavailable(), true);
 
-      const text = answer
+      const escapedName = target.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const namePrefix = ['you', 'me', 'him', 'her', 'them', 'this person'].includes(target.name.toLowerCase())
+        ? null
+        : new RegExp(`^${escapedName}\\s*[:,]\\s*`, 'i');
+      let text = answer
         .trim()
         .replace(/^(?:Roast|Reply|Response|Answer)\s*:\s*/i, '')
         .trim();
+      if (namePrefix) text = text.replace(namePrefix, '').trim();
 
       if (!text) return send(ctx, replies.unavailable(), true);
       return send(ctx, text, true);
