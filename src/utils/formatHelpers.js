@@ -36,18 +36,43 @@ function getTierName(level) {
   return getTier(level).name;
 }
 
+function normalizeXp(xp) {
+  const value = Number(xp);
+  return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+}
+
+function xpForLevel(level) {
+  const target = Math.max(1, Math.floor(Number(level) || 1));
+  const steps = target - 1;
+  return steps * 100 + (25 * steps * (steps - 1)) / 2;
+}
+
+function levelFromXp(xp) {
+  const value = normalizeXp(xp);
+  let level = 1;
+
+  while (value >= xpForLevel(level + 1)) level++;
+  return level;
+}
+
 function getLevelProgress(xp) {
-  const progress = xp % 100;
-  const nextLevelXp = 100 - progress;
+  const value = normalizeXp(xp);
+  const level = levelFromXp(value);
+  const currentLevelXp = xpForLevel(level);
+  const nextLevelTotalXp = xpForLevel(level + 1);
+  const xpForNextLevel = nextLevelTotalXp - currentLevelXp;
+  const xpIntoLevel = value - currentLevelXp;
+  const progress = Math.floor((xpIntoLevel / xpForNextLevel) * 100);
+  const nextLevelXp = nextLevelTotalXp - value;
   const bars = 16;
-  const filled = Math.floor((progress / 100) * bars);
+  const filled = Math.floor((xpIntoLevel / xpForNextLevel) * bars);
 
   let bar = '';
   for (let i = 0; i < bars; i++) {
     bar += i < filled ? '█' : '░';
   }
 
-  return { progress, nextLevelXp, bar };
+  return { level, progress, nextLevelXp, bar, xpIntoLevel, xpForNextLevel };
 }
 
 module.exports = {
@@ -55,5 +80,7 @@ module.exports = {
   formatUptime,
   getTier,
   getTierName,
+  xpForLevel,
+  levelFromXp,
   getLevelProgress
 };

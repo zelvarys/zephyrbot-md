@@ -143,7 +143,7 @@ audio for a track link.
 - [x] petsell
 - [x] petstore
 - [x] profile
-- [x] rank
+- [x] tiers
 - [x] roulette
 - [x] sell
 - [x] shop
@@ -154,11 +154,11 @@ audio for a track link.
 - [x] work
 
 The economy uses `src/models/economyModel.js` and `content/economy.json`.
-`profile`, `leaderboard`, and `rank` are available without registering. Names
+`profile`, `leaderboard`, and `tiers` are available without registering. Names
 come from the user's WhatsApp contact name via LID, fall back to `user_***`
 when unavailable, and can be changed with `/username <username>`. `profile`
 shows wallet, bank, net worth, level, XP, and tier. `leaderboard` ranks players
-by total XP and shows each player's level, tier, and total XP. `rank` lists all
+by total XP and shows each player's level, tier, and total XP. `tiers` lists all
 available tiers and marks the current tier.
 
 ## Fun

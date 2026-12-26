@@ -92,7 +92,7 @@ const MENU_ORDER = {
   'petsell': 22,
   'petstore': 23,
   'profile': 24,
-  'rank': 25,
+  'tiers': 25,
   'roulette': 26,
   'sell': 27,
   'shop': 28,

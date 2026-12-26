@@ -3,7 +3,7 @@ const userModel = require('../models/userModel');
 const economy = require('../models/economyModel');
 const cryptoClient = require('../services/external/cryptoClient');
 const jid = require('../utils/jidHelpers');
-const { getTierName, getLevelProgress } = require('../utils/formatHelpers');
+const { getTierName, getLevelProgress, levelFromXp } = require('../utils/formatHelpers');
 const replies = require('../utils/replyHelpers');
 
 // -------------------- profile --------------------
@@ -15,8 +15,8 @@ async function profile(sock, msg, sender, userJid) {
   const user = userModel.getUser(targetJid);
   const balance = economy.get(targetJid);
   const rank = economy.getRank(targetJid);
-  const tier = getTierName(user.level);
-  const { progress, nextLevelXp, bar } = getLevelProgress(user.xp);
+  const { level, progress, nextLevelXp, bar } = getLevelProgress(user.xp);
+  const tier = getTierName(level);
   const netWorth = balance.wallet + balance.bank;
   const displayName = userModel.getDisplayName(targetJid);
 
@@ -25,7 +25,7 @@ async function profile(sock, msg, sender, userJid) {
 *Name:* ${displayName}
 *Tier:* ${tier}
 *Economy Rank:* #${rank}
-*Level:* ${user.level} (${progress}% to next)
+*Level:* ${level} (${progress}% to next)
 ${bar}
 
 *ECONOMY*
@@ -56,7 +56,7 @@ async function leaderboard(sock, msg, sender, userJid, args) {
   users.forEach((user, index) => {
     const displayName = userModel.getDisplayName(user.jid);
     const xp = Number(user.xp) || 0;
-    const level = Math.floor(xp / 100) + 1;
+    const level = levelFromXp(xp);
     const tier = getTierName(level);
     text += `#${index + 1}. ${displayName}\n   Lv ${level} • ${tier} • ${xp} XP`;
 

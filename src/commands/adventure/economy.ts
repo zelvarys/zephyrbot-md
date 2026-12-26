@@ -5,7 +5,7 @@ const replies = require('../../utils/replyHelpers');
 const groupHelpers = require('../../utils/groupHelpers');
 const economy = require('../../models/economyModel');
 const userModel = require('../../models/userModel');
-const { getTierName } = require('../../utils/formatHelpers');
+const { getTierName, getLevelProgress, levelFromXp } = require('../../utils/formatHelpers');
 const content = require('../../../content/economy.json');
 
 const SHOP: any[] = content.shop || [];
@@ -989,51 +989,58 @@ const levelupCommand: CommandDefinition = {
   usage: 'levelup',
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
+    const level = levelFromXp(user.xp);
+    const { nextLevelXp } = getLevelProgress(user.xp);
 
-    if (user.level <= user.claimedLevel) {
-      const needed = user.level * 100 - user.xp;
+    if (level <= user.claimedLevel) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `⭐ Level: ${user.level}\nXP: ${user.xp}\n${needed > 0 ? `${needed} XP to next level.` : 'Keep playing to level up.'}`
+        `⭐ Level: ${level}\nXP: ${user.xp}\n${nextLevelXp} XP to next level.`
       );
     }
 
-    const reward = user.level * 50;
+    const reward = level * 50;
     economy.update(ctx.userJid, {
       wallet: user.wallet + reward,
-      claimedLevel: user.level
+      claimedLevel: level
     });
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🎉 Level ${user.level} reward: ${economy.formatAmount(reward)}!`
+      `🎉 Level ${level} reward: ${economy.formatAmount(reward)}!`
     );
   }
 };
 
-const rankCommand: CommandDefinition = {
-  name: 'rank',
+const tiersCommand: CommandDefinition = {
+  name: 'tiers',
   category: 'Adventure',
   description: 'Show the available tiers',
-  usage: 'rank',
+  usage: 'tiers',
   handler: async (ctx) => {
     const user = userModel.getUser(ctx.userJid);
-    const level = Math.floor((Number(user.xp) || 0) / 100) + 1;
+    const level = levelFromXp(user.xp);
     const currentTier = getTierName(level);
     const tiers = [...config.tiers]
       .sort((a: any, b: any) => a.minLevel - b.minLevel)
-      .map((tier: any) => tier.name === currentTier ? `✓ *${tier.name}*` : tier.name);
+      .map((tier: any) => {
+        const label = tier.name === currentTier ? `*${tier.name}* ✓` : tier.name;
+        return `║│ ✰ ${label}`;
+      });
 
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      ['*Tiers*', ...tiers].join('\n')
-    );
+    const text = [
+      '╔══〔  *Available Tiers*  〕══❒',
+      '║┌──────────◆',
+      ...tiers,
+      '║└──────────◆',
+      '╚═════════════════❒'
+    ].join('\n');
+
+    return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
   }
 };
 
@@ -1058,7 +1065,7 @@ module.exports = [
   petfeedCommand,
   petsellCommand,
   petstoreCommand,
-  rankCommand,
+  tiersCommand,
   rouletteCommand,
   sellCommand,
   shopCommand,

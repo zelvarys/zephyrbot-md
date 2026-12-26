@@ -1,6 +1,7 @@
 const config = require('../config');
 const repo = require('./jsonRepository');
 const groupHelpers = require('../utils/groupHelpers');
+const { levelFromXp } = require('../utils/formatHelpers');
 
 function loadAll() {
   const data = repo.readJson(config.userProfilesPath, {});
@@ -34,7 +35,15 @@ function getUser(jid) {
     saveAll();
   }
 
-  return global.userData[jid];
+  const user = global.userData[jid];
+  const level = levelFromXp(user.xp);
+
+  if (user.level !== level) {
+    user.level = level;
+    saveAll();
+  }
+
+  return user;
 }
 
 function updateUser(jid, patch) {
@@ -46,12 +55,12 @@ function updateUser(jid, patch) {
 
 function addPoints(jid, points) {
   const user = getUser(jid);
+  const oldLevel = levelFromXp(user.xp);
+
   user.points += points;
   user.xp += points;
   user.totalPoints += points;
-
-  const oldLevel = user.level;
-  user.level = Math.floor(user.xp / 100) + 1;
+  user.level = levelFromXp(user.xp);
 
   saveAll();
 
@@ -65,11 +74,10 @@ function addPoints(jid, points) {
 function addXp(jid, xp) {
   const user = getUser(jid);
   const amount = Math.max(0, Math.floor(Number(xp) || 0));
+  const oldLevel = levelFromXp(user.xp);
 
   user.xp += amount;
-
-  const oldLevel = user.level;
-  user.level = Math.floor(user.xp / 100) + 1;
+  user.level = levelFromXp(user.xp);
 
   saveAll();
 
