@@ -79,8 +79,8 @@ bare images. Audio transcription converts audio to MP3 and uses Omni.
 - [x] broadcast
 - [x] ban
 - [x] unban
-- [x] chatbot
 - [x] chatbotdm
+- [x] chatbot
 - [x] delpp
 - [x] autovn
 - [x] getprivacy
@@ -156,8 +156,10 @@ audio for a track link.
 The economy uses `src/models/economyModel.js` and `content/economy.json`.
 `profile`, `leaderboard`, and `rank` are available without registering. Names
 come from the user's WhatsApp contact name via LID, fall back to `user_***`
-when unavailable, and can be changed with `/username <username>`. `profile`,
-`leaderboard`, and `rank` use economy wallet and bank balances.
+when unavailable, and can be changed with `/username <username>`. `profile`
+shows wallet, bank, net worth, level, XP, and tier. `leaderboard` ranks players
+by total XP and shows each player's level, tier, and total XP. `rank` lists all
+available tiers and marks the current tier.
 
 ## Fun
 
@@ -175,7 +177,6 @@ target from a reply, mention, or name argument.
 ## Games
 
 - [x] hangman
-- [x] hint
 - [x] flag
 - [x] numguess
 - [x] riddle
@@ -190,8 +191,8 @@ target from a reply, mention, or name argument.
 
 Every game is its own command. Solo games include `hangman`, `numguess`,
 `riddle`, `trivia`, `wordle`, `wordchain`, `flag`, and `scramble`.
-`tictactoe`, `bombshell`, and `cluster` cover multiplayer and lobby games, and
-`hint` works with the active game.
+`tictactoe`, `bombshell`, and `cluster` cover multiplayer and lobby games.
+Games do not award points or XP.
 
 ## General
 
