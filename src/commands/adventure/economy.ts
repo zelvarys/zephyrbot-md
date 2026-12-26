@@ -1040,7 +1040,7 @@ const tiersCommand: CommandDefinition = {
       '╚═════════════════❒'
     ].join('\n');
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, text);
+    return ctx.sock.sendMessage(ctx.sender, { text, raw: true }, { quoted: ctx.msg });
   }
 };
 
