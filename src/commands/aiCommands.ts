@@ -172,60 +172,10 @@ async function chatbot(sock, msg, sender, userJid, args) {
   );
 }
 
-// -------------------- mood --------------------
-
-async function mood(sock, msg, sender, userJid, args) {
-  const isGroup = sender.endsWith('@g.us');
-
-  if (!isGroup) {
-    return sock.sendMessage(sender, {
-      text: '✗ AI mood is set per group and cannot be changed in private chat.'
-    }, { quoted: msg });
-  }
-
-  const current = botState.getMood(sender);
-  const missing = () => replies.missingInput('mood roast/chill', config.prefix, {
-    command: 'mood',
-    label: 'STATUS',
-    fields: { Mood: describeMood(current) },
-    description: 'Sets how the chatbot talks in this group.'
-  });
-
-  if (!args.length) {
-    return sock.sendMessage(sender, { text: missing() }, { quoted: msg });
-  }
-
-  const selected = args[0].toLowerCase();
-
-  if (!config.moods.includes(selected)) {
-    return sock.sendMessage(sender, { text: missing() }, { quoted: msg });
-  }
-
-  const ok = botState.setMood(sender, selected);
-  if (!ok) {
-    return sock.sendMessage(sender, {
-      text: '✗ Failed to set mood. Try again.'
-    }, { quoted: msg });
-  }
-
-  await replies.plainReply(
-    sock,
-    msg,
-    sender,
-    `This group's AI mood is now ${describeMood(selected)}`
-  );
-}
-
-function describeMood(m) {
-  if (m === 'roast') return 'Roastful ✓';
-  return 'Chill ✓';
-}
-
 module.exports = {
   translate,
   tts,
   summary,
-  chatbot,
-  mood
+  chatbot
 };
 export {};

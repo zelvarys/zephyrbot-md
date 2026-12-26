@@ -4,7 +4,6 @@ declare global {
   var userData: Record<string, any>;
   var botMode: string;
   var chatbotState: boolean;
-  var groupMoods: Record<string, string>;
   var sudoUsers: string[];
   var botVars: Record<string, string>;
   var customCommands: Record<string, any>;

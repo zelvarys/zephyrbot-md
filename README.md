@@ -9,8 +9,9 @@ document generation, media editing, group moderation, and everyday utilities.
 ## Features
 
 - **AI:** NVIDIA-backed chatbot replies with image understanding, audio
-  transcription, group moods, translation, summaries, and provider command
-  personas. Chatbot can read images sent directly or quoted in a reply.
+  transcription, translation, summaries, and provider command personas.
+  Chatbot stays chill and casually sarcastic, and can read images sent directly
+  or quoted in a reply.
 - **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.

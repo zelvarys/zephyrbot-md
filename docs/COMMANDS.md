@@ -50,18 +50,14 @@ admin commands. The bot must be a group admin for actions that change the group.
 - [x] codex
 - [x] deepseek
 - [x] claude
-- [x] mood
-- [x] chatbot
 
 All text, vision, and audio AI features use NVIDIA's Nemotron 3 Nano Omni model,
 with Nemotron 3.5 Bolt E4B as the text and chatbot fallback. `/codex`,
-`/deepseek`, and `/claude` are personas over the shared AI client; `/mood` sets
-the group chatbot tone and attitude; `/chatbot` toggles automatic replies and
-is available to group admins, owner, and sudo users. The chatbot keeps
-conversation history, responds naturally in group and private chats, and can
-read images sent directly or quoted in a reply, using captions as prompts or
-describing bare images. Audio transcription converts audio to MP3 and uses
-Omni.
+`/deepseek`, and `/claude` are personas over the shared AI client. The chatbot
+always keeps a chill, casually sarcastic personality, keeps conversation
+history, responds naturally in group and private chats, and can read images
+sent directly or quoted in a reply, using captions as prompts or describing
+bare images. Audio transcription converts audio to MP3 and uses Omni.
 
 ## Bot
 
@@ -93,9 +89,11 @@ Omni.
 - [x] shell
 - [x] select
 - [x] shutdown
+- [x] chatbot
 
-`cdx` is public. Every other command in this category is owner-only; commands
-that also set `sudoAllowed` admit sudo users, while the rest exclude them.
+`cdx` is public, and `chatbot` is available to group admins, owner, and sudo
+users. Every other command in this category is owner-only; commands that also
+set `sudoAllowed` admit sudo users, while the rest exclude them.
 `update` runs `git pull --ff-only`, `del` deletes a replied bot message,
 `shell` runs the provided command on the host, and `poststory` requires a
 replied media message. Bot toggles are persisted in `data/bot_settings.json`.

@@ -69,9 +69,6 @@ const tiers = [
   { name: 'Rookie', minLevel: 1 }
 ];
 
-const moods = ['roast', 'chill'];
-const defaultMood = 'chill';
-
 const commandReactions = {
   define: '🔍',
   animesearch: '🔍',
@@ -129,8 +126,6 @@ module.exports = {
   gameSettings,
   lobbySettings,
   tiers,
-  moods,
-  defaultMood,
   commandReactions,
   categoryReactions
 };

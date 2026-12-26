@@ -3,7 +3,6 @@ function initialize() {
 
   global.botMode = 'public';
   global.chatbotState = false;
-  global.groupMoods = {};
   global.sudoUsers = [];
   global.botVars = {};
   global.customCommands = {};
