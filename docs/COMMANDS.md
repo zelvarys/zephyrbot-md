@@ -10,30 +10,30 @@ Legend:
 
 ## Admin
 
+- [x] approval
 - [x] antilink
 - [x] antispam
-- [x] antisticker
-- [x] approval
-- [x] banword
-- [x] delgdesc
-- [x] delgpp
-- [x] demote
-- [x] ephemeral
+- [x] pin
 - [x] gcname
+- [x] ephemeral
 - [x] gdesc
-- [x] groupstatus
+- [x] delgdesc
+- [x] setgpp
+- [x] antisticker
+- [x] unpin
+- [x] banword
 - [x] hidetag
-- [x] invitelink
+- [x] tagadmin
 - [x] kick
 - [x] kickall
-- [x] lockgc
-- [x] metasecure
-- [x] pin
+- [x] groupstatus
 - [x] promote
-- [x] setgpp
-- [x] tagadmin
+- [x] demote
+- [x] invitelink
+- [x] delgpp
+- [x] metasecure
+- [x] lockgc
 - [x] unlockgc
-- [x] unpin
 
 Anti-feature toggles are stored per group in `data/group_settings.json`.
 `banword` supports `add`, `remove`, and `list`; running it without arguments
@@ -48,9 +48,9 @@ admin commands. The bot must be a group admin for actions that change the group.
 ## AI
 
 - [x] codex
-- [x] mood
 - [x] deepseek
 - [x] claude
+- [x] mood
 - [x] chatbot
 
 All text, vision, and audio AI features use NVIDIA's Nemotron 3 Nano Omni model,
@@ -63,41 +63,41 @@ images. Audio transcription converts audio to MP3 and uses Omni.
 
 ## Bot
 
-- [x] anticall
+- [x] pair
 - [x] autoreact
+- [x] anticall
 - [x] cdx
 - [x] allgroups
 - [x] groups
-- [x] autoread
-- [x] autorecording
 - [x] autotyping
 - [x] del
-- [x] autostatus
+- [x] autoread
 - [x] stats
+- [x] autostatus
+- [x] setpp
 - [x] update
+- [x] sudo
+- [x] banlist
+- [x] broadcast
+- [x] ban
+- [x] unban
+- [x] chatbotdm
+- [x] delpp
+- [x] autovn
+- [x] getprivacy
+- [x] mode
+- [x] restart
+- [x] poststory
+- [x] shell
+- [x] select
+- [x] shutdown
 
-Bot controls in this category are available to the owner and sudo users except
-for the public `cdx` utility. `update` runs `git pull --ff-only`, and `del`
-deletes a replied bot message. Owner toggles are persisted in
-`data/bot_settings.json`. Owner details are available from `owner`.
-
-## Document
-
-- [x] chart
-- [x] xml
-- [x] comrust
-- [x] compy
-- [x] scan
-- [x] html2img
-- [x] vcf
-- [x] getfile
-- [x] excel
-- [x] comcpp
-
-`compy`, `comcpp`, and `comrust` compile replied source files into `.pyc` or
-`.out` binaries. `chart` and `html2img` render images, while `xml`, `excel`, and `vcf` generate documents.
-`getfile` downloads URLs or replied media, and `scan` uses the shared AI vision
-path to extract text or QR content from a replied image.
+`cdx` is public. Every other command in this category is owner-only; commands
+that also set `sudoAllowed` admit sudo users, while the rest exclude them.
+`update` runs `git pull --ff-only`, `del` deletes a replied bot message,
+`shell` runs the provided command on the host, and `poststory` requires a
+replied media message. Bot toggles are persisted in `data/bot_settings.json`.
+Owner details are available from `owner`.
 
 ## Downloader
 
@@ -122,6 +122,7 @@ audio for a track link.
 - [x] arena
 - [x] balance
 - [x] bankbalance
+- [x] username
 - [x] beg
 - [x] blackjack
 - [x] buy
@@ -148,7 +149,6 @@ audio for a track link.
 - [x] shop
 - [x] slots
 - [x] treasure
-- [x] username
 - [x] weekly
 - [x] withdraw
 - [x] work
@@ -173,6 +173,7 @@ when unavailable, and can be changed with `/username <username>`. `profile`,
 
 - [x] hangman
 - [x] hint
+- [x] flag
 - [x] numguess
 - [x] riddle
 - [x] trivia
@@ -180,10 +181,9 @@ when unavailable, and can be changed with `/username <username>`. `profile`,
 - [x] wyr
 - [x] wordle
 - [x] tictactoe
+- [x] scramble
 - [x] bombshell
 - [x] cluster
-- [x] flag
-- [x] scramble
 
 Every game is its own command. Solo games include `hangman`, `numguess`,
 `riddle`, `trivia`, `wordle`, `wordchain`, `flag`, and `scramble`.
@@ -193,27 +193,27 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 ## General
 
 - [x] addnote
-- [x] delnote
-- [x] feedback
+- [x] transcribe
+- [x] vv
 - [x] getnote
 - [x] getpp
 - [x] listnote
-- [x] listoffline
 - [x] menu
+- [x] listoffline
 - [x] owner
 - [x] ping
 - [x] repost
-- [x] scanurl
-- [x] screenshot
+- [x] feedback
 - [x] sticker
+- [x] vvp
 - [x] summary
-- [x] transcribe
+- [x] delnote
 - [x] url
 - [x] vcfgen
-- [x] vv
-- [x] vvp
+- [x] screenshot
+- [x] scanurl
 
-## Media Editor
+## IMAGE-FX
 
 - [x] 1917
 - [x] metallic
@@ -225,29 +225,6 @@ Every game is its own command. Solo games include `hangman`, `numguess`,
 - [x] dramatic
 - [x] matrix
 
-## Owner
-
-- [x] sudo
-- [x] pair
-- [x] ban
-- [x] banlist
-- [x] broadcast
-- [x] chatbotdm
-- [x] setpp
-- [x] delpp
-- [x] getprivacy
-- [x] mode
-- [x] unban
-- [x] poststory
-- [x] restart
-- [x] select
-- [x] shell
-- [x] shutdown
-
-Owner commands are restricted to the bot owner. Sudo users are excluded.
-`shell` runs the provided command on the host; `poststory` requires a replied
-media message.
-
 ## Search
 
 - [x] define
@@ -257,17 +234,35 @@ media message.
 
 ## Tools
 
+- [x] chart
+- [x] xml
+- [x] comrust
+- [x] compy
+- [x] morse
+- [x] html2img
+- [x] vcf
+- [x] element
+- [x] getfile
+- [x] excel
+- [x] comcpp
 - [x] encode
 - [x] ascii
 - [x] compress
 - [x] crypto
+- [x] tts
 - [x] translate
 - [x] decode
-- [x] tts
 - [x] clearchat
-- [x] element
-- [x] hash
+- [x] scan
 - [x] location
-- [x] morse
+- [x] hash
 - [x] password
 - [x] qrcode
+
+`compy`, `comcpp`, and `comrust` compile replied source files into `.pyc` or
+`.out` binaries. `chart` and `html2img` render images, while `xml`, `excel`, and
+`vcf` generate documents. `getfile` downloads URLs or replied media, and `scan`
+uses the shared AI vision path to extract text or QR content from a replied
+image. The remaining utilities cover encoding and decoding, hashing, passwords,
+morse, translation, text-to-speech, compression, QR codes, cryptocurrency
+prices, location, element lookup, chat clearing, and ASCII art.

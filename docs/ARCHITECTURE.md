@@ -121,9 +121,9 @@ Unlisted commands fall to the end alphabetically.
 
 Order of checks: group-only, strict owner, admin, bot-admin, then general
 access. `ownerOnly` commands admit only the owner unless `sudoAllowed` is also
-set, in which case sudo users are admitted too. `Owner` category commands are
-owner-only without `sudoAllowed`; `adminOnly` commands still let owner and sudo
-bypass group-admin checks.
+set, in which case sudo users are admitted too. Category names do not affect
+authorization; `adminOnly` commands still let owner and sudo bypass group-admin
+checks.
 
 ## Models and persistence
 

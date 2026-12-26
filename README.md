@@ -19,13 +19,14 @@ document generation, media editing, group moderation, and everyday utilities.
   and hints.
 - **Downloader:** YouTube, TikTok, Facebook, Pinterest, Spotify audio, CapCut,
   Google Drive, Android apps, GitHub repositories, and song downloads.
-- **Documents:** charts, XML, Excel, VCF, HTML-to-image, URL and media
-  downloads, image text/QR scanning, and Python, C++, and Rust compilation.
-- **Media editor:** image filter presets such as glitch, fire, metallic,
+- **Tools and documents:** charts, XML, Excel, VCF, HTML-to-image, URL and
+  media downloads, image text/QR scanning, and Python, C++, and Rust
+  compilation.
+- **IMAGE-FX:** image filter presets such as glitch, fire, metallic,
   purple, snow, dramatic, matrix, and 1917.
 - **Group and admin:** welcome/goodbye, anti-feature toggles, banned words,
   moderation, member management, and group tools.
-- **Owner and bot controls:** mode, sudo, bans, broadcast, reactions,
+- **Bot controls:** mode, sudo, bans, broadcast, reactions,
   reload, shell, update, and shutdown.
 - **General, search, and tools:** notes, profile pictures, reposting, view-once
   viewing, stickers, URL and screenshot tools, encoding, decoding, hashing,
@@ -137,23 +138,21 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**177 commands** across 13 active categories.
+**177 commands** across 11 active categories.
 
 | Category | Count |
 | --- | ---: |
 | Admin | 24 |
 | AI | 5 |
-| Bot | 12 |
-| Document | 10 |
+| Bot | 28 |
 | Downloader | 10 |
 | Adventure | 33 |
 | Fun | 7 |
 | Games | 13 |
 | General | 20 |
-| Media Editor | 9 |
-| Owner | 16 |
+| IMAGE-FX | 9 |
 | Search | 4 |
-| Tools | 14 |
+| Tools | 24 |
 
 ## Data and persistence
 
