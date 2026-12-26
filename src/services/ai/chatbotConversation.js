@@ -9,7 +9,13 @@ const MAX_HISTORY = 24;
 const CONTEXT_WINDOW = 12;
 const MAX_REPLY_LENGTH = 600;
 
-const SERVICE_UNAVAILABLE = '⚠️ AI service is currently unavailable. Please try again in a few moments.';
+const FAILURE_MESSAGES = {
+  imageDownload: "I couldn't load that image, so I can't look at it right now. Please try again in a bit.",
+  image: "I can't look at images right now. Please try again in a bit.",
+  imageReply: "I couldn't come up with a reply to that image right now.",
+  text: "I can't reply to messages right now. Please try again in a bit.",
+  textReply: "I couldn't come up with a reply right now."
+};
 
 function getHistory(chatJid) {
   if (!conversationHistory.has(chatJid)) {
@@ -132,13 +138,13 @@ async function generateResponse(text, userJid, chatJid, image = null) {
       : await aiClient.generateChatMessages(messages, generationConfig);
 
     if (!response || response.startsWith('❌') || response.startsWith('⚠️')) {
-      return SERVICE_UNAVAILABLE;
+      return image ? FAILURE_MESSAGES.image : FAILURE_MESSAGES.text;
     }
 
     const cleaned = cleanResponse(response);
 
     if (!isUsableReply(cleaned)) {
-      return SERVICE_UNAVAILABLE;
+      return image ? FAILURE_MESSAGES.imageReply : FAILURE_MESSAGES.textReply;
     }
 
     const trimmed = cleaned.length > MAX_REPLY_LENGTH
@@ -149,7 +155,7 @@ async function generateResponse(text, userJid, chatJid, image = null) {
     return trimmed;
   } catch (err) {
     console.error('Chatbot response error:', err.message);
-    return SERVICE_UNAVAILABLE;
+    return image ? FAILURE_MESSAGES.image : FAILURE_MESSAGES.text;
   }
 }
 
@@ -179,6 +185,7 @@ function pruneOldConversations() {
 }
 
 module.exports = {
+  FAILURE_MESSAGES,
   generateResponse,
   clearChat,
   pruneOldConversations

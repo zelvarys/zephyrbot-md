@@ -116,6 +116,8 @@ function roastTarget(ctx: CommandContext) {
   return { name: resolvedName(ctx, ctx.userJid), said, context: '' };
 }
 
+const ROAST_UNAVAILABLE = "I can't generate a roast right now. Please try again in a bit.";
+
 const roastCommand: CommandDefinition = {
   name: 'roast',
   category: 'Fun',
@@ -139,7 +141,7 @@ const roastCommand: CommandDefinition = {
         { temperature: 0.95, maxOutputTokens: 300 }
       );
 
-      if (!answer) return send(ctx, replies.unavailable(), true);
+      if (!answer) return send(ctx, ROAST_UNAVAILABLE, true);
 
       const escapedName = target.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const namePrefix = ['you', 'me', 'him', 'her', 'them', 'this person'].includes(target.name.toLowerCase())
@@ -151,11 +153,11 @@ const roastCommand: CommandDefinition = {
         .trim();
       if (namePrefix) text = text.replace(namePrefix, '').trim();
 
-      if (!text) return send(ctx, replies.unavailable(), true);
+      if (!text) return send(ctx, ROAST_UNAVAILABLE, true);
       return send(ctx, text, true);
     } catch (err) {
       console.error('Roast command error:', (err as Error).message);
-      return send(ctx, replies.unavailable(), true);
+      return send(ctx, ROAST_UNAVAILABLE, true);
     }
   }
 };

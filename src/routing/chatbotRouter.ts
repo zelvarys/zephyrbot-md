@@ -18,6 +18,16 @@ async function respond(sock, msg, text, sender, userJid, stats, hasImage) {
     const image = hasImage ? await downloadChatbotImage(sock, msg) : null;
     const cleanText = typeof text === 'string' ? text.trim() : '';
 
+    if (hasImage && !image) {
+      await sock.sendMessage(
+        sender,
+        { text: chatbotConversation.FAILURE_MESSAGES.imageDownload },
+        { quoted: msg }
+      );
+      if (stats) stats.commandsExecuted++;
+      return;
+    }
+
     const reply = await chatbotConversation.generateResponse(cleanText, userJid, sender, image);
     if (reply) {
       await sock.sendMessage(sender, { text: reply }, { quoted: msg });
