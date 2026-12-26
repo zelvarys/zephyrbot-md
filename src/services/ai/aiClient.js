@@ -10,6 +10,11 @@ async function generateText(prompt, generationConfig = {}) {
   return result ? sanitizeAiText(result) : null;
 }
 
+async function generateChatMessages(messages, generationConfig = {}) {
+  const result = await nvidiaClient.generateChatMessages(messages, generationConfig);
+  return result ? sanitizeAiText(result) : null;
+}
+
 async function generateChatbotText(prompt, generationConfig = {}) {
   const result = await nvidiaClient.generateChatbotText(prompt, generationConfig);
   return result ? sanitizeAiText(result) : null;
@@ -28,6 +33,7 @@ async function generateAudioText(buffer, mimeType, prompt, generationConfig = {}
 module.exports = {
   sanitizeAiText,
   generateText,
+  generateChatMessages,
   generateChatbotText,
   generateImageText,
   generateAudioText

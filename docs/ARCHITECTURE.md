@@ -161,9 +161,11 @@ thinking for low latency.
 
 `src/routing/chatbotRouter.ts` downloads direct image messages or quoted image
 replies with `downloadChatbotImage` from the media download helpers and passes
-the image to `chatbotConversation.generateResponse`, which sends it through the
-vision path. Group images only trigger the chatbot when the bot is tagged or
-replied to; direct messages follow the `chatbotdm` toggle.
+the image to `chatbotConversation.generateResponse`. Chatbot requests use
+structured system, user, and assistant messages with recent conversation
+history so the model can respond naturally and keep context across turns.
+Group images only trigger the chatbot when the bot is tagged or replied to;
+direct messages follow the `chatbotdm` toggle.
 
 ## Reply and fallback style
 

@@ -56,10 +56,12 @@ admin commands. The bot must be a group admin for actions that change the group.
 All text, vision, and audio AI features use NVIDIA's Nemotron 3 Nano Omni model,
 with Nemotron 3.5 Bolt E4B as the text and chatbot fallback. `/codex`,
 `/deepseek`, and `/claude` are personas over the shared AI client; `/mood` sets
-the group chatbot tone; `/chatbot` toggles automatic replies and is available
-to group admins, owner, and sudo users. The chatbot can read images sent
-directly or quoted in a reply, using captions as prompts or describing bare
-images. Audio transcription converts audio to MP3 and uses Omni.
+the group chatbot tone and attitude; `/chatbot` toggles automatic replies and
+is available to group admins, owner, and sudo users. The chatbot keeps
+conversation history, responds naturally in group and private chats, and can
+read images sent directly or quoted in a reply, using captions as prompts or
+describing bare images. Audio transcription converts audio to MP3 and uses
+Omni.
 
 ## Bot
 
@@ -168,6 +170,9 @@ when unavailable, and can be changed with `/username <username>`. `profile`,
 - [x] quote
 - [x] numfact
 - [x] truth
+
+`/roast` generates an original roast with the shared AI client using the
+target from a reply, mention, or name argument.
 
 ## Games
 

@@ -106,6 +106,44 @@ async function completeText(messages, generationConfig, defaultTemperature) {
   return null;
 }
 
+function toMessages(input) {
+  if (Array.isArray(input)) return input;
+  return [{ role: 'user', content: String(input ?? '') }];
+}
+
+function attachImage(messages, buffer, mimeType) {
+  const imagePart = {
+    type: 'image_url',
+    image_url: {
+      url: `data:${mimeType || 'image/jpeg'};base64,${Buffer.from(buffer).toString('base64')}`
+    }
+  };
+
+  const normalized = messages.map((message) => ({
+    ...message,
+    content: Array.isArray(message.content)
+      ? message.content.map((part) => ({ ...part }))
+      : message.content
+  }));
+
+  let index = normalized.length - 1;
+  while (index >= 0 && normalized[index].role !== 'user') index--;
+
+  if (index < 0) {
+    normalized.push({ role: 'user', content: [imagePart] });
+    return normalized;
+  }
+
+  const current = normalized[index].content;
+  const parts = Array.isArray(current)
+    ? [...current]
+    : [{ type: 'text', text: String(current ?? '') }];
+
+  parts.push(imagePart);
+  normalized[index] = { ...normalized[index], content: parts };
+  return normalized;
+}
+
 async function generateText(prompt, generationConfig = {}) {
   return completeText(
     [{ role: 'user', content: prompt }],
@@ -114,29 +152,22 @@ async function generateText(prompt, generationConfig = {}) {
   );
 }
 
-async function generateChatbotText(prompt, generationConfig = {}) {
+async function generateChatMessages(messages, generationConfig = {}) {
   return completeText(
-    [{ role: 'user', content: prompt }],
+    toMessages(messages),
     { temperature: 0.8, ...generationConfig },
     0.8
   );
 }
 
+async function generateChatbotText(prompt, generationConfig = {}) {
+  return generateChatMessages(prompt, generationConfig);
+}
+
 async function generateImageText(buffer, mimeType, prompt, generationConfig = {}) {
   return tryModel(
     config.nvidiaOmniModel,
-    [{
-      role: 'user',
-      content: [
-        { type: 'text', text: prompt },
-        {
-          type: 'image_url',
-          image_url: {
-            url: `data:${mimeType || 'image/jpeg'};base64,${Buffer.from(buffer).toString('base64')}`
-          }
-        }
-      ]
-    }],
+    attachImage(toMessages(prompt), buffer, mimeType),
     { temperature: 0.2, ...generationConfig },
     0.2
   );
@@ -164,6 +195,7 @@ async function generateAudioText(buffer, mimeType, prompt, generationConfig = {}
 
 module.exports = {
   generateText,
+  generateChatMessages,
   generateChatbotText,
   generateImageText,
   generateAudioText

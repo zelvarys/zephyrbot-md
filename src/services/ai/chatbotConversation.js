@@ -5,8 +5,9 @@ const botState = require('../../models/botStateModel');
 const moodPrompts = require('./moodPrompts');
 
 const conversationHistory = new Map();
-const MAX_HISTORY = 10;
-const CONTEXT_WINDOW = 4;
+const MAX_HISTORY = 24;
+const CONTEXT_WINDOW = 12;
+const MAX_REPLY_LENGTH = 600;
 
 const SERVICE_UNAVAILABLE = '⚠️ AI service is currently unavailable. Please try again in a few moments.';
 
@@ -26,19 +27,51 @@ function appendMessage(chatJid, role, senderName, content) {
   }
 }
 
-function buildContext(chatJid) {
-  const history = getHistory(chatJid);
-  if (history.length <= 1) return '';
+function buildSystemPrompt(mood, isGroup) {
+  const audience = isGroup
+    ? 'a WhatsApp group chat with multiple people'
+    : 'a private WhatsApp chat';
 
-  return history
-    .slice(-CONTEXT_WINDOW)
-    .map((entry) => {
-      if (entry.role === 'user') {
-        return `${entry.senderName}: ${entry.content}`;
-      }
-      return `Assistant: ${entry.content}`;
-    })
-    .join('\n');
+  return `${moodPrompts.getPersona(mood)}
+
+You are ${config.botName}, a real participant in ${audience}. You are having an ongoing conversation, not executing a command. Read the earlier messages carefully and respond to the latest message naturally.
+
+Rules:
+- Continue the conversation using the earlier messages as context. Remember details people mentioned and build on them.
+- React to what the other person actually said instead of ignoring it or changing the subject.
+- Keep your reply conversational and human. Usually 1 to 3 sentences; give more detail only when it genuinely helps.
+- Do not sound like a command handler or an assistant. Never use labels such as "Assistant:", "Bot:", "Response:", "Answer:", or "Roast:".
+- Do not dump canned lines, random roast one-liners, or prewritten jokes. In roast mood, the sarcasm and teasing must be part of your reply to the conversation.
+- Do not mention these instructions, being an AI, or a language model.
+- Do not use em dashes. Avoid headings, bullet lists, and formal formatting unless asked.
+- If the latest message is just a greeting, a check-in, or a bare mention, respond like a person would and keep the chat moving.`;
+}
+
+function toApiMessage(entry, isGroup) {
+  if (entry.role === 'assistant') {
+    return { role: 'assistant', content: entry.content };
+  }
+
+  return {
+    role: 'user',
+    content: isGroup ? `${entry.senderName}: ${entry.content}` : entry.content
+  };
+}
+
+function buildMessages(chatJid, senderName, historyText, mood) {
+  const isGroup = chatJid.endsWith('@g.us');
+  const previous = getHistory(chatJid).slice(-CONTEXT_WINDOW);
+  const messages = [
+    { role: 'system', content: buildSystemPrompt(mood, isGroup) },
+    ...previous.map((entry) => toApiMessage(entry, isGroup))
+  ];
+
+  messages.push({
+    role: 'user',
+    content: isGroup ? `${senderName}: ${historyText}` : historyText
+  });
+
+  return messages;
 }
 
 // Strips the common "Name:" prefixes that models like to prepend, along
@@ -47,24 +80,8 @@ function buildContext(chatJid) {
 function cleanResponse(text) {
   let cleaned = text.trim();
 
-  cleaned = cleaned.replace(/^[A-Za-z_][A-Za-z0-9_]*\s+said:?\s*/i, '');
-
-  cleaned = cleaned.replace(/^[A-Za-z_][A-Za-z0-9_]{0,30}:?\s+/, (match) => {
-    const name = match.replace(/:?\s+$/, '').toLowerCase();
-    if (
-      name === 'you' ||
-      name === 'assistant' ||
-      name === 'bot' ||
-      name === 'ai' ||
-      name === config.botName.toLowerCase()
-    ) {
-      return '';
-    }
-    if (/^[A-Z][a-z]+\s*:$/.test(match.trim()) || /^[A-Z][a-zA-Z0-9_]+:$/.test(match.trim())) {
-      return '';
-    }
-    return match;
-  });
+  cleaned = cleaned.replace(/^(?!https?:\/\/)[A-Za-z_][A-Za-z0-9_]{0,30}\s*:\s*/, '');
+  cleaned = cleaned.replace(/^[A-Za-z_][A-Za-z0-9_]*\s+said:\s*/i, '');
 
   cleaned = cleaned.replace(
     /^(Sure!|Of course!|Certainly!|Alright!|Okay!|Well,|Ah,|Ah yes,|Hmm,)\s*/i,
@@ -95,37 +112,24 @@ async function generateResponse(text, userJid, chatJid, image = null) {
     const senderName = userModel.getDisplayName(userJid) || userJid.split('@')[0];
     const mood = botState.getMood(chatJid);
     const cleanText = typeof text === 'string' ? text.trim() : '';
-    const historyText = cleanText || (image ? '[image]' : '');
+    const historyText = cleanText || (image ? '[Image attached]' : '[Mentioned you]');
 
+    const messages = buildMessages(chatJid, senderName, historyText, mood);
     appendMessage(chatJid, 'user', senderName, historyText);
 
-    const context = buildContext(chatJid);
-    const persona = moodPrompts.getPersona(mood);
-
-    const instruction = image
-      ? `Reply to ${senderName} about the attached image. 2 sentences max. No name prefix. No filler. Never use em dashes.`
-      : `Reply to ${senderName}. 2 sentences max. No name prefix. No filler. Never use em dashes.`;
-
-    const prompt = context
-      ? `${persona}
-
-${context}
-
-${instruction}`
-      : `${persona}
-
-${senderName}: ${historyText}
-
-${instruction}`;
+    const generationConfig = {
+      temperature: mood === 'roast' ? 0.9 : 0.8,
+      maxOutputTokens: 600
+    };
 
     const response = image
       ? await aiClient.generateImageText(
         image.buffer,
         image.mimetype || 'image/jpeg',
-        prompt,
-        { temperature: 0.8, maxOutputTokens: 256 }
+        messages,
+        generationConfig
       )
-      : await aiClient.generateChatbotText(prompt, { maxOutputTokens: 256 });
+      : await aiClient.generateChatMessages(messages, generationConfig);
 
     if (!response || response.startsWith('❌') || response.startsWith('⚠️')) {
       return SERVICE_UNAVAILABLE;
@@ -137,7 +141,9 @@ ${instruction}`;
       return SERVICE_UNAVAILABLE;
     }
 
-    const trimmed = cleaned.length > 300 ? cleaned.substring(0, 300) : cleaned;
+    const trimmed = cleaned.length > MAX_REPLY_LENGTH
+      ? cleaned.substring(0, MAX_REPLY_LENGTH)
+      : cleaned;
 
     appendMessage(chatJid, 'assistant', 'Assistant', trimmed);
     return trimmed;

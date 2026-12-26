@@ -3,10 +3,6 @@ const chatbotConversation = require('../services/ai/chatbotConversation');
 const jid = require('../utils/jidHelpers');
 const { hasImageMessage, downloadChatbotImage } = require('../services/media/downloadHelpers');
 
-// Reply sent when a group member tags the bot without any other content.
-// A short acknowledgement beats a full AI round-trip for a bare mention.
-const FIXED_TAG_REPLY = 'Hey, how can I help you?';
-
 async function sendTyping(sock, jid, state) {
   if (typeof sock.sendPresenceUpdate !== 'function') return;
 
@@ -21,8 +17,6 @@ async function respond(sock, msg, text, sender, userJid, stats, hasImage) {
   try {
     const image = hasImage ? await downloadChatbotImage(sock, msg) : null;
     const cleanText = typeof text === 'string' ? text.trim() : '';
-
-    if (!image && !cleanText) return;
 
     const reply = await chatbotConversation.generateResponse(cleanText, userJid, sender, image);
     if (reply) {
@@ -53,14 +47,11 @@ async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyTo
   if (!isTagged && !isReplyToBot) return;
 
   const stripped = jid.stripMentions(text);
+  const cleanedText = isTagged ? stripped : String(text || '').trim();
 
-  if (isTagged && !isReplyToBot && !stripped && !hasImage) {
-    await sock.sendMessage(sender, { text: FIXED_TAG_REPLY }, { quoted: msg });
-    if (stats) stats.commandsExecuted++;
-    return;
-  }
+  if (!hasImage && !cleanedText && !isTagged) return;
 
-  await respond(sock, msg, hasImage ? stripped : text, sender, userJid, stats, hasImage);
+  await respond(sock, msg, cleanedText, sender, userJid, stats, hasImage);
 }
 
 module.exports = { routeChatbot };
