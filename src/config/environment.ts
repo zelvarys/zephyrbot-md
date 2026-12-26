@@ -14,7 +14,7 @@ const required = [
 const missing = required.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
-  console.error(`✗ Missing required environment variables: ${missing.join(', ')}`);
+  console.error(`Missing required environment variables: ${missing.join(', ')}`);
   process.exit(1);
 }
 
@@ -23,7 +23,7 @@ const nvidiaOmniModel = (process.env.NVIDIA_OMNI_MODEL || '').trim() || 'nvidia/
 const nvidiaFallbackModel = (process.env.NVIDIA_FALLBACK_MODEL || '').trim() || 'nvidia/nemotron-3.5-bolt-e4b';
 
 if (!nvidiaApiKey) {
-  console.error('✗ No AI provider configured. Set NVIDIA_API_KEY.');
+  console.error('No AI provider configured. Set NVIDIA_API_KEY.');
   process.exit(1);
 }
 

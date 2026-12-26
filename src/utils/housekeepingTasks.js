@@ -26,7 +26,7 @@ function setupIntervals() {
     userModel.saveAll();
     botState.save();
     contactNameModel.saveAll();
-    console.log('✓ Auto-saved all data');
+    console.log('Auto-saved all data');
   }, 5 * 60 * 1000));
 
   intervals.push(setInterval(pruneActiveGames, 5 * 60 * 1000));
@@ -36,7 +36,7 @@ function setupIntervals() {
 
   intervals.push(setInterval(() => {
     const removed = chatbotConversation.pruneOldConversations();
-    if (removed > 0) console.log(`✓ Cleared ${removed} idle chatbot conversations`);
+    if (removed > 0) console.log(`Cleared ${removed} idle chatbot conversations`);
   }, 60 * 60 * 1000));
 
   intervals.push(setInterval(() => {
@@ -63,12 +63,12 @@ function pruneActiveGames() {
     }
   }
 
-  if (removed > 0) console.log(`✓ Cleaned up ${removed} expired games`);
+  if (removed > 0) console.log(`Cleaned up ${removed} expired games`);
 }
 
 function pruneTrackedMessages() {
   const removed = state.sweepTrackedMessages();
-  if (removed > 0) console.log(`✓ Cleared ${removed} expired message IDs`);
+  if (removed > 0) console.log(`Cleared ${removed} expired message IDs`);
 }
 
 function pruneCooldowns() {
@@ -82,7 +82,7 @@ function pruneCooldowns() {
     }
   }
 
-  if (removed > 0) console.log(`✓ Cleared ${removed} expired cooldown entries`);
+  if (removed > 0) console.log(`Cleared ${removed} expired cooldown entries`);
 }
 
 async function refreshAllGroupData() {
@@ -103,11 +103,11 @@ async function refreshAllGroupData() {
     }
   }
 
-  if (refreshed > 0) console.log(`✓ Refreshed data for ${refreshed} groups`);
+  if (refreshed > 0) console.log(`Refreshed data for ${refreshed} groups`);
 }
 
 function handleShutdown(signal) {
-  console.log(`\n✗ Received ${signal}. Saving data before shutdown...`);
+  console.log(`\nReceived ${signal}. Saving data before shutdown...`);
 
   try {
     userModel.saveAll();
