@@ -175,7 +175,6 @@ Content that ships with the bot lives in `content/` and is committed:
 - `wyr.json`
 - `proverbs.json`
 - `compliments.json`
-- `roasts.json`
 - `truths.json`
 - `trivia_questions.json`
 - `word_scramble.json`

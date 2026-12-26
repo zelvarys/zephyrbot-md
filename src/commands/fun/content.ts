@@ -1,9 +1,14 @@
 import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const replies = require('../../utils/replyHelpers');
+const aiClient = require('../../services/ai/aiClient');
 const { getJson } = require('../../services/external/httpClient');
 const { load } = require('../../utils/contentLoader');
 const { quotedTarget } = require('../../utils/replyTarget');
+const { getQuotedText } = require('../../utils/messageHelpers');
+const groupHelpers = require('../../utils/groupHelpers');
+const { stripMentions } = require('../../utils/jidHelpers');
+const userModel = require('../../models/userModel');
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -23,7 +28,7 @@ function formatProverb(entry: string): string {
   return `"${match[1].trim()}"\n\n— ${match[2].trim()}`;
 }
 
-type TextContent = 'proverbs' | 'roasts' | 'truths';
+type TextContent = 'proverbs' | 'truths';
 
 function localCommand(
   name: string,
@@ -76,8 +81,81 @@ const quoteCommand: CommandDefinition = {
   }
 };
 
+function resolvedName(ctx: CommandContext, jid: string) {
+  const participants = global.groupData?.[ctx.sender]?.participants;
+  const participant = participants
+    ? groupHelpers.findParticipant({ participants }, jid)
+    : null;
+  const contactName = participant ? groupHelpers.contactNameFor(participant) : '';
+
+  if (contactName) return contactName;
+  if (jid === ctx.userJid && groupHelpers.isUsableContactName(ctx.msg?.pushName)) {
+    return ctx.msg.pushName.trim();
+  }
+
+  return userModel.getDisplayName(jid)
+    || groupHelpers.participantName({ id: jid })
+    || 'this person';
+}
+
+function roastTarget(ctx: CommandContext) {
+  const mentioned = groupHelpers.mentionedJids(ctx.msg);
+  const targetJid = mentioned[0] || groupHelpers.repliedParticipant(ctx.msg) || null;
+  const rawInput = (ctx.fullText || '').trim();
+  const input = stripMentions(rawInput);
+  const said = getQuotedText(ctx.msg).trim().slice(0, 500);
+
+  if (targetJid) {
+    return { name: resolvedName(ctx, targetJid), said, context: input };
+  }
+
+  if (input || rawInput) {
+    return { name: input || rawInput, said, context: '' };
+  }
+
+  return { name: resolvedName(ctx, ctx.userJid), said, context: '' };
+}
+
+const roastCommand: CommandDefinition = {
+  name: 'roast',
+  category: 'Fun',
+  description: 'Roast someone with AI',
+  usage: 'roast [target] (or reply/mention)',
+  order: 26,
+  handler: async (ctx) => {
+    const target = roastTarget(ctx);
+    const system = 'You are a witty, playful roast comedian. Write one short, original roast of the target in 1 to 3 sentences. Make it specific to the target or to what they said. Keep it funny, sharp, and conversational. Do not open with "Here is a roast" or any label. Never use em dashes. Do not use slurs, hate speech, sexual content, threats, or attacks on protected characteristics.';
+    const lines = [`Roast: ${target.name}`];
+
+    if (target.said) lines.push(`What they said: "${target.said}"`);
+    if (target.context) lines.push(`Extra context: ${target.context.slice(0, 300)}`);
+
+    try {
+      const answer = await aiClient.generateChatMessages(
+        [
+          { role: 'system', content: system },
+          { role: 'user', content: lines.join('\n') }
+        ],
+        { temperature: 0.9, maxOutputTokens: 300 }
+      );
+
+      if (!answer) return send(ctx, replies.unavailable(), true);
+
+      const text = answer
+        .trim()
+        .replace(/^(?:Roast|Reply|Response|Answer)\s*:\s*/i, '')
+        .trim();
+
+      if (!text) return send(ctx, replies.unavailable(), true);
+      return send(ctx, text, true);
+    } catch (err) {
+      console.error('Roast command error:', (err as Error).message);
+      return send(ctx, replies.unavailable(), true);
+    }
+  }
+};
+
 const proverbCommand = localCommand('proverb', 'Get a random proverb', 'proverbs', 24, formatProverb);
-const roastCommand = localCommand('roast', 'Roast someone', 'roasts', 26, (entry) => entry, true);
 const truthCommand = localCommand('truth', 'Ask a truth question', 'truths', 27);
 
 module.exports = [
