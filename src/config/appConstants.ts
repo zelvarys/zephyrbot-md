@@ -61,12 +61,19 @@ const lobbySettings = {
 };
 
 const tiers = [
+  { name: 'Ascendant', minLevel: 80 },
+  { name: 'Mythic', minLevel: 65 },
   { name: 'Legend', minLevel: 50 },
-  { name: 'Hero', minLevel: 30 },
-  { name: 'Pathfinder', minLevel: 20 },
-  { name: 'Adventurer', minLevel: 10 },
-  { name: 'Explorer', minLevel: 5 },
-  { name: 'Wanderer', minLevel: 1 }
+  { name: 'Hero', minLevel: 40 },
+  { name: 'Champion', minLevel: 30 },
+  { name: 'Paladin', minLevel: 25 },
+  { name: 'Warden', minLevel: 20 },
+  { name: 'Vanguard', minLevel: 16 },
+  { name: 'Nomad', minLevel: 12 },
+  { name: 'Knight', minLevel: 8 },
+  { name: 'Squire', minLevel: 5 },
+  { name: 'Scout', minLevel: 3 },
+  { name: 'Novice', minLevel: 1 }
 ];
 
 const commandReactions = {
