@@ -1,10 +1,8 @@
 const aiClient = require('./aiClient');
 const config = require('../../config');
+const chatHistory = require('../../utils/chatHistory');
 const userModel = require('../../models/userModel');
 
-const conversationHistory = new Map();
-const MAX_HISTORY = 24;
-const CONTEXT_WINDOW = 12;
 const MAX_REPLY_LENGTH = 600;
 
 const FAILURE_MESSAGES = {
@@ -14,22 +12,6 @@ const FAILURE_MESSAGES = {
   text: "I can't reply to messages right now. Please try again in a bit.",
   textReply: "I couldn't come up with a reply right now."
 };
-
-function getHistory(chatJid) {
-  if (!conversationHistory.has(chatJid)) {
-    conversationHistory.set(chatJid, []);
-  }
-  return conversationHistory.get(chatJid);
-}
-
-function appendMessage(chatJid, role, senderName, content) {
-  const history = getHistory(chatJid);
-  history.push({ role, senderName, content, timestamp: Date.now() });
-
-  if (history.length > MAX_HISTORY) {
-    history.splice(0, history.length - MAX_HISTORY);
-  }
-}
 
 function buildSystemPrompt(isGroup) {
   const audience = isGroup
@@ -41,7 +23,9 @@ function buildSystemPrompt(isGroup) {
 You are ${config.botName}, a real participant in ${audience}. You are having an ongoing conversation, not executing a command. Read the earlier messages carefully and respond to the latest message naturally.
 
 Rules:
-- Continue the conversation using the earlier messages as context. Remember details people mentioned and build on them.
+- The earlier messages are the recent chat history, including your own earlier replies. Use them as context and continue naturally.
+- In groups, earlier messages may include other people talking to each other. Follow the conversation, but only respond to the latest message addressed to you.
+- Only rely on details that are in the chat history. Do not invent memories, events, or facts. If you do not know or do not remember something, say so naturally.
 - React to what the other person actually said instead of ignoring it or changing the subject.
 - Keep your reply conversational and human. Usually 1 to 3 sentences; give more detail only when it genuinely helps.
 - Reply with statements, not questions. Do not end replies with a question, do not ask follow-up questions just to keep the chat going, and do not repeat what someone said as a question. Only ask a question when you genuinely need clarification.
@@ -53,29 +37,50 @@ Rules:
 - If the latest message is just a greeting, a check-in, or a bare mention, respond like a person would and keep the chat moving.`;
 }
 
+function senderName(sender) {
+  const value = String(sender || '').trim();
+  if (!value) return 'User';
+  return userModel.getDisplayName(value) || value.split('@')[0];
+}
+
 function toApiMessage(entry, isGroup) {
-  if (entry.role === 'assistant') {
-    return { role: 'assistant', content: entry.content };
+  const text = String(entry.text || '').trim();
+
+  if (entry.role === 'assistant' || chatHistory.isBotSender(entry.sender)) {
+    return { role: 'assistant', content: text };
   }
 
   return {
     role: 'user',
-    content: isGroup ? `${entry.senderName}: ${entry.content}` : entry.content
+    content: isGroup ? `${entry.senderName || senderName(entry.sender)}: ${text}` : text
   };
 }
 
-function buildMessages(chatJid, senderName, historyText) {
+function buildMessages(chatJid, userJid, currentSenderName, historyText) {
   const isGroup = chatJid.endsWith('@g.us');
-  const previous = getHistory(chatJid).slice(-CONTEXT_WINDOW);
+  const entries = chatHistory.getChatHistory(chatJid)
+    .filter((entry) => entry && typeof entry.text === 'string' && entry.text.trim())
+    .slice(-chatHistory.MAX_MESSAGES);
+
   const messages = [
     { role: 'system', content: buildSystemPrompt(isGroup) },
-    ...previous.map((entry) => toApiMessage(entry, isGroup))
+    ...entries.map((entry) => toApiMessage(entry, isGroup))
   ];
 
-  messages.push({
-    role: 'user',
-    content: isGroup ? `${senderName}: ${historyText}` : historyText
-  });
+  const last = entries[entries.length - 1];
+  const lastText = last && last.sender === userJid ? String(last.text || '').trim() : '';
+  const alreadyStored = Boolean(lastText) && historyText !== '[Image attached]' && (
+    historyText === '[Mentioned you]' ||
+    lastText === historyText ||
+    (historyText && lastText.includes(historyText))
+  );
+
+  if (!alreadyStored) {
+    messages.push({
+      role: 'user',
+      content: isGroup ? `${currentSenderName}: ${historyText}` : historyText
+    });
+  }
 
   return messages;
 }
@@ -115,12 +120,11 @@ function isUsableReply(text) {
 
 async function generateResponse(text, userJid, chatJid, image = null) {
   try {
-    const senderName = userModel.getDisplayName(userJid) || userJid.split('@')[0];
+    const sender = senderName(userJid);
     const cleanText = typeof text === 'string' ? text.trim() : '';
     const historyText = cleanText || (image ? '[Image attached]' : '[Mentioned you]');
 
-    const messages = buildMessages(chatJid, senderName, historyText);
-    appendMessage(chatJid, 'user', senderName, historyText);
+    const messages = buildMessages(chatJid, userJid, sender, historyText);
 
     const generationConfig = {
       temperature: 0.7,
@@ -150,7 +154,6 @@ async function generateResponse(text, userJid, chatJid, image = null) {
       ? cleaned.substring(0, MAX_REPLY_LENGTH)
       : cleaned;
 
-    appendMessage(chatJid, 'assistant', 'Assistant', trimmed);
     return trimmed;
   } catch (err) {
     console.error('Chatbot response error:', err.message);
@@ -159,33 +162,11 @@ async function generateResponse(text, userJid, chatJid, image = null) {
 }
 
 function clearChat(chatJid) {
-  return conversationHistory.delete(chatJid);
-}
-
-function pruneOldConversations() {
-  const oneHourAgo = Date.now() - 60 * 60 * 1000;
-  let cleaned = 0;
-
-  for (const [chatJid, history] of conversationHistory.entries()) {
-    if (history.length === 0) {
-      conversationHistory.delete(chatJid);
-      cleaned++;
-      continue;
-    }
-
-    const last = history[history.length - 1];
-    if (last.timestamp < oneHourAgo) {
-      conversationHistory.delete(chatJid);
-      cleaned++;
-    }
-  }
-
-  return cleaned;
+  return chatHistory.clearChatHistory(chatJid);
 }
 
 module.exports = {
   FAILURE_MESSAGES,
   generateResponse,
-  clearChat,
-  pruneOldConversations
+  clearChat
 };

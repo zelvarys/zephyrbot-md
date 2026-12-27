@@ -1,7 +1,6 @@
 const userModel = require('../models/userModel');
 const botState = require('../models/botStateModel');
 const contactNameModel = require('../models/contactNameModel');
-const chatbotConversation = require('../services/ai/chatbotConversation');
 const lobbyState = require('../utils/lobbyState');
 const state = require('../utils/stateHelpers');
 const config = require('../config');
@@ -33,11 +32,6 @@ function setupIntervals() {
   intervals.push(setInterval(pruneTrackedMessages, 5 * 60 * 1000));
   intervals.push(setInterval(pruneCooldowns, 5 * 60 * 1000));
   intervals.push(setInterval(refreshAllGroupData, 60 * 60 * 1000));
-
-  intervals.push(setInterval(() => {
-    const removed = chatbotConversation.pruneOldConversations();
-    if (removed > 0) console.log(`Cleared ${removed} idle chatbot conversations`);
-  }, 60 * 60 * 1000));
 
   intervals.push(setInterval(() => {
     const bot = global.botInstance;

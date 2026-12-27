@@ -6,6 +6,7 @@ const lobbyRouter = require('./lobbyRouter');
 const chatbotRouter = require('./chatbotRouter');
 const mentions = require('../utils/mentionHelpers');
 const state = require('../utils/stateHelpers');
+const chatHistory = require('../utils/chatHistory');
 const botState = require('../models/botStateModel');
 const permissions = require('../core/permissions');
 const reactions = require('../utils/messageReactions');
@@ -59,6 +60,10 @@ async function routeMessage(sock, bot, msg, stats) {
     }
   }
 
+  // History is recorded before the private mode gate so conversations are
+  // still kept while the bot is in private mode.
+  chatHistory.appendChatMessage(sender, userJid, text);
+
   if (global.botMode === 'private' && !isSelf) {
     const allowed =
       permissions.isOwner(userJid) ||
@@ -76,11 +81,6 @@ async function routeMessage(sock, bot, msg, stats) {
   }
 
   if (isGroup && !isSelf && await groupModeration.enforce(sock, msg, sender, userJid)) return;
-
-  // History is only recorded for messages that make it past the private
-  // mode, ban, and moderation gates, so summaries never include traffic the
-  // bot should not have been reading in the first place.
-  storeChatHistory(sender, userJid, text);
 
   const interactive = getInteractiveResponse(msg);
   if (interactive && await confirmations.handleResponse(sock, msg, sender, userJid, interactive)) {
@@ -138,22 +138,6 @@ async function fetchGroupMetadata(sock, jid) {
 
 function extractMessageText(msg) {
   return extractText(msg?.message);
-}
-
-function storeChatHistory(sender, userJid, text) {
-  if (!text || !text.trim()) return;
-
-  if (!global.chatHistory[sender]) global.chatHistory[sender] = [];
-
-  global.chatHistory[sender].push({
-    sender: userJid,
-    text,
-    timestamp: Date.now()
-  });
-
-  if (global.chatHistory[sender].length > 50) {
-    global.chatHistory[sender].shift();
-  }
 }
 
 module.exports = { routeMessage };
