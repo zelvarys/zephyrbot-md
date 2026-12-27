@@ -153,7 +153,7 @@ function processGuess(chatJid, userJid, rawGuess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *Correct!*\n> Play again: ${config.prefix}numguess`,
+      result: `✓ *${game.number}* is correct\n\n> Play again: ${config.prefix}numguess`,
       won: true,
       gameOver: true
     };
