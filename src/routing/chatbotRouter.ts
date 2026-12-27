@@ -1,6 +1,5 @@
 const botState = require('../models/botStateModel');
 const chatbotConversation = require('../services/ai/chatbotConversation');
-const chatHistory = require('../utils/chatHistory');
 const jid = require('../utils/jidHelpers');
 const { hasImageMessage, downloadChatbotImage } = require('../services/media/downloadHelpers');
 
@@ -31,8 +30,7 @@ async function respond(sock, msg, text, sender, userJid, stats, hasImage) {
 
     const reply = await chatbotConversation.generateResponse(cleanText, userJid, sender, image);
     if (reply) {
-      const sent = await sock.sendMessage(sender, { text: reply }, { quoted: msg });
-      if (sent) chatHistory.appendBotMessage(sender, reply);
+      await sock.sendMessage(sender, { text: reply }, { quoted: msg });
       if (stats) stats.commandsExecuted++;
     }
   } finally {

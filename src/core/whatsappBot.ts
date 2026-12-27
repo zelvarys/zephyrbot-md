@@ -9,6 +9,15 @@ const groupSettings = require('../models/groupSettingsModel');
 const contactNameModel = require('../models/contactNameModel');
 const housekeeping = require('../utils/housekeepingTasks');
 const state = require('../utils/stateHelpers');
+const chatHistory = require('../utils/chatHistory');
+
+function extractOutboundText(content: any): string {
+  if (typeof content === 'string') return content.trim();
+  if (!content || typeof content !== 'object') return '';
+  if (typeof content.text === 'string') return content.text.trim();
+  if (typeof content.caption === 'string') return content.caption.trim();
+  return '';
+}
 
 class WhatsAppBot {
   sock: any;
@@ -131,8 +140,13 @@ class WhatsAppBot {
             'pin' in content ||
             'pollUpdate' in content);
 
-        if (!isMutation && sent && sent.key && sent.key.id) {
-          state.trackBotMessage(sent.key.id, jid);
+        if (!isMutation && sent) {
+          if (sent.key && sent.key.id) {
+            state.trackBotMessage(sent.key.id, jid);
+          }
+
+          const text = extractOutboundText(content);
+          if (text) chatHistory.appendBotMessage(jid, text);
         }
         return sent;
       } catch (err) {
