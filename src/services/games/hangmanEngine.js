@@ -96,7 +96,7 @@ function processGuess(chatJid, userJid, rawGuess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *SOLVED!*\nThe word was *${game.word}*\n\n> Play again: ${config.prefix}hangman`,
+      result: `✓ *SOLVED!*\nThe word was *${game.word}*\n\n> Play again: ${config.prefix}hangman`,
       won: true,
       gameOver: true,
       mention: game.isGroup ? game.participants : null
@@ -109,7 +109,7 @@ function processGuess(chatJid, userJid, rawGuess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `💀 *GAME OVER*\nThe word was *${game.word}*`,
+      result: `✗ *GAME OVER*\nThe word was *${game.word}*`,
       won: false,
       gameOver: true,
       mention: game.isGroup ? game.participants : null
