@@ -109,7 +109,7 @@ function isSimilarAnswer(userAnswer, correctAnswer) {
 function startGuessNumber(chatJid, bot, userJid) {
   if (!canStartGame(chatJid, 'guess')) {
     const active = global.activeGames.get(chatJid);
-    return `❌ A ${gameLabel(active.type)} game is already active!`;
+    return `✗ A ${gameLabel(active.type)} game is already active!`;
   }
 
   const now = Date.now();
@@ -129,7 +129,7 @@ function startGuessNumber(chatJid, bot, userJid) {
   return `Guess a number between 1 and 100.
 You have ${config.gameSettings.guessMaxAttempts} attempts.
 
-• Reply with a number (1-100) to play!`;
+> Reply with a number (1-100)`;
 }
 
 function processGuess(chatJid, userJid, rawGuess) {
@@ -140,11 +140,11 @@ function processGuess(chatJid, userJid, rawGuess) {
 
   const guess = parseInt(rawGuess);
   if (isNaN(guess)) {
-    return { result: '❌ Enter a valid number!', won: false, gameOver: false };
+    return { result: '✗ Enter a valid number!', won: false, gameOver: false };
   }
 
   if (guess < 1 || guess > 100) {
-    return { result: '❌ Guess a number between 1 and 100!', won: false, gameOver: false };
+    return { result: '✗ Guess a number between 1 and 100!', won: false, gameOver: false };
   }
 
   game.attempts++;
@@ -153,7 +153,7 @@ function processGuess(chatJid, userJid, rawGuess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *Correct!*\n• Play again: ${config.prefix}numguess`,
+      result: `🎉 *Correct!*\n> Play again: ${config.prefix}numguess`,
       won: true,
       gameOver: true
     };
@@ -163,13 +163,13 @@ function processGuess(chatJid, userJid, rawGuess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `❌ *Game Over*\nThe number was ${game.number}\n\n• Play again: ${config.prefix}numguess`,
+      result: `✗ *Game Over*\nThe number was ${game.number}\n\n> Play again: ${config.prefix}numguess`,
       won: false,
       gameOver: true
     };
   }
 
-  const hint = guess > game.number ? '📉 Too high!' : '📈 Too low!';
+  const hint = guess > game.number ? '✗ Too high! Try again.' : '✗ Too low! Try again.';
 
   return {
     result: `${hint}\nAttempts: ${game.attempts}/${game.maxAttempts}`,
@@ -181,7 +181,7 @@ function processGuess(chatJid, userJid, rawGuess) {
 function startTrivia(chatJid, bot, userJid) {
   if (!canStartGame(chatJid, 'trivia')) {
     const active = global.activeGames.get(chatJid);
-    return `❌ A ${gameLabel(active.type)} game is already active!`;
+    return `✗ A ${gameLabel(active.type)} game is already active!`;
   }
 
   const now = Date.now();
@@ -203,7 +203,7 @@ function startTrivia(chatJid, bot, userJid) {
 
 ${question.options.join('\n')}
 
-• Reply with A, B, C, or D to answer!`;
+> Reply with A, B, C, or D to answer!`;
 }
 
 function processTriviaAnswer(chatJid, userJid, answer) {
@@ -231,7 +231,7 @@ function processTriviaAnswer(chatJid, userJid, answer) {
   }
 
   return {
-    result: '❌ *Wrong answer* Try again!',
+    result: '✗ *Wrong answer* Try again!',
     won: false,
     gameOver: false,
     mention: game.isGroup ? userJid : null
@@ -241,7 +241,7 @@ function processTriviaAnswer(chatJid, userJid, answer) {
 function startWordScramble(chatJid, bot, userJid) {
   if (!canStartGame(chatJid, 'wordScramble')) {
     const active = global.activeGames.get(chatJid);
-    return `❌ A ${gameLabel(active.type)} game is already active!`;
+    return `✗ A ${gameLabel(active.type)} game is already active!`;
   }
 
   const now = Date.now();
@@ -266,7 +266,7 @@ function startWordScramble(chatJid, bot, userJid) {
   return `*Unscramble:* ${wordData.scrambled}
 *Hint:* ${wordData.hint}
 
-• Reply with the unscrambled word!`;
+> Reply with the unscrambled word!`;
 }
 
 function processWordScramble(chatJid, userJid, guess) {
@@ -286,7 +286,7 @@ function processWordScramble(chatJid, userJid, guess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *CORRECT!*\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}scramble`,
+      result: `🎉 *CORRECT!*\nThe word was *${game.word}*\n\n> Play again: ${config.prefix}scramble`,
       won: true,
       gameOver: true,
       mention: game.isGroup ? userJid : null
@@ -298,14 +298,14 @@ function processWordScramble(chatJid, userJid, guess) {
   if (game.attempts >= game.maxAttempts) {
     global.activeGames.delete(chatJid);
     return {
-      result: `❌ *Game Over!*\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}scramble`,
+      result: `✗ *Game Over!*\nThe word was *${game.word}*\n\n> Play again: ${config.prefix}scramble`,
       won: false,
       gameOver: true,
       mention: game.isGroup ? userJid : null
     };
   }
 
-  let hint = `❌ *Wrong* Try again!\n`;
+  let hint = `✗ *Wrong* Try again!\n`;
 
   if (game.attempts === 1) {
     hint += `First letter: "${game.word.charAt(0).toUpperCase()}"\n`;
@@ -327,7 +327,7 @@ function processWordScramble(chatJid, userJid, guess) {
 function startRiddle(chatJid, bot, userJid) {
   if (!canStartGame(chatJid, 'riddle')) {
     const active = global.activeGames.get(chatJid);
-    return `❌ A ${gameLabel(active.type)} game is already active!`;
+    return `✗ A ${gameLabel(active.type)} game is already active!`;
   }
 
   const now = Date.now();
@@ -350,8 +350,8 @@ function startRiddle(chatJid, bot, userJid) {
 
   return `${riddle.question}
 
-• Reply with your answer!
-• You have ${config.gameSettings.riddleMaxAttempts} attempts`;
+> Reply with your answer!
+> You have ${config.gameSettings.riddleMaxAttempts} attempts`;
 }
 
 function processRiddle(chatJid, userJid, guess) {
@@ -370,7 +370,7 @@ function processRiddle(chatJid, userJid, guess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *CORRECT!*\nThe answer is *${game.answer}*\n\n• Play again: ${config.prefix}riddle`,
+      result: `🎉 *CORRECT!*\nThe answer is *${game.answer}*\n\n> Play again: ${config.prefix}riddle`,
       won: true,
       gameOver: true,
       mention: game.isGroup ? userJid : null
@@ -382,7 +382,7 @@ function processRiddle(chatJid, userJid, guess) {
   if (game.attempts >= game.maxAttempts) {
     global.activeGames.delete(chatJid);
     return {
-      result: `❌ *Game Over!*\nNo one got it. The answer was *${game.answer}*\n\n• Play again: ${config.prefix}riddle`,
+      result: `✗ *Game Over!*\nNo one got it. The answer was *${game.answer}*\n\n> Play again: ${config.prefix}riddle`,
       won: false,
       gameOver: true,
       mention: game.isGroup ? userJid : null
@@ -391,7 +391,7 @@ function processRiddle(chatJid, userJid, guess) {
 
   const remaining = game.maxAttempts - game.attempts;
   return {
-    result: `❌ *Wrong* Try again!\n${remaining} attempt${remaining > 1 ? 's' : ''} left.`,
+    result: `✗ *Wrong* Try again!\n${remaining} attempt${remaining > 1 ? 's' : ''} left.`,
     won: false,
     gameOver: false,
     mention: game.isGroup ? userJid : null
@@ -401,7 +401,7 @@ function processRiddle(chatJid, userJid, guess) {
 function startFlagQuiz(chatJid, bot, userJid) {
   if (!canStartGame(chatJid, 'flag')) {
     const active = global.activeGames.get(chatJid);
-    return `❌ A ${gameLabel(active.type)} game is already active!`;
+    return `✗ A ${gameLabel(active.type)} game is already active!`;
   }
 
   const now = Date.now();
@@ -424,7 +424,7 @@ function startFlagQuiz(chatJid, bot, userJid) {
   return `Guess the country: ${flagData.flag}
 You have ${config.gameSettings.flagMaxAttempts} attempts!
 
-• Reply with the country name!`;
+> Reply with the country name!`;
 }
 
 function processFlagGuess(chatJid, userJid, guess) {
@@ -445,7 +445,7 @@ function processFlagGuess(chatJid, userJid, guess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `✅ *CORRECT!*\nThe country is *${game.country}* ${game.flag}\n\n• Play again: ${config.prefix}flag`,
+      result: `✓ *CORRECT!*\nThe country is *${game.country}* ${game.flag}\n\n> Play again: ${config.prefix}flag`,
       won: true,
       gameOver: true
     };
@@ -455,14 +455,14 @@ function processFlagGuess(chatJid, userJid, guess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `❌ *Game Over*\nThe country was *${game.country}* ${game.flag}\n\n• Play again: ${config.prefix}flag`,
+      result: `✗ *Game Over*\nThe country was *${game.country}* ${game.flag}\n\n> Play again: ${config.prefix}flag`,
       won: false,
       gameOver: true
     };
   }
 
   const remaining = game.maxAttempts - game.attempts;
-  let hint = `❌ Wrong! ${remaining} attempt${remaining > 1 ? 's' : ''} left.`;
+  let hint = `✗ Wrong! ${remaining} attempt${remaining > 1 ? 's' : ''} left.`;
 
   if (game.attempts === 1) {
     hint += `\nHint: Starts with "${game.country.charAt(0).toUpperCase()}"`;

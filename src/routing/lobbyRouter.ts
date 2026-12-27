@@ -54,14 +54,14 @@ async function routeLobby(sock, msg, text, sender, userJid) {
 async function handleJoin(sock, msg, sender, userJid, lobby) {
   if (lobby.players.includes(userJid)) {
     await sock.sendMessage(sender, {
-      text: '❌ You are already in the lobby.'
+      text: '✗ You are already in the lobby.'
     }, { quoted: msg });
     return;
   }
 
   if (lobby.players.length >= lobby.maxPlayers) {
     await sock.sendMessage(sender, {
-      text: `❌ Lobby is full (${lobby.maxPlayers}/${lobby.maxPlayers}).`
+      text: `✗ Lobby is full (${lobby.maxPlayers}/${lobby.maxPlayers}).`
     }, { quoted: msg });
     return;
   }
@@ -82,7 +82,7 @@ async function handleLeave(sock, msg, sender, userJid, lobby) {
   const index = lobby.players.indexOf(userJid);
   if (index === -1) {
     await sock.sendMessage(sender, {
-      text: '❌ You are not in the lobby.'
+      text: '✗ You are not in the lobby.'
     }, { quoted: msg });
     return;
   }
@@ -92,7 +92,8 @@ async function handleLeave(sock, msg, sender, userJid, lobby) {
   if (lobby.players.length === 0) {
     global.gameLobbies.delete(sender);
     await sock.sendMessage(sender, {
-      text: '🚪 Lobby closed — everyone left.'
+      text: '🚪 Lobby closed — everyone left.',
+      raw: true
     }, { quoted: msg });
     return;
   }
@@ -103,14 +104,14 @@ async function handleLeave(sock, msg, sender, userJid, lobby) {
 async function handleStart(sock, msg, sender, userJid, lobby) {
   if (userJid !== lobby.host) {
     await sock.sendMessage(sender, {
-      text: '❌ Only the host can start the game.'
+      text: '✗ Only the host can start the game.'
     }, { quoted: msg });
     return;
   }
 
   if (lobby.players.length < lobby.minPlayers) {
     await sock.sendMessage(sender, {
-      text: `❌ Need at least ${lobby.minPlayers} players. Currently: ${lobby.players.length}.`
+      text: `✗ Need at least ${lobby.minPlayers} players. Currently: ${lobby.players.length}.`
     }, { quoted: msg });
     return;
   }
@@ -121,7 +122,7 @@ async function handleStart(sock, msg, sender, userJid, lobby) {
 async function handleCancel(sock, msg, sender, userJid, lobby) {
   if (userJid !== lobby.host) {
     await sock.sendMessage(sender, {
-      text: '❌ Only the host can cancel.'
+      text: '✗ Only the host can cancel.'
     }, { quoted: msg });
     return;
   }
@@ -130,7 +131,8 @@ async function handleCancel(sock, msg, sender, userJid, lobby) {
   global.gameLobbies.delete(sender);
 
   await sock.sendMessage(sender, {
-    text: '🛑 Lobby cancelled by host.'
+    text: '🛑 Lobby cancelled by host.',
+    raw: true
   }, { quoted: msg });
 }
 

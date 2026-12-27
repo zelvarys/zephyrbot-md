@@ -1,4 +1,5 @@
 const config = require('../config');
+const formatter = require('./commandFormat');
 const jid = require('./jidHelpers');
 
 const GAME_INFO = {
@@ -53,7 +54,7 @@ function buildLobbyText(lobby) {
 
   return `*LOBBY OPEN*
 
-• ${info.description}
+> ${info.description}
 
 Players: ${lobby.players.length}/${lobby.maxPlayers}
 Minimum to start: ${lobby.minPlayers}
@@ -61,10 +62,10 @@ Closes in: ${secondsLeft}s
 
 ${list}
 
-• Reply *join* to enter
-• Reply *leave* to exit
-• Host: reply *start* to begin early
-• Host: reply *cancel* to abort`;
+> Reply *join* to enter
+> Reply *leave* to exit
+> Host: reply *start* to begin early
+> Host: reply *cancel* to abort`;
 }
 
 async function postLobby(sock, sender, lobby) {
@@ -95,7 +96,7 @@ ${list}`;
 
   const mentions = lobby.players.slice();
 
-  const sent = await sock.sendMessage(sender, { text, mentions });
+  const sent = await sock.sendMessage(sender, { text, mentions, raw: true });
 
   if (sent && sent.key && sent.key.id) {
     lobby.lastLobbyMessageId = sent.key.id;
@@ -120,7 +121,7 @@ ${list}`;
 
   const mentions = [leaverJid, ...lobby.players];
 
-  const sent = await sock.sendMessage(sender, { text, mentions });
+  const sent = await sock.sendMessage(sender, { text, mentions, raw: true });
 
   if (sent && sent.key && sent.key.id) {
     lobby.lastLobbyMessageId = sent.key.id;
@@ -162,7 +163,8 @@ async function handleGameTurn(sock, msg, sender, userJid, text, lobby) {
 
   if (game.currentPlayer && game.currentPlayer !== userJid) {
     await sock.sendMessage(sender, {
-      text: `❌ It's not your turn. Waiting on @${game.currentPlayer.split('@')[0]}.`,
+      text: `✗ It's not your turn. Waiting on @${game.currentPlayer.split('@')[0]}.`,
+      raw: true,
       mentions: [game.currentPlayer]
     }, { quoted: msg });
     return true;
@@ -179,6 +181,7 @@ async function handleGameTurn(sock, msg, sender, userJid, text, lobby) {
 
   const sent = await sock.sendMessage(sender, {
     text: result.text,
+    raw: true,
     mentions: result.mentions || []
   }, { quoted: msg });
 
@@ -216,6 +219,7 @@ function scheduleTurnTimeout(sock, sender, lobby) {
 
     const sent = await sock.sendMessage(sender, {
       text: result.text,
+      raw: true,
       mentions: result.mentions || []
     });
 
@@ -250,11 +254,12 @@ async function pruneLobbies(sock) {
     if (now >= lobby.deadline) {
       if (lobby.players.length < lobby.minPlayers) {
         await sock.sendMessage(chatJid, {
-          text: `🛑 Lobby closed — not enough players (${lobby.players.length}/${lobby.minPlayers}).`
+          text: `🛑 Lobby closed — not enough players (${lobby.players.length}/${lobby.minPlayers}).`,
+          raw: true
         });
         global.gameLobbies.delete(chatJid);
       } else {
-        await startGame(sock, chatJid, lobby);
+        await startGame(formatter.wrapSocket(sock, lobby.gameType), chatJid, lobby);
       }
     }
   }

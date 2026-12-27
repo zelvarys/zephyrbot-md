@@ -10,7 +10,7 @@ async function bombshell(sock, msg, sender, userJid) {
   const existing = global.gameLobbies.get(sender);
   if (existing) {
     return sock.sendMessage(sender, {
-      text: `❌ A ${existing.gameType} lobby is already open in this chat.`
+      text: `✗ A ${existing.gameType} lobby is already open in this chat.`
     }, { quoted: msg });
   }
 
@@ -24,7 +24,7 @@ async function cluster(sock, msg, sender, userJid) {
   const existing = global.gameLobbies.get(sender);
   if (existing) {
     return sock.sendMessage(sender, {
-      text: `❌ A ${existing.gameType} lobby is already open in this chat.`
+      text: `✗ A ${existing.gameType} lobby is already open in this chat.`
     }, { quoted: msg });
   }
 

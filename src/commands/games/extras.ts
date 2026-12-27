@@ -48,7 +48,7 @@ const wyrCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `${question}\n\n• Reply with your choice.`
+      `${question}\n\n> Reply with your choice.`
     );
   }
 };

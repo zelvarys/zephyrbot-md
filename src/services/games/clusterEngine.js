@@ -127,7 +127,7 @@ function handleTurn(game, userJid, text) {
   if (remaining.length <= 1) {
     const winner = remaining[0];
     return {
-      text: `✅ *${answer}* accepted.
+      text: `✓ *${answer}* accepted.
 
 🏆 *@${winner.split('@')[0]} WINS CLUSTER!*`,
       mentions: [winner],
@@ -139,7 +139,7 @@ function handleTurn(game, userJid, text) {
   game.challenge = pickChallenge();
 
   return {
-    text: `✅ *${answer}* accepted.
+    text: `✓ *${answer}* accepted.
 
 🔥 @${game.currentPlayer.split('@')[0]}, reply with any valid English word ${describeChallenge(game.challenge)}. (20s)`,
     mentions: [game.currentPlayer],

@@ -21,7 +21,7 @@ async function start(sock, msg, sender, userJid, args) {
   // that, so the distinction stays clear for the user.
   if (mentions.isBotMentioned(msg, '')) {
     return sock.sendMessage(sender, {
-      text: `❌ Use ${config.prefix}ttt bot to play against me, not ${config.prefix}ttt start.`
+      text: `✗ Use ${config.prefix}ttt bot to play against me, not ${config.prefix}ttt start.`
     }, { quoted: msg });
   }
 
@@ -68,7 +68,7 @@ async function runBotMove(sock, gameId, sender) {
   const result = engine.processBotMove(gameId, game);
   if (!result) return;
 
-  const sent = await sock.sendMessage(sender, { text: result.text });
+  const sent = await sock.sendMessage(sender, { text: result.text, raw: true });
   if (sent?.key?.id && !result.gameOver) game.lastMessageId = sent.key.id;
 }
 
@@ -77,20 +77,20 @@ async function end(sock, msg, sender, userJid) {
   if (result.error) {
     return sock.sendMessage(sender, { text: result.error }, { quoted: msg });
   }
-  await sock.sendMessage(sender, { text: result.text }, { quoted: msg });
+  await sock.sendMessage(sender, { text: result.text, raw: true }, { quoted: msg });
 }
 
 async function makeMove(sock, sender, userJid, msg, args) {
   if (!engine.isValidMovePosition(args[0])) {
     return sock.sendMessage(sender, {
-      text: '❌ Invalid move! Use numbers 1-9'
+      text: '✗ Invalid move! Use numbers 1-9'
     }, { quoted: msg });
   }
 
   const found = engine.getGame(sender, userJid);
   if (!found) {
     return sock.sendMessage(sender, {
-      text: `❌ No active game found!\nStart one with ${config.prefix}ttt start @friend`
+      text: `✗ No active game found!\nStart one with ${config.prefix}ttt start @friend`
     }, { quoted: msg });
   }
 
@@ -98,17 +98,18 @@ async function makeMove(sock, sender, userJid, msg, args) {
   const position = parseInt(args[0]);
 
   if (game.currentPlayer !== userJid) {
-    return sock.sendMessage(sender, { text: '❌ Not your turn!' }, { quoted: msg });
+    return sock.sendMessage(sender, { text: '✗ Not your turn!' }, { quoted: msg });
   }
 
   if (game.board[position - 1] !== ' ') {
-    return sock.sendMessage(sender, { text: '❌ Position already taken!' }, { quoted: msg });
+    return sock.sendMessage(sender, { text: '✗ Position already taken!' }, { quoted: msg });
   }
 
   const result = engine.processMove(sender, userJid, position, id, game);
 
   const sent = await sock.sendMessage(sender, {
     text: result.text,
+    raw: true,
     mentions: result.mentions
   }, { quoted: msg });
 

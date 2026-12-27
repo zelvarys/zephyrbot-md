@@ -28,7 +28,7 @@ Attempts left: ${remaining}/${game.maxWrong}`;
 function start(chatJid, userJid) {
   if (!gameRules.canStartGame(chatJid, 'hangman')) {
     const active = global.activeGames.get(chatJid);
-    return { error: `❌ A ${gameRules.gameLabel(active.type)} game is already active!` };
+    return { error: `✗ A ${gameRules.gameLabel(active.type)} game is already active!` };
   }
 
   const now = Date.now();
@@ -51,7 +51,7 @@ function start(chatJid, userJid) {
   });
 
   const game = global.activeGames.get(chatJid);
-  return { text: `${buildDisplay(game)}\n\n• Reply with a single letter to guess.` };
+  return { text: `${buildDisplay(game)}\n\n> Reply with a single letter to guess.` };
 }
 
 function processGuess(chatJid, userJid, rawGuess) {
@@ -64,7 +64,7 @@ function processGuess(chatJid, userJid, rawGuess) {
 
   if (!/^[A-Z]$/.test(letter)) {
     return {
-      result: '❌ Send one letter at a time.',
+      result: '✗ Send one letter at a time.',
       won: false,
       gameOver: false
     };
@@ -72,7 +72,7 @@ function processGuess(chatJid, userJid, rawGuess) {
 
   if (game.guessedLetters.includes(letter)) {
     return {
-      result: `❌ *${letter}* was already guessed.`,
+      result: `✗ *${letter}* was already guessed.`,
       won: false,
       gameOver: false
     };
@@ -96,7 +96,7 @@ function processGuess(chatJid, userJid, rawGuess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *SOLVED!*\nThe word was *${game.word}*\n\n• Play again: ${config.prefix}hangman`,
+      result: `🎉 *SOLVED!*\nThe word was *${game.word}*\n\n> Play again: ${config.prefix}hangman`,
       won: true,
       gameOver: true,
       mention: game.isGroup ? game.participants : null
@@ -117,8 +117,8 @@ function processGuess(chatJid, userJid, rawGuess) {
   }
 
   const letterFeedback = isInWord
-    ? `✅ *${letter}* is in the word`
-    : `❌ *${letter}* is not in the word`;
+    ? `✓ *${letter}* is in the word`
+    : `✗ *${letter}* is not in the word`;
 
   return {
     result: `${letterFeedback}\n\n${buildDisplay(game)}`,

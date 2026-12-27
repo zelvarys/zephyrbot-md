@@ -2,10 +2,8 @@ const gameRules = require('../utils/gameRules');
 const tictactoeEngine = require('../services/games/tictactoeEngine');
 const duoGames = require('../commands/gameCommands/duoGames');
 const wordGames = require('../services/games/wordGames');
-const reactions = require('../utils/messageReactions');
 const formatter = require('../utils/commandFormat');
 
-const REACTIVE_GAMES = ['trivia', 'riddle', 'wordScramble', 'flag', 'wordle', 'wordchain'];
 const SLOW_GAMES = ['hangman', 'riddle', 'wordScramble', 'wordle', 'wordchain'];
 
 async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessageId) {
@@ -43,6 +41,7 @@ async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessag
 
   const sent = await gameSock.sendMessage(sender, {
     text: result.result,
+    raw: true,
     mentions: result.mention
       ? Array.isArray(result.mention) ? result.mention : [result.mention]
       : undefined
@@ -51,10 +50,6 @@ async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessag
   const stillActive = global.activeGames.get(sender);
   if (stillActive && sent && sent.key && sent.key.id) {
     gameRules.updateLastMessageId(sender, sent);
-  }
-
-  if (REACTIVE_GAMES.includes(game.type) && !result.won && !result.gameOver) {
-    await reactions.applyReaction(sock, sender, msg.key, '❌️');
   }
 
   return true;

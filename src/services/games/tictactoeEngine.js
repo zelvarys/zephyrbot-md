@@ -41,7 +41,7 @@ function findGame(chatJid, userJid) {
 
 function startPvP(chatJid, userJid, opponent) {
   if (opponent === userJid) {
-    return { error: '❌ You cannot play against yourself!' };
+    return { error: '✗ You cannot play against yourself!' };
   }
 
   const gameId = `${chatJid}_${Date.now()}`;
@@ -64,7 +64,7 @@ function startPvP(chatJid, userJid, opponent) {
   const board = formatBoard(Array(9).fill(' '));
 
   return {
-    text: `❌️⭕️ *TIC TAC TOE STARTED!*
+    text: `*TIC TAC TOE STARTED!*
 
 Player X: @${userJid.split('@')[0]}
 Player O: @${opponent.split('@')[0]}
@@ -72,7 +72,7 @@ Player O: @${opponent.split('@')[0]}
 ${board}
 
 🎲 *@${starter.split('@')[0]} (${starterSymbol}) goes first!*
-• Reply to this message with 1-9`,
+> Reply to this message with 1-9`,
     mentions: [userJid, opponent],
     gameId
   };
@@ -100,7 +100,7 @@ function startVsBot(chatJid, userJid) {
   const starterName = starter === 'bot' ? 'Bot' : 'Player';
 
   return {
-    text: `❌️⭕️ *TIC TAC TOE vs BOT!*
+    text: `*TIC TAC TOE vs BOT!*
 
 You are X, Bot is O
 
@@ -134,7 +134,7 @@ function processMove(chatJid, userJid, position, gameId, game) {
     global.tictactoeGames.delete(gameId);
 
     return {
-      text: `❌⭕ *GAME OVER!*\n\n${boardText}\n\n${winMessage}`,
+      text: `*GAME OVER!*\n\n${boardText}\n\n${winMessage}`,
       gameOver: true
     };
   }
@@ -142,7 +142,7 @@ function processMove(chatJid, userJid, position, gameId, game) {
   if (!game.board.includes(' ')) {
     global.tictactoeGames.delete(gameId);
     return {
-      text: `❌️⭕️ *GAME OVER!*\n\n${boardText}\n\n🤝 *It's a draw!*`,
+      text: `*GAME OVER!*\n\n${boardText}\n\n🤝 *It's a draw!*`,
       gameOver: true
     };
   }
@@ -155,14 +155,14 @@ function processMove(chatJid, userJid, position, gameId, game) {
 
   if (game.currentPlayer === 'bot') {
     return {
-      text: `❌️⭕️ *YOUR MOVE*\n\n${boardText}\n\n• *Bot's turn...*`,
+      text: `*YOUR MOVE*\n\n${boardText}\n\n> *Bot's turn...*`,
       botTurn: true,
       gameOver: false
     };
   }
 
   return {
-    text: `❌️⭕️ *NEXT MOVE*\n\n${boardText}\n\n• *${nextName}'s turn!*\n• Reply with 1-9`,
+    text: `*NEXT MOVE*\n\n${boardText}\n\n> *${nextName}'s turn!*\n> Reply with 1-9`,
     mentions: [game.currentPlayer],
     gameOver: false
   };
@@ -209,7 +209,7 @@ function processBotMove(gameId, game) {
     global.tictactoeGames.delete(gameId);
 
     return {
-      text: `❌️⭕️ *GAME OVER!*\n\n${boardText}\n\n${msg}`,
+      text: `*GAME OVER!*\n\n${boardText}\n\n${msg}`,
       gameOver: true
     };
   }
@@ -217,23 +217,23 @@ function processBotMove(gameId, game) {
   if (!game.board.includes(' ')) {
     global.tictactoeGames.delete(gameId);
     return {
-      text: `❌️⭕️ *GAME OVER!*\n\n${boardText}\n\n🤝 *It's a draw!*`,
+      text: `*GAME OVER!*\n\n${boardText}\n\n🤝 *It's a draw!*`,
       gameOver: true
     };
   }
 
   game.currentPlayer = game.player1;
   return {
-    text: `❌️⭕️ *BOT MOVED*\n\n${boardText}\n\n• *Your turn!*\n• Reply with 1-9`,
+    text: `*BOT MOVED*\n\n${boardText}\n\n> *Your turn!*\n> Reply with 1-9`,
     gameOver: false
   };
 }
 
 function end(chatJid, userJid) {
   const found = findGame(chatJid, userJid);
-  if (!found) return { error: '❌ No active game found!' };
+  if (!found) return { error: '✗ No active game found!' };
   global.tictactoeGames.delete(found.id);
-  return { text: '✅ Game ended!' };
+  return { text: '✓ Game ended!' };
 }
 
 function ownsReply(chatJid, userJid, repliedToMessageId) {
