@@ -166,9 +166,9 @@ available tiers and marks the current tier.
 
 - [x] advice
 - [x] slap
-- [x] proverb
-- [x] quote
 - [x] numfact
+- [x] quote
+- [x] proverb
 - [x] truth
 
 ## Games
