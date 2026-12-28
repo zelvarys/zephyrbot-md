@@ -16,8 +16,8 @@ document generation, media editing, group moderation, and everyday utilities.
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.
 - **Games:** hangman, trivia, riddles, number guessing, word scramble, word
-  chain, Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, and
-  cluster.
+  chain, Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster,
+  and endgame.
 - **Downloader:** YouTube, TikTok, Facebook, Pinterest, Spotify audio, CapCut,
   Google Drive, Android apps, GitHub repositories, and song downloads.
 - **Tools and documents:** charts, XML, Excel, VCF, HTML-to-image, URL and
@@ -136,16 +136,16 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**177 commands** across 11 active categories.
+**175 commands** across 11 active categories.
 
 | Category | Count |
 | --- | ---: |
 | Admin | 24 |
-| AI | 5 |
-| Bot | 28 |
+| AI | 3 |
+| Bot | 29 |
 | Downloader | 10 |
 | Adventure | 33 |
-| Fun | 7 |
+| Fun | 6 |
 | Games | 13 |
 | General | 20 |
 | IMAGE-FX | 9 |
@@ -172,7 +172,6 @@ Content that ships with the bot lives in `content/` and is committed:
 - `wordchain_starters.json`
 - `wyr.json`
 - `proverbs.json`
-- `compliments.json`
 - `truths.json`
 - `trivia_questions.json`
 - `word_scramble.json`
