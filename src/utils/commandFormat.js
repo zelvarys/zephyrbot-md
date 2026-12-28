@@ -30,7 +30,7 @@ const LITERAL_USAGE_OPTIONS = new Set([
   'end', 'bot', 'clear', 'reset', 'show', 'set', 'kick', 'warn', 'mute',
   'unmute', 'promote', 'demote', 'approve', 'reject', 'accept', 'decline',
   'open', 'close', 'lock', 'unlock', 'yes', 'no', 'encode', 'decode',
-  'all', 'max', 'stop', 'play', 'pause', 'next', 'prev', 'roast', 'chill',
+  'all', 'max', 'stop', 'play', 'pause', 'next', 'prev', 'chill',
   'always',
   'base64', 'hex', 'binary', 'url', 'md5', 'sha1', 'sha256', 'sha512'
 ]);

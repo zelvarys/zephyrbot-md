@@ -79,7 +79,7 @@ Content files are JSON in `content/`. Each file is loaded once at startup and ca
 - `wordle.json` — five-letter words
 - `wordchain_starters.json` — valid words that start a chain
 - `wyr.json` — would-you-rather questions
-- `proverbs.json`, `compliments.json`, `roasts.json`, `truths.json` — string lists
+- `proverbs.json`, `compliments.json`, `truths.json` — string lists
 - `economy.json` — shop, pets, fish, animals, ores, enemies, dungeons,
   treasures, jobs, and challenges
 

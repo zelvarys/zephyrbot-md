@@ -166,13 +166,9 @@ available tiers and marks the current tier.
 - [x] advice
 - [x] slap
 - [x] proverb
-- [x] roast
 - [x] quote
 - [x] numfact
 - [x] truth
-
-`/roast` generates an original roast with the shared AI client using the
-target from a reply, mention, or name argument.
 
 ## Games
 

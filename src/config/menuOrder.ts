@@ -104,7 +104,6 @@ const MENU_ORDER = {
   'advice': 1,
   'slap': 2,
   'proverb': 3,
-  'roast': 4,
   'quote': 5,
   'numfact': 6,
   'truth': 7,
