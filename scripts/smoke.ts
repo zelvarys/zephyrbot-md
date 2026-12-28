@@ -59,13 +59,6 @@ const starters = checkStringList('wordchain_starters');
 expectContent(starters.every((word) => /^[a-z]{3,9}$/.test(word)), 'wordchain_starters contains invalid words');
 expectContent(starters.every((word) => isWord(word)), 'wordchain_starters contains words missing from the dictionary');
 
-const riddles = load('riddles');
-expectContent(Array.isArray(riddles) && riddles.length > 0, 'riddles must be a non-empty array');
-expectContent(
-  Array.isArray(riddles) && riddles.every((entry: any) => entry?.question && entry?.answer),
-  'riddles contains incomplete entries'
-);
-
 const trivia = load('trivia_questions');
 expectContent(Array.isArray(trivia) && trivia.length > 0, 'trivia_questions must be a non-empty array');
 expectContent(

@@ -110,7 +110,6 @@ const MENU_ORDER = {
   'hangman': 1,
   'flag': 3,
   'numguess': 4,
-  'riddle': 5,
   'trivia': 6,
   'wordchain': 7,
   'wyr': 8,

@@ -3,7 +3,7 @@ const config = require('../config');
 
 const FAST_STALE_MS = 20 * 1000;
 const SLOW_STALE_MS = 2 * 60 * 1000;
-const SLOW_GAMES = ['riddle', 'wordScramble', 'wordle', 'wordchain'];
+const SLOW_GAMES = ['wordScramble', 'wordle', 'wordchain'];
 
 function isSlowGame(type) {
   return SLOW_GAMES.includes(type);
@@ -37,7 +37,6 @@ function gameLabel(type) {
     guess: 'number guessing',
     trivia: 'trivia',
     wordScramble: 'word scramble',
-    riddle: 'riddle',
     flag: 'flag quiz',
     hangman: 'hangman',
     wordle: 'wordle',
@@ -327,80 +326,6 @@ function processWordScramble(chatJid, userJid, guess) {
   };
 }
 
-function startRiddle(chatJid, bot, userJid) {
-  if (!canStartGame(chatJid, 'riddle')) {
-    const active = global.activeGames.get(chatJid);
-    return `✗ A ${gameLabel(active.type)} game is already active!`;
-  }
-
-  const now = Date.now();
-  const riddles = load('riddles');
-  const riddle = riddles[Math.floor(Math.random() * riddles.length)];
-
-  global.activeGames.set(chatJid, {
-    type: 'riddle',
-    question: riddle.question,
-    answer: riddle.answer,
-    attempts: 0,
-    maxAttempts: config.gameSettings.riddleMaxAttempts,
-    startTime: now,
-    lastActivity: now,
-    gameMessageId: null,
-    lastMessageId: null,
-    isGroup: chatJid.endsWith('@g.us'),
-    participants: userJid ? [userJid] : []
-  });
-
-  return `${riddle.question}
-
-> Reply with your answer!
-> You have ${config.gameSettings.riddleMaxAttempts} attempts`;
-}
-
-function processRiddle(chatJid, userJid, guess) {
-  const game = global.activeGames.get(chatJid);
-  if (!game || game.type !== 'riddle') return null;
-
-  touchGame(game);
-
-  if (userJid && !game.participants.includes(userJid)) {
-    game.participants.push(userJid);
-  }
-
-  const isCorrect = isSimilarAnswer(guess, game.answer);
-
-  if (isCorrect) {
-    global.activeGames.delete(chatJid);
-
-    return {
-      result: `🎉 *CORRECT!*\nThe answer is *${game.answer}*\n\n> Play again: ${config.prefix}riddle`,
-      won: true,
-      gameOver: true,
-      mention: game.isGroup ? userJid : null
-    };
-  }
-
-  game.attempts++;
-
-  if (game.attempts >= game.maxAttempts) {
-    global.activeGames.delete(chatJid);
-    return {
-      result: `✗ *Game Over!*\nNo one got it. The answer was *${game.answer}*\n\n> Play again: ${config.prefix}riddle`,
-      won: false,
-      gameOver: true,
-      mention: game.isGroup ? userJid : null
-    };
-  }
-
-  const remaining = game.maxAttempts - game.attempts;
-  return {
-    result: `✗ *Wrong* Try again!\n${remaining} attempt${remaining > 1 ? 's' : ''} left.`,
-    won: false,
-    gameOver: false,
-    mention: game.isGroup ? userJid : null
-  };
-}
-
 function startFlagQuiz(chatJid, bot, userJid) {
   if (!canStartGame(chatJid, 'flag')) {
     const active = global.activeGames.get(chatJid);
@@ -507,8 +432,6 @@ module.exports = {
   processTriviaAnswer,
   startWordScramble,
   processWordScramble,
-  startRiddle,
-  processRiddle,
   startFlagQuiz,
   processFlagGuess,
   attachGameMessageId,

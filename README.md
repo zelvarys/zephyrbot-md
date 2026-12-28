@@ -15,9 +15,9 @@ document generation, media editing, group moderation, and everyday utilities.
 - **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.
-- **Games:** hangman, trivia, riddles, number guessing, word scramble, word
-  chain, Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster,
-  and endgame.
+- **Games:** hangman, trivia, number guessing, word scramble, word chain,
+  Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster, and
+  endgame.
 - **Downloader:** YouTube, TikTok, Facebook, Pinterest, Spotify audio, CapCut,
   Google Drive, Android apps, GitHub repositories, and song downloads.
 - **Tools and documents:** charts, XML, Excel, VCF, HTML-to-image, URL and
@@ -136,7 +136,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**175 commands** across 11 active categories.
+**174 commands** across 11 active categories.
 
 | Category | Count |
 | --- | ---: |
@@ -146,7 +146,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Downloader | 10 |
 | Adventure | 33 |
 | Fun | 6 |
-| Games | 13 |
+| Games | 12 |
 | General | 20 |
 | IMAGE-FX | 9 |
 | Search | 4 |
@@ -175,7 +175,6 @@ Content that ships with the bot lives in `content/` and is committed:
 - `truths.json`
 - `trivia_questions.json`
 - `word_scramble.json`
-- `riddles.json`
 - `country_flags.json`
 - `hangman_words.json`
 - `slap_gifs/`

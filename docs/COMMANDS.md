@@ -176,7 +176,6 @@ available tiers and marks the current tier.
 - [x] hangman
 - [x] flag
 - [x] numguess
-- [x] riddle
 - [x] trivia
 - [x] wordchain
 - [x] wyr
@@ -188,7 +187,7 @@ available tiers and marks the current tier.
 - [x] endgame
 
 Every game is its own command. Solo games include `hangman`, `numguess`,
-`riddle`, `trivia`, `wordle`, `wordchain`, `flag`, and `scramble`.
+`trivia`, `wordle`, `wordchain`, `flag`, and `scramble`.
 `tictactoe`, `bombshell`, and `cluster` cover multiplayer and lobby games.
 `endgame` ends all active games in the current chat.
 Games do not award points or XP.

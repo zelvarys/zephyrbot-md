@@ -8,7 +8,7 @@ const { releaseInstanceLock } = require('../core/instanceLock');
 
 let intervals = [];
 
-const SLOW_GAMES = ['hangman', 'riddle', 'wordScramble'];
+const SLOW_GAMES = ['hangman', 'wordScramble'];
 
 // Clears any timers left over from a previous call. Without this a
 // second start (for example after a failed startup that retried) would

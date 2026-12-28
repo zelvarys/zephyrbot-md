@@ -19,12 +19,6 @@ async function scramble(sock, msg, sender, userJid, bot) {
   gameRules.attachGameMessageId(sender, sent);
 }
 
-async function riddle(sock, msg, sender, userJid, bot) {
-  const text = gameRules.startRiddle(sender, bot, userJid);
-  const sent = await sock.sendMessage(sender, { text }, { quoted: msg });
-  gameRules.attachGameMessageId(sender, sent);
-}
-
 async function flag(sock, msg, sender, userJid, bot) {
   const text = gameRules.startFlagQuiz(sender, bot, userJid);
   const sent = await sock.sendMessage(sender, { text }, { quoted: msg });
@@ -45,7 +39,6 @@ module.exports = {
   guess,
   trivia,
   scramble,
-  riddle,
   flag,
   hangman
 };

@@ -46,7 +46,6 @@ const supportedCryptos = [
 const gameSettings = {
   guessMaxAttempts: 7,
   scrambleMaxAttempts: 5,
-  riddleMaxAttempts: 5,
   flagMaxAttempts: 3,
   hangmanMaxWrong: 6
 };

@@ -74,16 +74,6 @@ const numguessCommand: CommandDefinition = {
     soloGames.guess(sock, msg, sender, userJid, bot)
 };
 
-const riddleCommand: CommandDefinition = {
-  name: 'riddle',
-  category: 'Games',
-  description: 'Solve a riddle',
-  usage: 'riddle',
-  order: 18,
-  handler: ({ sock, msg, sender, userJid, bot }) =>
-    soloGames.riddle(sock, msg, sender, userJid, bot)
-};
-
 const triviaCommand: CommandDefinition = {
   name: 'trivia',
   category: 'Games',
@@ -158,7 +148,6 @@ module.exports = [
   wyrCommand,
   hangmanCommand,
   numguessCommand,
-  riddleCommand,
   triviaCommand,
   scrambleCommand,
   flagCommand,

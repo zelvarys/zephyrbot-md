@@ -4,7 +4,7 @@ const duoGames = require('../commands/gameCommands/duoGames');
 const wordGames = require('../services/games/wordGames');
 const formatter = require('../utils/commandFormat');
 
-const SLOW_GAMES = ['hangman', 'riddle', 'wordScramble', 'wordle', 'wordchain'];
+const SLOW_GAMES = ['hangman', 'wordScramble', 'wordle', 'wordchain'];
 
 async function routeGameAnswer(sock, msg, text, sender, userJid, repliedToMessageId) {
   if (/^[1-9]$/.test(text.trim())) {
@@ -63,7 +63,6 @@ function matchesShape(gameType, text) {
       return /^\d{1,3}$/.test(text);
     case 'trivia':
       return /^[A-Da-d1-4]$/.test(text);
-    case 'riddle':
     case 'wordScramble':
     case 'flag':
       return text.length > 0 && text.length < 60;
@@ -93,9 +92,6 @@ function processGameText(gameType, sender, userJid, text) {
 
     case 'wordScramble':
       return gameRules.processWordScramble(sender, userJid, text);
-
-    case 'riddle':
-      return gameRules.processRiddle(sender, userJid, text);
 
     case 'flag':
       return gameRules.processFlagGuess(sender, userJid, text);

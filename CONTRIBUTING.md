@@ -73,7 +73,6 @@ Content files are JSON in `content/`. Each file is loaded once at startup and ca
 
 - `trivia_questions.json` — `{ question, options, answer }`
 - `word_scramble.json` — `{ word, scrambled, hint }`
-- `riddles.json` — `{ question, answer }`
 - `country_flags.json` — `{ country, flag }`
 - `hangman_words.json` — `{ word, category }`
 - `wordle.json` — five-letter words
