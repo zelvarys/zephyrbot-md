@@ -163,7 +163,7 @@ starting with the next key in sequence for every request. If a key fails, the
 remaining keys are tried in order for that request. There is no model fallback.
 The same model handles text, chatbot, image, and audio requests. Images and
 audio are sent as base64 `inlineData` parts, with audio converted to MP3 before
-transcription. Chatbot requests use a low thinking level for low latency.
+transcription. Chatbot requests use a minimal thinking level for low latency.
 
 `src/routing/chatbotRouter.ts` downloads direct image messages or quoted image
 replies with `downloadChatbotImage` from the media download helpers and passes

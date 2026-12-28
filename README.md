@@ -81,7 +81,7 @@ At least one Gemini API key is required. All text, chatbot, image, and audio AI
 requests use `gemini-3.5-flash-lite` with no model fallback. Each request uses
 the next key in sequence, and if a key fails the remaining keys are tried for
 that request. `/transcribe` converts audio to MP3 before sending it to Gemini,
-and chatbot requests use a low thinking level for faster replies.
+and chatbot requests use a minimal thinking level for faster replies.
 
 ## Run
 

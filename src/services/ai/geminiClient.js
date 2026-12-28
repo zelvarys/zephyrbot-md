@@ -29,7 +29,7 @@ function buildGenerationConfig(generationConfig = {}, defaultTemperature = 0.7) 
     temperature: Math.min(Math.max(rawTemperature, 0), 2),
     maxOutputTokens: Math.min(Math.max(rawMax, MIN_MAX_TOKENS), MAX_MAX_TOKENS),
     topP: 0.95,
-    thinkingConfig: { thinkingLevel: 'low' }
+    thinkingConfig: { thinkingLevel: 'minimal' }
   };
 }
 
