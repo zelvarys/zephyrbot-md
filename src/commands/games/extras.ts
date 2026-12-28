@@ -3,6 +3,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 const gameRules = require('../../utils/gameRules');
 const wordGames = require('../../services/games/wordGames');
 const soloGames = require('../gameCommands/soloGames');
+const lobbyState = require('../../utils/lobbyState');
 const { load } = require('../../utils/contentLoader');
 const replies = require('../../utils/replyHelpers');
 
@@ -113,6 +114,44 @@ const flagCommand: CommandDefinition = {
     soloGames.flag(sock, msg, sender, userJid, bot)
 };
 
+const endgameCommand: CommandDefinition = {
+  name: 'endgame',
+  category: 'Games',
+  description: 'End all active games in this chat',
+  usage: 'endgame',
+  order: 14,
+  handler: async (ctx) => {
+    const ended: string[] = [];
+
+    const activeGame = global.activeGames.get(ctx.sender);
+    if (activeGame) {
+      global.activeGames.delete(ctx.sender);
+      ended.push(gameRules.gameLabel(activeGame.type));
+    }
+
+    const lobby = global.gameLobbies.get(ctx.sender);
+    if (lobby) {
+      await lobbyState.endGame(ctx.sender, lobby);
+      ended.push(gameRules.gameLabel(lobby.gameType));
+    }
+
+    let endedTicTacToe = false;
+    for (const [id, game] of global.tictactoeGames.entries()) {
+      if (game.chatJid === ctx.sender) {
+        global.tictactoeGames.delete(id);
+        endedTicTacToe = true;
+      }
+    }
+    if (endedTicTacToe) ended.push(gameRules.gameLabel('tictactoe'));
+
+    const text = ended.length > 0
+      ? `🛑 Ended active game${ended.length > 1 ? 's' : ''}: ${ended.join(', ')}.`
+      : '✗ No active game to end in this chat.';
+
+    return ctx.sock.sendMessage(ctx.sender, { text, raw: true }, { quoted: ctx.msg });
+  }
+};
+
 module.exports = [
   wordchainCommand,
   wordleCommand,
@@ -122,7 +161,8 @@ module.exports = [
   riddleCommand,
   triviaCommand,
   scrambleCommand,
-  flagCommand
+  flagCommand,
+  endgameCommand
 ];
 
 export {};

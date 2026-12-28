@@ -119,6 +119,7 @@ const MENU_ORDER = {
   'scramble': 11,
   'bombshell': 12,
   'cluster': 13,
+  'endgame': 14,
   'addnote': 1,
   'transcribe': 2,
   'vv': 3,

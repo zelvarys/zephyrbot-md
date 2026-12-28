@@ -41,7 +41,10 @@ function gameLabel(type) {
     flag: 'flag quiz',
     hangman: 'hangman',
     wordle: 'wordle',
-    wordchain: 'word chain'
+    wordchain: 'word chain',
+    tictactoe: 'tic-tac-toe',
+    bombshell: 'bombshell',
+    cluster: 'cluster'
   };
   return labels[type] || type;
 }

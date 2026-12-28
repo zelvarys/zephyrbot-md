@@ -1,9 +1,11 @@
+const config = require('../config');
 const lobbyState = require('../utils/lobbyState');
 const formatter = require('../utils/commandFormat');
 
 async function routeLobby(sock, msg, text, sender, userJid) {
   const lobby = global.gameLobbies.get(sender);
   if (!lobby) return false;
+  if (text && text.startsWith(config.prefix)) return false;
 
   sock = formatter.wrapSocket(sock, lobby.gameType);
 
