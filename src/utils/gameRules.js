@@ -307,17 +307,16 @@ function processWordScramble(chatJid, userJid, guess) {
     };
   }
 
-  const parts = ['✗ *Wrong* Try again!'];
+  let hint = '✗ *Wrong* Try again!';
 
   if (game.attempts === 1) {
-    parts.push(`First letter: "${game.word.charAt(0).toUpperCase()}"`);
+    hint += `\nFirst letter: "${game.word.charAt(0).toUpperCase()}"`;
   } else if (game.attempts === 2) {
-    parts.push(`Last letter: "${game.word.charAt(game.word.length - 1).toUpperCase()}"`);
+    hint += `\nLast letter: "${game.word.charAt(game.word.length - 1).toUpperCase()}"`;
   }
 
   const remaining = game.maxAttempts - game.attempts;
-  parts.push(`> ${remaining} attempt${remaining > 1 ? 's' : ''} left.`);
-  const hint = parts.join('\n\n');
+  hint += `\n\n> ${remaining} attempt${remaining > 1 ? 's' : ''} left.`;
 
   return {
     result: hint,

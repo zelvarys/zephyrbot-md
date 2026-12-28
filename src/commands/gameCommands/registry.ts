@@ -19,7 +19,7 @@ async function tictactoe(sock, msg, sender, userJid, args) {
   if (!args.length) {
     return sock.sendMessage(sender, {
       text: replies.missingInput(
-        ['ttt start @user', 'ttt bot', 'ttt end'],
+        ['ttt start @user', 'ttt bot'],
         config.prefix,
         {
           command: 'tictactoe',
@@ -38,7 +38,7 @@ async function tictactoe(sock, msg, sender, userJid, args) {
     default:
       return sock.sendMessage(sender, {
         text: replies.missingInput(
-          ['ttt start @user', 'ttt bot', 'ttt end'],
+          ['ttt start @user', 'ttt bot'],
           config.prefix,
           {
             command: 'tictactoe',

@@ -33,7 +33,7 @@ module.exports = [
     aliases: ['ttt'],
     category: 'Games',
     description: 'Play tic-tac-toe',
-    usage: ['ttt start @user', 'ttt bot', 'ttt end'],
+    usage: ['ttt start @user', 'ttt bot'],
     order: 5,
     handler: ({ sock, msg, sender, userJid, args }) =>
       gameRegistry.tictactoe(sock, msg, sender, userJid, args)

@@ -133,7 +133,7 @@ async function handleCancel(sock, msg, sender, userJid, lobby) {
   global.gameLobbies.delete(sender);
 
   await sock.sendMessage(sender, {
-    text: '🛑 Lobby cancelled by host.',
+    text: '✓ Lobby cancelled by host.',
     raw: true
   }, { quoted: msg });
 }
