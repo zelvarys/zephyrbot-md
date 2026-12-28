@@ -21,11 +21,6 @@ const EFFECTS: Effect[] = [
     filter: "hue=s=0,eq=contrast=1.28:brightness=-0.06:gamma=0.95,curves=preset=medium_contrast,unsharp=5:5:0.8,vignette=PI/4,noise=alls=8:allf=t+u,format=gray,format=rgb24"
   },
   {
-    name: 'fire',
-    description: 'Set an image ablaze with fiery glow',
-    filter: "eq=contrast=1.3:brightness=-0.06:saturation=1.35,colorbalance=rs=0.3:gs=-0.18:bs=-0.22:rm=0.2:bm=-0.15,split[a][b];[a]gblur=sigma=16[glow];[b][glow]blend=all_mode=screen:all_opacity=0.22,format=rgb24,curves=r='0/0 0.5/0.65 1/1':g='0/0 0.5/0.28 1/0.75':b='0/0 0.5/0.22 1/0.7',vignette=PI/3.8,noise=alls=5:allf=t"
-  },
-  {
     name: 'glitch',
     description: 'Apply a glitch effect to an image',
     filter: 'rgbashift=rh=8:bh=-8,noise=alls=10:allf=t'
@@ -39,11 +34,6 @@ const EFFECTS: Effect[] = [
     name: 'matrix',
     description: 'Turn an image into green digital rain',
     filter: "hue=s=0,colorchannelmixer=rr=0.05:gg=1:bb=0.05,eq=contrast=1.1:brightness=0.02,drawgrid=w=iw:h=4:t=1:c=0x00FF00@0.5,format=rgb24"
-  },
-  {
-    name: 'light',
-    description: 'Fill an image with soft light and bloom',
-    filter: "eq=brightness=0.12:contrast=0.95:saturation=1.1,split[a][b];[a]gblur=sigma=28[glow];[b][glow]blend=all_mode=screen:all_opacity=0.35,format=rgb24,curves=preset=lighter,vignette=PI/6"
   },
   {
     name: 'metallic',
