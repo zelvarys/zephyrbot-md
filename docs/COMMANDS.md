@@ -54,10 +54,11 @@ admin commands. The bot must be a group admin for actions that change the group.
 All text, vision, and audio AI features use Gemini 3.5 Flash-Lite, with
 requests rotated round-robin across the configured Gemini API keys. `/codex`,
 `/deepseek`, and `/claude` are personas over the shared AI client. The chatbot
-always keeps a chill, casually sarcastic personality, keeps conversation
-history, responds naturally in group and private chats, and can read images
-sent directly or quoted in a reply, using captions as prompts or describing
-bare images. Audio transcription converts audio to MP3 and uses Gemini.
+keeps a witty, opinionated, playful personality with light teasing, keeps
+conversation history, responds naturally in group and private chats, and can
+read images sent directly or quoted in a reply, using captions as prompts or
+describing bare images. Audio transcription converts audio to MP3 and uses
+Gemini.
 
 ## Bot
 
