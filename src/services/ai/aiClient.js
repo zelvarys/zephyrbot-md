@@ -1,4 +1,4 @@
-const nvidiaClient = require('./nvidiaClient');
+const geminiClient = require('./geminiClient');
 
 const COMMA_STARTERS = /^(?:and|but|or|nor|so|yet|for|because|since|although|though|while|whereas|which|who|whom|whose|that|where|when|if|unless|until|as|just|maybe|probably|especially|actually|basically|honestly|seriously|really|still|also|plus|then|anyway|besides|instead|otherwise|please|sorry|thanks)\b/;
 
@@ -61,27 +61,27 @@ function sanitizeAiText(text) {
 }
 
 async function generateText(prompt, generationConfig = {}) {
-  const result = await nvidiaClient.generateText(prompt, generationConfig);
+  const result = await geminiClient.generateText(prompt, generationConfig);
   return result ? sanitizeAiText(result) : null;
 }
 
 async function generateChatMessages(messages, generationConfig = {}) {
-  const result = await nvidiaClient.generateChatMessages(messages, generationConfig);
+  const result = await geminiClient.generateChatMessages(messages, generationConfig);
   return result ? sanitizeAiText(result) : null;
 }
 
 async function generateChatbotText(prompt, generationConfig = {}) {
-  const result = await nvidiaClient.generateChatbotText(prompt, generationConfig);
+  const result = await geminiClient.generateChatbotText(prompt, generationConfig);
   return result ? sanitizeAiText(result) : null;
 }
 
 async function generateImageText(buffer, mimeType, prompt, generationConfig = {}) {
-  const result = await nvidiaClient.generateImageText(buffer, mimeType, prompt, generationConfig);
+  const result = await geminiClient.generateImageText(buffer, mimeType, prompt, generationConfig);
   return result ? sanitizeAiText(result) : null;
 }
 
 async function generateAudioText(buffer, mimeType, prompt, generationConfig = {}) {
-  const result = await nvidiaClient.generateAudioText(buffer, mimeType, prompt, generationConfig);
+  const result = await geminiClient.generateAudioText(buffer, mimeType, prompt, generationConfig);
   return result ? sanitizeAiText(result) : null;
 }
 

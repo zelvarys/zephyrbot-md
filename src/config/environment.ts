@@ -18,12 +18,18 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-const nvidiaApiKey = (process.env.NVIDIA_API_KEY || '').trim();
-const nvidiaOmniModel = (process.env.NVIDIA_OMNI_MODEL || '').trim() || 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning';
-const nvidiaFallbackModel = (process.env.NVIDIA_FALLBACK_MODEL || '').trim() || 'nvidia/nemotron-3.5-bolt-e4b';
+const geminiApiKeys = [
+  process.env.GEMINI_API_KEY_1,
+  process.env.GEMINI_API_KEY_2,
+  process.env.GEMINI_API_KEY_3,
+  process.env.GEMINI_API_KEY_4,
+  process.env.GEMINI_API_KEY_5
+]
+  .map((key) => (key || '').trim())
+  .filter((key) => key && key !== 'your_gemini_api_key');
 
-if (!nvidiaApiKey) {
-  console.error('No AI provider configured. Set NVIDIA_API_KEY.');
+if (geminiApiKeys.length === 0) {
+  console.error('No AI provider configured. Set at least one GEMINI_API_KEY_1 through GEMINI_API_KEY_5.');
   process.exit(1);
 }
 
@@ -35,8 +41,6 @@ module.exports = {
   botVersion: process.env.BOT_VERSION,
   botRepositoryUrl: process.env.BOT_REPOSITORY_URL,
   prefix: process.env.BOT_PREFIX,
-  nvidiaApiKey,
-  nvidiaOmniModel,
-  nvidiaFallbackModel
+  geminiApiKeys
 };
 export {};
