@@ -144,15 +144,17 @@ const cdxCommand: CommandDefinition = {
       return failed(ctx, 'I could not find that command.');
     }
 
-    const access = command.ownerOnly
-      ? command.sudoAllowed
-        ? 'Owner/sudo'
-        : 'Owner'
-      : command.adminOnly
-        ? 'Group admins'
-        : command.groupOnly
-          ? 'Group members'
-          : 'Everyone';
+    const access = command.groupCreatorOnly
+      ? 'Group creator'
+      : command.ownerOnly
+        ? command.sudoAllowed
+          ? 'Owner/sudo'
+          : 'Owner'
+        : command.adminOnly
+          ? 'Group admins'
+          : command.groupOnly
+            ? 'Group members'
+            : 'Everyone';
 
     return replies.reply(
       ctx.sock,

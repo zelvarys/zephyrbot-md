@@ -49,11 +49,7 @@ async function loadMetadataFrom(sock: any, sender: string) {
 }
 
 function canKickAll(metadata: any, userJid: string): boolean {
-  return (
-    permissions.isOwner(userJid) ||
-    permissions.isSudo(userJid) ||
-    isGroupCreator(metadata, userJid)
-  );
+  return isGroupCreator(metadata, userJid);
 }
 
 function isProtected(ctx: CommandContext, jid: string): boolean {
@@ -97,7 +93,8 @@ function mentionOrReplyTarget(ctx: CommandContext): string | null {
 }
 
 function isGroupCreator(metadata: any, userJid: string): boolean {
-  const participant = groupHelpers.findParticipant(metadata, userJid);
+  const participants = metadata?.participants || [];
+  const participant = permissions.findParticipant(participants, userJid);
   return participant?.admin === 'superadmin';
 }
 
@@ -285,12 +282,13 @@ const kickallCommand: CommandDefinition = {
   usage: 'kickall',
   botAdmin: true,
   groupOnly: true,
+  groupCreatorOnly: true,
   handler: async (ctx) => {
     const metadata = await loadMetadata(ctx);
     if (!metadata) return failed(ctx, 'I could not read the group members.');
 
     if (!canKickAll(metadata, ctx.userJid)) {
-      return failed(ctx, 'Only the bot owner or this group creator can use that command.');
+      return failed(ctx, "Only this group's creator can use that command.");
     }
 
     const targets = (metadata.participants || [])
@@ -307,7 +305,7 @@ const kickallCommand: CommandDefinition = {
         if (!canKickAll(metadata, userJid)) {
           return {
             ok: false,
-            message: replies.invalidInput('Only the bot owner or this group creator can use that command.')
+            message: replies.invalidInput("Only this group's creator can use that command.")
           };
         }
         return { ok: true };

@@ -59,6 +59,7 @@ module.exports = {
   sudoAllowed: false,
   adminOnly: false,
   groupOnly: false,
+  groupCreatorOnly: false,
   cooldown: 2000,
   handler: async (ctx) => {
     const { sock, msg, sender } = ctx;
@@ -117,13 +118,16 @@ Unlisted commands fall to the end alphabetically.
 - `isSudo(userJid)` - checks the persisted sudo list.
 - `isGroupAdmin(sock, groupJid, userJid)` - uses cached `global.groupData`, then
   refreshes metadata if needed.
+- `isGroupCreator(sock, groupJid, userJid)` - refreshes metadata and checks for
+  the group `superadmin`.
 - `authorize(command, ctx)` - returns `{ ok, message }`.
 
-Order of checks: group-only, strict owner, admin, bot-admin, then general
-access. `ownerOnly` commands admit only the owner unless `sudoAllowed` is also
-set, in which case sudo users are admitted too. Category names do not affect
-authorization; `adminOnly` commands still let owner and sudo bypass group-admin
-checks.
+Order of checks: group-only, strict owner, admin, group-creator-only, bot-admin,
+then general access. `ownerOnly` commands admit only the owner unless
+`sudoAllowed` is also set, in which case sudo users are admitted too.
+`groupCreatorOnly` commands admit only the group creator, with no owner or sudo
+bypass. Category names do not affect authorization; `adminOnly` commands still
+let owner and sudo bypass group-admin checks.
 
 ## Models and persistence
 

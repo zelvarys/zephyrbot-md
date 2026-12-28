@@ -39,8 +39,8 @@ Anti-feature toggles are stored per group in `data/group_settings.json`.
 `banword` supports `add`, `remove`, and `list`; running it without arguments
 shows usage, while `list` shows the banned entries.
 `promote`, `demote`, and `kick` accept a mention or a reply. `kickall` requires
-a quick-reply confirmation and is limited to the bot owner, sudo users, or the
-group creator. `metasecure` is a group admin command that locks or unlocks
+a quick-reply confirmation and is limited to the group creator (the group
+superadmin). `metasecure` is a group admin command that locks or unlocks
 group info editing. `groupstatus` posts a text, image, or video status for the
 current group. Group settings, member management, pins, and tags are also
 admin commands. The bot must be a group admin for actions that change the group.

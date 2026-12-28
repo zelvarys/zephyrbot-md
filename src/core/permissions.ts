@@ -81,6 +81,29 @@ async function isGroupAdmin(sock, groupJid, userJid) {
   }
 }
 
+async function isGroupCreator(sock, groupJid, userJid) {
+  if (!sock || typeof sock.groupMetadata !== 'function') return false;
+
+  try {
+    const metadata = await sock.groupMetadata(groupJid);
+    const participants = metadata?.participants || [];
+
+    if (!global.groupData) global.groupData = {};
+    global.groupData[groupJid] = {
+      ...(global.groupData[groupJid] || {}),
+      name: metadata?.subject,
+      participants,
+      lastActivity: new Date(),
+      lastFetched: Date.now()
+    };
+
+    const participant = findParticipant(participants, userJid);
+    return participant?.admin === 'superadmin';
+  } catch (err) {
+    return false;
+  }
+}
+
 async function isBotGroupAdmin(sock, groupJid, bot) {
   const candidates = [
     bot?.botUserId,
@@ -145,6 +168,17 @@ async function authorize(command, ctx) {
     }
   }
 
+  if (command.groupCreatorOnly) {
+    if (!isGroup) {
+      return { ok: false, message: '✗ That command only works in a group.' };
+    }
+
+    const creator = await isGroupCreator(sock, sender, userJid);
+    if (!creator) {
+      return { ok: false, message: "✗ Only this group's creator can use that command." };
+    }
+  }
+
   if (command.botAdmin) {
     if (!isGroup) {
       return { ok: false, message: '✗ That command only works in a group.' };
@@ -164,9 +198,11 @@ async function authorize(command, ctx) {
 
 module.exports = {
   normalizeJid,
+  findParticipant,
   isOwner,
   isSudo,
   isGroupAdmin,
+  isGroupCreator,
   authorize
 };
 

@@ -90,6 +90,7 @@ function register(definition, file) {
     adminOnly: definition.adminOnly === true,
     botAdmin: definition.botAdmin === true,
     groupOnly: definition.groupOnly === true,
+    groupCreatorOnly: definition.groupCreatorOnly === true,
     cooldown: Number.isFinite(definition.cooldown) ? definition.cooldown : null,
     handler: definition.handler,
     file

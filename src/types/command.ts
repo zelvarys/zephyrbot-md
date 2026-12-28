@@ -23,6 +23,7 @@ export interface CommandDefinition {
   adminOnly?: boolean;
   botAdmin?: boolean;
   groupOnly?: boolean;
+  groupCreatorOnly?: boolean;
   cooldown?: number;
   handler: (ctx: CommandContext) => Promise<unknown> | unknown;
 }
