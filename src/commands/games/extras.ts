@@ -145,7 +145,7 @@ const endgameCommand: CommandDefinition = {
     if (endedTicTacToe) ended.push(gameRules.gameLabel('tictactoe'));
 
     const text = ended.length > 0
-      ? `🛑 Ended active game${ended.length > 1 ? 's' : ''}: ${ended.join(', ')}.`
+      ? `✓ Ended active game${ended.length > 1 ? 's' : ''}: ${ended.join(', ')}.`
       : '✗ No active game to end in this chat.';
 
     return ctx.sock.sendMessage(ctx.sender, { text, raw: true }, { quoted: ctx.msg });

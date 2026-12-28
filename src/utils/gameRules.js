@@ -226,7 +226,7 @@ function processTriviaAnswer(chatJid, userJid, answer) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *Correct!*\nPlay again: ${config.prefix}trivia`,
+      result: `✓ *Correct!*\n\n> Play again: ${config.prefix}trivia`,
       won: true,
       gameOver: true,
       mention: game.isGroup ? userJid : null
