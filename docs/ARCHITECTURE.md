@@ -152,12 +152,14 @@ Memory is calculated with `os.totalmem()` and `os.freemem()`. Uptime comes from 
 ## AI services
 
 `src/services/ai/aiClient.js` is the shared entry point for AI requests.
-`src/services/ai/nvidiaClient.js` calls the OpenAI-compatible NVIDIA API using
-`NVIDIA_API_KEY`. The Omni model handles text, chatbot, image, and audio
-requests. Text and chatbot requests retry with the Bolt model if Omni fails or
-returns an empty response. Images and audio are sent as base64 data URLs, with
-audio converted to MP3 before transcription. Chatbot requests disable model
-thinking for low latency.
+`src/services/ai/geminiClient.js` calls the Gemini `generateContent` endpoint
+with `gemini-3.5-flash-lite`, using `GEMINI_API_KEY_1` through
+`GEMINI_API_KEY_5`. Requests rotate round-robin through the configured keys,
+starting with the next key in sequence for every request. If a key fails, the
+remaining keys are tried in order for that request. There is no model fallback.
+The same model handles text, chatbot, image, and audio requests. Images and
+audio are sent as base64 `inlineData` parts, with audio converted to MP3 before
+transcription. Chatbot requests use a low thinking level for low latency.
 
 `src/routing/chatbotRouter.ts` downloads direct image messages or quoted image
 replies with `downloadChatbotImage` from the media download helpers and passes

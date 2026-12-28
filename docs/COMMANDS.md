@@ -51,13 +51,13 @@ admin commands. The bot must be a group admin for actions that change the group.
 - [x] deepseek
 - [x] claude
 
-All text, vision, and audio AI features use NVIDIA's Nemotron 3 Nano Omni model,
-with Nemotron 3.5 Bolt E4B as the text and chatbot fallback. `/codex`,
+All text, vision, and audio AI features use Gemini 3.5 Flash-Lite, with
+requests rotated round-robin across the configured Gemini API keys. `/codex`,
 `/deepseek`, and `/claude` are personas over the shared AI client. The chatbot
 always keeps a chill, casually sarcastic personality, keeps conversation
 history, responds naturally in group and private chats, and can read images
 sent directly or quoted in a reply, using captions as prompts or describing
-bare images. Audio transcription converts audio to MP3 and uses Omni.
+bare images. Audio transcription converts audio to MP3 and uses Gemini.
 
 ## Bot
 

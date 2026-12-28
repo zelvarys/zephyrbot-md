@@ -8,7 +8,7 @@ document generation, media editing, group moderation, and everyday utilities.
 
 ## Features
 
-- **AI:** NVIDIA-backed chatbot replies with image understanding, audio
+- **AI:** Gemini-backed chatbot replies with image understanding, audio
   transcription, translation, summaries, and provider command personas.
   Chatbot stays chill and casually sarcastic, and can read images sent directly
   or quoted in a reply.
@@ -53,7 +53,7 @@ npm install
 cp .env.example .env
 ```
 
-Edit `.env` with your own owner number, bot name, prefix, and NVIDIA API key.
+Edit `.env` with your own owner number, bot name, prefix, and Gemini API keys.
 
 ## Development
 
@@ -74,17 +74,14 @@ Copy `.env.example` to `.env` and fill in:
 - `BOT_NAME` - bot display name
 - `BOT_NUMBER` - bot phone number used for pairing
 - `BOT_PREFIX` - command prefix, usually `/`
-- `NVIDIA_API_KEY` - NVIDIA Build API key used for all AI features
-- `NVIDIA_OMNI_MODEL` - optional primary model override; defaults to
-  `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`
-- `NVIDIA_FALLBACK_MODEL` - optional text/chatbot fallback override; defaults
-  to `nvidia/nemotron-3.5-bolt-e4b`
+- `GEMINI_API_KEY_1` through `GEMINI_API_KEY_5` - Gemini API keys, ideally one
+  per Google Cloud project; requests rotate through them in round-robin order
 
-`NVIDIA_API_KEY` is required. The Omni model handles text, chatbot, image, and
-audio requests. Text and chatbot requests retry with the Bolt model if Omni
-fails. Image and audio requests use Omni only. `/transcribe` converts audio to
-MP3 before sending it to Omni, and chatbot requests disable reasoning for
-faster replies.
+At least one Gemini API key is required. All text, chatbot, image, and audio AI
+requests use `gemini-3.5-flash-lite` with no model fallback. Each request uses
+the next key in sequence, and if a key fails the remaining keys are tried for
+that request. `/transcribe` converts audio to MP3 before sending it to Gemini,
+and chatbot requests use a low thinking level for faster replies.
 
 ## Run
 
