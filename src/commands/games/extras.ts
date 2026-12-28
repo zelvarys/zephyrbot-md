@@ -17,15 +17,6 @@ async function startGame(
   return sent;
 }
 
-const wordchainCommand: CommandDefinition = {
-  name: 'wordchain',
-  category: 'Games',
-  description: 'Start a word chain game',
-  usage: 'wordchain',
-  order: 12,
-  handler: (ctx) => startGame(ctx, wordGames.startWordChain)
-};
-
 const wordleCommand: CommandDefinition = {
   name: 'wordle',
   category: 'Games',
@@ -143,7 +134,6 @@ const endgameCommand: CommandDefinition = {
 };
 
 module.exports = [
-  wordchainCommand,
   wordleCommand,
   wyrCommand,
   hangmanCommand,

@@ -8,7 +8,7 @@ async function start(sock, msg, sender, userJid, args) {
 
   if (!mentioned || !mentioned.length) {
     return sock.sendMessage(sender, {
-      text: replies.missingInput('tictactoe start <@mention>', config.prefix, {
+      text: replies.missingInput('ttt start @user', config.prefix, {
         command: 'tictactoe',
         description: 'Play tic-tac-toe against a friend.'
       })

@@ -3,7 +3,7 @@ const config = require('../config');
 
 const FAST_STALE_MS = 20 * 1000;
 const SLOW_STALE_MS = 2 * 60 * 1000;
-const SLOW_GAMES = ['wordScramble', 'wordle', 'wordchain'];
+const SLOW_GAMES = ['wordScramble', 'wordle'];
 
 function isSlowGame(type) {
   return SLOW_GAMES.includes(type);
@@ -288,7 +288,7 @@ function processWordScramble(chatJid, userJid, guess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *CORRECT!*\nThe word was *${game.word}*\n\n> Play again: ${config.prefix}scramble`,
+      result: `✓ *CORRECT!*\nThe word was *${game.word}*\n\n> Play again: ${config.prefix}scramble`,
       won: true,
       gameOver: true,
       mention: game.isGroup ? userJid : null
@@ -307,16 +307,17 @@ function processWordScramble(chatJid, userJid, guess) {
     };
   }
 
-  let hint = `✗ *Wrong* Try again!\n`;
+  const parts = ['✗ *Wrong* Try again!'];
 
   if (game.attempts === 1) {
-    hint += `First letter: "${game.word.charAt(0).toUpperCase()}"\n`;
+    parts.push(`First letter: "${game.word.charAt(0).toUpperCase()}"`);
   } else if (game.attempts === 2) {
-    hint += `Last letter: "${game.word.charAt(game.word.length - 1).toUpperCase()}"\n`;
+    parts.push(`Last letter: "${game.word.charAt(game.word.length - 1).toUpperCase()}"`);
   }
 
   const remaining = game.maxAttempts - game.attempts;
-  hint += `${remaining} attempt${remaining > 1 ? 's' : ''} left.`;
+  parts.push(`> ${remaining} attempt${remaining > 1 ? 's' : ''} left.`);
+  const hint = parts.join('\n\n');
 
   return {
     result: hint,

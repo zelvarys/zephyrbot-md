@@ -11,11 +11,15 @@ async function cluster(sock, msg, sender, userJid) {
   return lobbyGames.cluster(sock, msg, sender, userJid);
 }
 
+async function wordchain(sock, msg, sender, userJid) {
+  return lobbyGames.wordchain(sock, msg, sender, userJid);
+}
+
 async function tictactoe(sock, msg, sender, userJid, args) {
   if (!args.length) {
     return sock.sendMessage(sender, {
       text: replies.missingInput(
-        ['tictactoe start <@mention>', 'tictactoe bot', 'tictactoe end'],
+        ['ttt start @user', 'ttt bot', 'ttt end'],
         config.prefix,
         {
           command: 'tictactoe',
@@ -34,7 +38,7 @@ async function tictactoe(sock, msg, sender, userJid, args) {
     default:
       return sock.sendMessage(sender, {
         text: replies.missingInput(
-          ['tictactoe start <@mention>', 'tictactoe bot', 'tictactoe end'],
+          ['ttt start @user', 'ttt bot', 'ttt end'],
           config.prefix,
           {
             command: 'tictactoe',
@@ -48,6 +52,7 @@ async function tictactoe(sock, msg, sender, userJid, args) {
 module.exports = {
   bombshell,
   cluster,
+  wordchain,
   tictactoe,
   tictactoeHandleReply: duoGames.handleReply,
   tictactoeOwnsReply: duoGames.ownsReply

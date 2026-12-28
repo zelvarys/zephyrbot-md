@@ -23,8 +23,8 @@ document generation, media editing, group moderation, and everyday utilities.
 - **Tools and documents:** charts, XML, Excel, VCF, HTML-to-image, URL and
   media downloads, image text/QR scanning, and Python, C++, and Rust
   compilation.
-- **IMAGE-FX:** image filter presets such as glitch, fire, metallic,
-  purple, snow, dramatic, matrix, and 1917.
+- **IMAGE-FX:** image filter presets such as glitch, metallic,
+  purplet, snow, dramatic, matrix, and 1917.
 - **Group and admin:** welcome/goodbye, anti-feature toggles, banned words,
   moderation, member management, and group tools.
 - **Bot controls:** mode, sudo, bans, broadcast, reactions,
@@ -136,7 +136,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**174 commands** across 11 active categories.
+**172 commands** across 11 active categories.
 
 | Category | Count |
 | --- | ---: |
@@ -148,7 +148,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | Fun | 6 |
 | Games | 12 |
 | General | 20 |
-| IMAGE-FX | 9 |
+| IMAGE-FX | 7 |
 | Search | 4 |
 | Tools | 24 |
 

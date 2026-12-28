@@ -51,14 +51,14 @@ function startWordle(chatJid, bot, userJid) {
     word,
     guesses: [],
     revealed: [],
-    maxAttempts: 6,
+    maxAttempts: 7,
     startTime: now,
     lastActivity: now,
     gameMessageId: null,
     lastMessageId: null
   });
 
-  return `Guess the 5-letter word in 6 tries.
+  return `Guess the 5-letter word in 7 tries.
 🟩 right letter, right spot
 🟨 right letter, wrong spot
 ⬛ letter not in the word
@@ -93,7 +93,7 @@ function processWordle(chatJid, userJid, rawGuess) {
     global.activeGames.delete(chatJid);
 
     return {
-      result: `🎉 *SOLVED!*\n${board}\n\nThe word was *${game.word.toUpperCase()}*`,
+      result: `✓ *SOLVED!*\n${board}\n\nThe word was *${game.word.toUpperCase()}*`,
       won: true,
       gameOver: true
     };
@@ -117,71 +117,7 @@ function processWordle(chatJid, userJid, rawGuess) {
   };
 }
 
-function startWordChain(chatJid, bot, userJid) {
-  const blocked = activeGameMessage(chatJid);
-  if (blocked) return blocked;
-
-  const starters = load('wordchain_starters');
-  const starter = starters[Math.floor(Math.random() * starters.length)].toLowerCase();
-  const now = Date.now();
-
-  global.activeGames.set(chatJid, {
-    type: 'wordchain',
-    lastWord: starter,
-    used: [starter],
-    startTime: now,
-    lastActivity: now,
-    gameMessageId: null,
-    lastMessageId: null
-  });
-
-  return `Start: *${starter.toUpperCase()}*
-
-> Reply with a word starting with *${starter.slice(-1).toUpperCase()}*.`;
-}
-
-function processWordChain(chatJid, userJid, rawGuess) {
-  const game = global.activeGames.get(chatJid);
-  if (!game || game.type !== 'wordchain') return null;
-
-  gameRules.touchGame(game);
-
-  const guess = String(rawGuess).toLowerCase().replace(/[^a-z]/g, '');
-
-  if (guess.length < 2) {
-    return { result: '✗ Send a valid English word.', won: false, gameOver: false };
-  }
-
-  if (!isWord(guess)) {
-    return { result: '✗ I do not know that word. Try another one.', won: false, gameOver: false };
-  }
-
-  if (game.used.includes(guess)) {
-    return { result: '✗ That word was already used.', won: false, gameOver: false };
-  }
-
-  const required = game.lastWord.slice(-1);
-  if (guess.charAt(0) !== required) {
-    return {
-      result: `✗ Your word must start with *${required.toUpperCase()}*.`,
-      won: false,
-      gameOver: false
-    };
-  }
-
-  game.used.push(guess);
-  game.lastWord = guess;
-
-  return {
-    result: `✓ *Accepted!*\nNext word must start with *${guess.slice(-1).toUpperCase()}*.\nWords used: ${game.used.length}`,
-    won: true,
-    gameOver: false
-  };
-}
-
 module.exports = {
   startWordle,
-  processWordle,
-  startWordChain,
-  processWordChain
+  processWordle
 };
