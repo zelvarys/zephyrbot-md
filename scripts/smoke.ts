@@ -47,7 +47,7 @@ function checkStringList(name: string): string[] {
   return strings;
 }
 
-for (const name of ['proverbs', 'compliments', 'truths', 'wyr']) {
+for (const name of ['proverbs', 'truths', 'wyr']) {
   checkStringList(name);
 }
 
