@@ -174,23 +174,23 @@ available tiers and marks the current tier.
 ## Games
 
 - [x] hangman
-- [x] flag
-- [x] numguess
 - [x] trivia
-- [x] wordchain
+- [x] numguess
+- [x] flag
+- [x] scramble
+- [x] tictactoe
 - [x] wyr
 - [x] wordle
-- [x] tictactoe
-- [x] scramble
+- [x] wordchain
+- [x] quit
 - [x] bombshell
 - [x] cluster
-- [x] endgame
 
 Every game is its own command. Solo games include `hangman`, `numguess`,
 `trivia`, `wordle`, `flag`, and `scramble`.
 `tictactoe` (alias `ttt`), `wordchain`, `bombshell`, and `cluster` cover
 multiplayer and lobby games.
-`endgame` ends all active games in the current chat.
+`quit` ends all active games in the current chat.
 Games do not award points or XP.
 
 ## General

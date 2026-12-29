@@ -17,7 +17,7 @@ document generation, media editing, group moderation, and everyday utilities.
   levels, and gambling games.
 - **Games:** hangman, trivia, number guessing, word scramble, word chain,
   Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster, and
-  endgame.
+  quit.
 - **Downloader:** YouTube, TikTok, Facebook, Pinterest, Spotify audio, CapCut,
   Google Drive, Android apps, GitHub repositories, and song downloads.
 - **Tools and documents:** charts, XML, Excel, VCF, HTML-to-image, URL and

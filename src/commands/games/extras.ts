@@ -95,11 +95,11 @@ const flagCommand: CommandDefinition = {
     soloGames.flag(sock, msg, sender, userJid, bot)
 };
 
-const endgameCommand: CommandDefinition = {
-  name: 'endgame',
+const quitCommand: CommandDefinition = {
+  name: 'quit',
   category: 'Games',
-  description: 'End all active games in this chat',
-  usage: 'endgame',
+  description: 'Quit all active games in this chat',
+  usage: 'quit',
   order: 14,
   handler: async (ctx) => {
     const ended: string[] = [];
@@ -141,7 +141,7 @@ module.exports = [
   triviaCommand,
   scrambleCommand,
   flagCommand,
-  endgameCommand
+  quitCommand
 ];
 
 export {};
