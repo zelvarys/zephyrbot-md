@@ -11,15 +11,15 @@ Legend:
 ## Admin
 
 - [x] approval
+- [x] lockgc
+- [x] antisticker
 - [x] antilink
-- [x] antispam
 - [x] pin
 - [x] gcname
 - [x] ephemeral
 - [x] gdesc
 - [x] delgdesc
 - [x] setgpp
-- [x] antisticker
 - [x] unpin
 - [x] banword
 - [x] hidetag
@@ -32,7 +32,6 @@ Legend:
 - [x] invitelink
 - [x] delgpp
 - [x] metasecure
-- [x] lockgc
 - [x] unlockgc
 
 Anti-feature toggles are stored per group in `data/group_settings.json`.

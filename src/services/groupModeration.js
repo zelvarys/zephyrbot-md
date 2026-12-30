@@ -7,11 +7,8 @@ const LINK_RE = /(https?:\/\/|www\.|chat\.whatsapp\.com\/|wa\.me\/)/i;
 
 const ANTI_FLAGS = [
   'antilink',
-  'antispam',
   'antisticker'
 ];
-
-const spamTracker = new Map();
 
 function isGroupJid(jid) {
   return typeof jid === 'string' && jid.endsWith('@g.us');
@@ -33,30 +30,6 @@ function containsBannedWord(text, words) {
   if (!text || !Array.isArray(words) || words.length === 0) return false;
   const lower = text.toLowerCase();
   return words.some((word) => word && lower.includes(String(word).toLowerCase()));
-}
-
-function isSpam(groupJid, userJid, text) {
-  const key = `${groupJid}:${normalize(userJid)}`;
-  const now = Date.now();
-  const entry = spamTracker.get(key) || { times: [], last: '' };
-
-  entry.times = entry.times.filter((time) => now - time < 5000);
-  entry.times.push(now);
-
-  let spam = entry.times.length > 5;
-
-  if (text && text === entry.last && entry.times.length >= 3) spam = true;
-
-  entry.last = text;
-  spamTracker.set(key, entry);
-
-  if (spamTracker.size > 1000) {
-    for (const [tracked, value] of spamTracker) {
-      if (now - Math.max(...value.times) > 60000) spamTracker.delete(tracked);
-    }
-  }
-
-  return spam;
 }
 
 async function isPrivileged(sock, groupJid, userJid) {
@@ -96,13 +69,25 @@ async function enforce(sock, msg, groupJid, userJid) {
     reason = 'sticker';
   } else if (settings.antilink && LINK_RE.test(text)) {
     reason = 'link';
-  } else if (settings.antispam && isSpam(groupJid, userJid, text)) {
-    reason = 'spam';
   }
 
   if (!reason) return false;
 
   await removeMessage(sock, msg);
+
+  const detail = reason === 'link'
+    ? { flag: 'antilink', subject: 'link' }
+    : { flag: 'antisticker', subject: 'sticker' };
+
+  try {
+    await sock.sendMessage(groupJid, {
+      text: `@${groupHelpers.jidToNumber(userJid)}, *${detail.flag}* is currently on.\n✓ Your ${detail.subject} has been removed`,
+      mentions: [userJid]
+    });
+  } catch (err) {
+    // The notice is best-effort.
+  }
+
   return true;
 }
 

@@ -146,7 +146,6 @@ function antiToggle(
 }
 
 const antilinkCommand = antiToggle('antilink', 'Anti-link', 'antilink', 'Removes links sent by non-admin members.');
-const antispamCommand = antiToggle('antispam', 'Anti-spam', 'antispam', 'Removes repeated or flooding messages.');
 const antistickerCommand = antiToggle('antisticker', 'Anti-sticker', 'antisticker', 'Deletes stickers sent by non-admin members.');
 
 const BANWORD_USAGE = [
@@ -383,7 +382,6 @@ const promoteCommand: CommandDefinition = {
 
 module.exports = [
   antilinkCommand,
-  antispamCommand,
   antistickerCommand,
   banwordCommand,
   demoteCommand,
