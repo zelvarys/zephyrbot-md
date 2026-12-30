@@ -4,6 +4,7 @@ const socketConnection = require('./socketConnection');
 const socketEvents = require('./socketEvents');
 const pairingSessions = require('../services/pairingSessions');
 const userModel = require('../models/userModel');
+const economyModel = require('../models/economyModel');
 const botState = require('../models/botStateModel');
 const groupSettings = require('../models/groupSettingsModel');
 const contactNameModel = require('../models/contactNameModel');
@@ -96,6 +97,7 @@ class WhatsAppBot {
 
   loadData() {
     const userCount = userModel.loadAll();
+    economyModel.migrate();
     botState.load();
     groupSettings.loadAll();
     const nameCount = contactNameModel.loadAll();

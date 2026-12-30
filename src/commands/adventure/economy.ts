@@ -157,7 +157,7 @@ function handText(hand: any[]): string {
 const balanceCommand: CommandDefinition = {
   name: 'balance',
   category: 'Adventure',
-  description: 'Show your wallet and bank balance',
+  description: 'Show your wallet balance',
   usage: 'balance',
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
@@ -166,69 +166,7 @@ const balanceCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      [
-        `💰 Wallet: ${economy.formatAmount(user.wallet)}`,
-        `🏦 Bank: ${economy.formatAmount(user.bank)}`,
-        `Total: ${economy.formatAmount(user.wallet + user.bank)}`
-      ].join('\n')
-    );
-  }
-};
-
-const bankbalanceCommand: CommandDefinition = {
-  name: 'bankbalance',
-  category: 'Adventure',
-  description: 'Show your bank balance',
-  usage: 'bankbalance',
-  handler: async (ctx) => {
-    const user = economy.get(ctx.userJid);
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `🏦 Bank balance: ${economy.formatAmount(user.bank)}`
-    );
-  }
-};
-
-const depositCommand: CommandDefinition = {
-  name: 'deposit',
-  category: 'Adventure',
-  description: 'Move money from your wallet to the bank',
-  usage: 'deposit <amount|all>',
-  handler: async (ctx) => {
-    const user = economy.get(ctx.userJid);
-    const amount = economy.parseAmount(ctx.args[0], user);
-
-    if (!amount) return missing(ctx, 'deposit <amount|all>');
-    if (!economy.deposit(ctx.userJid, amount)) return failed(ctx, 'You do not have that much in your wallet.');
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✅ Deposited ${economy.formatAmount(amount)}.\n🏦 Bank: ${economy.formatAmount(economy.get(ctx.userJid).bank)}`
-    );
-  }
-};
-
-const withdrawCommand: CommandDefinition = {
-  name: 'withdraw',
-  category: 'Adventure',
-  description: 'Move money from your bank to your wallet',
-  usage: 'withdraw <amount|all>',
-  handler: async (ctx) => {
-    const user = economy.get(ctx.userJid);
-    const amount = economy.parseAmount(ctx.args[0], { ...user, wallet: user.bank });
-
-    if (!amount) return missing(ctx, 'withdraw <amount|all>');
-    if (!economy.withdraw(ctx.userJid, amount)) return failed(ctx, 'You do not have that much in the bank.');
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✅ Withdrew ${economy.formatAmount(amount)}.\n💰 Wallet: ${economy.formatAmount(economy.get(ctx.userJid).wallet)}`
+      `💰 Wallet: ${economy.formatAmount(user.wallet)}`
     );
   }
 };
@@ -270,37 +208,6 @@ const dailyCommand: CommandDefinition = {
   }
 };
 
-const weeklyCommand: CommandDefinition = {
-  name: 'weekly',
-  category: 'Adventure',
-  description: 'Claim your weekly reward',
-  usage: 'weekly',
-  handler: async (ctx) => {
-    const user = economy.get(ctx.userJid);
-    const now = Date.now();
-    const wait = 7 * 24 * 60 * 60 * 1000;
-
-    if (now - user.lastWeekly < wait) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `⏳ Your next weekly reward is in ${economy.formatDuration(wait - (now - user.lastWeekly))}.`
-      );
-    }
-
-    const reward = 500 + randomInt(0, 500);
-    economy.update(ctx.userJid, { wallet: user.wallet + reward, lastWeekly: now });
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `🎁 Weekly reward: ${economy.formatAmount(reward)}\n💰 Wallet: ${economy.formatAmount(user.wallet + reward)}`
-    );
-  }
-};
-
 const dailychallengeCommand: CommandDefinition = {
   name: 'dailychallenge',
   category: 'Adventure',
@@ -336,7 +243,7 @@ const dailychallengeCommand: CommandDefinition = {
 const workCommand: CommandDefinition = {
   name: 'work',
   category: 'Adventure',
-  description: 'Work a job for money',
+  description: 'Work a job for gold',
   usage: 'work',
   handler: async (ctx) => {
     if (cooldown(ctx, 'work', 60 * 60 * 1000)) return;
@@ -357,7 +264,7 @@ const workCommand: CommandDefinition = {
 const begCommand: CommandDefinition = {
   name: 'beg',
   category: 'Adventure',
-  description: 'Beg for a small amount of money',
+  description: 'Beg for a small amount of gold',
   usage: 'beg',
   handler: async (ctx) => {
     if (cooldown(ctx, 'beg', 5 * 60 * 1000)) return;
@@ -381,14 +288,14 @@ const begCommand: CommandDefinition = {
 const gambleCommand: CommandDefinition = {
   name: 'gamble',
   category: 'Adventure',
-  description: 'Gamble your wallet money',
+  description: 'Gamble your gold',
   usage: 'gamble <amount>',
   handler: async (ctx) => {
     const amount = requireBet(ctx, 'gamble <amount>');
     if (!amount) return;
     if (cooldown(ctx, 'gamble', 30 * 1000)) return;
 
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough money.');
+    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     if (Math.random() < 0.5) {
       economy.add(ctx.userJid, amount * 2);
@@ -419,7 +326,7 @@ const diceCommand: CommandDefinition = {
     if (!amount) return;
     if (cooldown(ctx, 'dice', 30 * 1000)) return;
 
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough money.');
+    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     const player = randomInt(1, 6);
     const dealer = randomInt(1, 6);
@@ -463,7 +370,7 @@ const slotsCommand: CommandDefinition = {
     if (!amount) return;
     if (cooldown(ctx, 'slots', 30 * 1000)) return;
 
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough money.');
+    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     const symbols = ['🍒', '🍋', '🔔', '⭐', '💎'];
     const result = [pick(symbols), pick(symbols), pick(symbols)];
@@ -518,7 +425,7 @@ const rouletteCommand: CommandDefinition = {
     }
 
     if (cooldown(ctx, 'roulette', 30 * 1000)) return;
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough money.');
+    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     const red = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
     const spin = randomInt(0, 36);
@@ -553,7 +460,7 @@ const blackjackCommand: CommandDefinition = {
     const amount = requireBet(ctx, 'blackjack <amount>');
     if (!amount) return;
     if (cooldown(ctx, 'blackjack', 60 * 1000)) return;
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough money.');
+    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     const player = [drawCard(), drawCard()];
     const dealer = [drawCard(), drawCard()];
@@ -957,7 +864,7 @@ const petsellCommand: CommandDefinition = {
 const giftCommand: CommandDefinition = {
   name: 'gift',
   category: 'Adventure',
-  description: 'Gift money to another user',
+  description: 'Gift gold to another user',
   usage: 'gift <amount> <number|@mention>',
   handler: async (ctx) => {
     const target = targetFromArgs(ctx, 1);
@@ -967,9 +874,9 @@ const giftCommand: CommandDefinition = {
     if (!target) return missing(ctx, 'gift <amount> <number|@mention>');
     if (!amount) return missing(ctx, 'gift <amount> <number|@mention>');
     if (groupHelpers.normalizeJid(target) === groupHelpers.normalizeJid(ctx.userJid)) {
-      return failed(ctx, 'You cannot gift money to yourself.');
+      return failed(ctx, 'You cannot gift gold to yourself.');
     }
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough money.');
+    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     economy.add(target, amount);
 
@@ -1046,13 +953,11 @@ const tiersCommand: CommandDefinition = {
 
 module.exports = [
   balanceCommand,
-  bankbalanceCommand,
   begCommand,
   blackjackCommand,
   buyCommand,
   dailyCommand,
   dailychallengeCommand,
-  depositCommand,
   diceCommand,
   dungeonCommand,
   fishCommand,
@@ -1071,8 +976,6 @@ module.exports = [
   shopCommand,
   slotsCommand,
   treasureCommand,
-  weeklyCommand,
-  withdrawCommand,
   workCommand,
   arenaCommand
 ];

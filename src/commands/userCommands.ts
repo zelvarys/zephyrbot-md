@@ -17,7 +17,6 @@ async function profile(sock, msg, sender, userJid) {
   const rank = economy.getRank(targetJid);
   const { level, progress, nextLevelXp, bar } = getLevelProgress(user.xp);
   const tier = getTierName(level);
-  const netWorth = balance.wallet + balance.bank;
   const displayName = userModel.getDisplayName(targetJid);
 
   const text = `*BASIC INFO*
@@ -31,8 +30,6 @@ ${bar}
 *ECONOMY*
 
 *Wallet:* ${economy.formatAmount(balance.wallet)}
-*Bank:* ${economy.formatAmount(balance.bank)}
-*Net Worth:* ${economy.formatAmount(netWorth)}
 
 *PROGRESS*
 

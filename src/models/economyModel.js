@@ -1,17 +1,47 @@
 const userModel = require('./userModel');
 
+function migrateLegacy(user) {
+  let changed = false;
+
+  if (typeof user.wallet !== 'number') {
+    user.wallet = 100;
+    changed = true;
+  }
+
+  if ('bank' in user) {
+    if (typeof user.bank === 'number' && user.bank > 0) user.wallet += user.bank;
+    delete user.bank;
+    changed = true;
+  }
+
+  if ('lastWeekly' in user) {
+    delete user.lastWeekly;
+    changed = true;
+  }
+
+  return changed;
+}
+
 function ensure(user) {
-  if (typeof user.wallet !== 'number') user.wallet = 100;
-  if (typeof user.bank !== 'number') user.bank = 0;
+  migrateLegacy(user);
   if (!user.inventory || typeof user.inventory !== 'object') user.inventory = {};
   if (!user.pets || typeof user.pets !== 'object') user.pets = {};
   if (!user.cooldowns || typeof user.cooldowns !== 'object') user.cooldowns = {};
   if (typeof user.lastDaily !== 'number') user.lastDaily = 0;
-  if (typeof user.lastWeekly !== 'number') user.lastWeekly = 0;
   if (typeof user.lastChallenge !== 'number') user.lastChallenge = 0;
   if (typeof user.dailyStreak !== 'number') user.dailyStreak = 0;
   if (typeof user.claimedLevel !== 'number') user.claimedLevel = 1;
   return user;
+}
+
+function migrate() {
+  let changed = false;
+
+  for (const user of Object.values(global.userData || {})) {
+    if (migrateLegacy(user)) changed = true;
+  }
+
+  if (changed) userModel.saveAll();
 }
 
 function get(jid) {
@@ -43,30 +73,6 @@ function spend(jid, amount) {
   if (user.wallet < value) return false;
 
   user.wallet -= value;
-  userModel.saveAll();
-  return true;
-}
-
-function deposit(jid, amount) {
-  const user = get(jid);
-  const value = Math.max(0, Math.floor(Number(amount) || 0));
-
-  if (user.wallet < value) return false;
-
-  user.wallet -= value;
-  user.bank += value;
-  userModel.saveAll();
-  return true;
-}
-
-function withdraw(jid, amount) {
-  const user = get(jid);
-  const value = Math.max(0, Math.floor(Number(amount) || 0));
-
-  if (user.bank < value) return false;
-
-  user.bank -= value;
-  user.wallet += value;
   userModel.saveAll();
   return true;
 }
@@ -142,19 +148,11 @@ function clearCooldown(jid, key) {
 }
 
 function formatAmount(amount) {
-  return Math.floor(Number(amount) || 0).toLocaleString('en-US');
+  return `${Math.floor(Number(amount) || 0).toLocaleString('en-US')}g`;
 }
-
-function total(jid) {
-  const user = get(jid);
-  return user.wallet + user.bank;
-}
-
 
 function balanceOf(data) {
-  const wallet = typeof data.wallet === 'number' ? data.wallet : 100;
-  const bank = typeof data.bank === 'number' ? data.bank : 0;
-  return wallet + bank;
+  return typeof data.wallet === 'number' ? data.wallet : 100;
 }
 
 function getLeaderboard(limit = 10) {
@@ -162,12 +160,10 @@ function getLeaderboard(limit = 10) {
     .map(([jid, data]) => ({
       jid,
       username: userModel.getDisplayName(jid),
-      wallet: typeof data.wallet === 'number' ? data.wallet : 100,
-      bank: typeof data.bank === 'number' ? data.bank : 0,
-      level: Number(data.level) || 1,
-      netWorth: balanceOf(data)
+      wallet: balanceOf(data),
+      level: Number(data.level) || 1
     }))
-    .sort((a, b) => b.netWorth - a.netWorth)
+    .sort((a, b) => b.wallet - a.wallet)
     .slice(0, limit);
 }
 
@@ -205,12 +201,11 @@ function formatDuration(milliseconds) {
 }
 
 module.exports = {
+  migrate,
   get,
   update,
   add,
   spend,
-  deposit,
-  withdraw,
   addItem,
   removeItem,
   itemCount,
@@ -220,7 +215,6 @@ module.exports = {
   setCooldown,
   clearCooldown,
   formatAmount,
-  total,
   getLeaderboard,
   getRank,
   parseAmount,

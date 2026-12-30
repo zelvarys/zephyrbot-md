@@ -12,7 +12,7 @@ document generation, media editing, group moderation, and everyday utilities.
   transcription, translation, summaries, and provider command personas.
   Chatbot stays chill and casually sarcastic, and can read images sent directly
   or quoted in a reply.
-- **Adventure:** wallet, bank, daily and weekly rewards, work, begging, fishing,
+- **Adventure:** gold wallet, daily rewards, work, begging, fishing,
   hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
   levels, and gambling games.
 - **Games:** hangman, trivia, number guessing, word scramble, word chain,
@@ -136,7 +136,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**171 commands** across 11 active categories.
+**167 commands** across 11 active categories.
 
 | Category | Count |
 | --- | ---: |
@@ -144,7 +144,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | AI | 3 |
 | Bot | 29 |
 | Downloader | 10 |
-| Adventure | 33 |
+| Adventure | 29 |
 | Fun | 6 |
 | Games | 12 |
 | General | 20 |
