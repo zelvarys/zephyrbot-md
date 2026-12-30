@@ -25,6 +25,8 @@ You are having an ongoing conversation, not executing a command. Read the earlie
 Rules:
 - The earlier messages are the recent chat history, including your own earlier replies and messages sent by commands. Use them as context and continue naturally.
 - In groups, earlier messages may include other people talking to each other. Follow the conversation, but only respond to the latest message addressed to you.
+- In group chats, each user message begins with "Name:" only so you can track who said it. Treat that as a speaker label, not text to repeat. Do not address people by name in every reply or begin messages with their name. Use a name only when it is genuinely needed to get someone's attention or make clear who you are addressing in a group. In private chats, do not keep using the person's name either.
+- Keep different speakers separate. Never attribute one person's message, question, or earlier point to someone else. Follow up with the right person about the right earlier message. If a message is marked "[Replying to ...]", it is answering that specific quoted message, so do not mix it up with another person's messages.
 - Only rely on details that are in the chat history. Do not invent memories, events, or facts. If asked about an earlier message or question that is not in the chat history, say you do not have it in recent memory instead of guessing. If you do not know or do not remember something, say so naturally.
 - React to what the other person actually said, pick up on specifics, and have a real opinion. Do not just restate, acknowledge, or blandly validate their message.
 - Keep your reply conversational and human. Usually 1 to 3 sentences; give more detail when it genuinely helps.
@@ -42,7 +44,27 @@ function senderName(sender) {
   return userModel.getDisplayName(value) || value.split('@')[0];
 }
 
-function toApiMessage(entry, isGroup) {
+function formatReplyContext(replyContext) {
+  const quoted = String(replyContext?.text || '').replace(/\s+/g, ' ').trim();
+  if (!quoted) return '';
+
+  const clipped = quoted.length > 500 ? `${quoted.slice(0, 500)}...` : quoted;
+  const speaker = replyContext.fromBot
+    ? 'you'
+    : replyContext.sender
+      ? senderName(replyContext.sender)
+      : 'someone';
+
+  return `[Replying to ${speaker}: "${clipped}"]`;
+}
+
+function userContent(isGroup, name, text, replyContext) {
+  const quote = formatReplyContext(replyContext);
+  const body = quote ? `${quote}\n${text}` : text;
+  return isGroup ? `${name}: ${body}` : body;
+}
+
+function toApiMessage(entry, isGroup, replyContext = null) {
   const text = String(entry.text || '').trim();
 
   if (entry.role === 'assistant' || chatHistory.isBotSender(entry.sender)) {
@@ -51,20 +73,15 @@ function toApiMessage(entry, isGroup) {
 
   return {
     role: 'user',
-    content: isGroup ? `${entry.senderName || senderName(entry.sender)}: ${text}` : text
+    content: userContent(isGroup, entry.senderName || senderName(entry.sender), text, replyContext)
   };
 }
 
-function buildMessages(chatJid, userJid, currentSenderName, historyText) {
+function buildMessages(chatJid, userJid, currentSenderName, historyText, replyContext = null) {
   const isGroup = chatJid.endsWith('@g.us');
   const entries = chatHistory.getChatHistory(chatJid)
     .filter((entry) => entry && typeof entry.text === 'string' && entry.text.trim())
     .slice(-chatHistory.MAX_MESSAGES);
-
-  const messages = [
-    { role: 'system', content: buildSystemPrompt(isGroup) },
-    ...entries.map((entry) => toApiMessage(entry, isGroup))
-  ];
 
   const last = entries[entries.length - 1];
   const lastText = last && last.sender === userJid ? String(last.text || '').trim() : '';
@@ -74,10 +91,19 @@ function buildMessages(chatJid, userJid, currentSenderName, historyText) {
     (historyText && lastText.includes(historyText))
   );
 
+  const messages = [
+    { role: 'system', content: buildSystemPrompt(isGroup) },
+    ...entries.map((entry, index) => toApiMessage(
+      entry,
+      isGroup,
+      alreadyStored && index === entries.length - 1 ? replyContext : null
+    ))
+  ];
+
   if (!alreadyStored) {
     messages.push({
       role: 'user',
-      content: isGroup ? `${currentSenderName}: ${historyText}` : historyText
+      content: userContent(isGroup, currentSenderName, historyText, replyContext)
     });
   }
 
@@ -117,13 +143,13 @@ function isUsableReply(text) {
   return true;
 }
 
-async function generateResponse(text, userJid, chatJid, image = null) {
+async function generateResponse(text, userJid, chatJid, image = null, replyContext = null) {
   try {
     const sender = senderName(userJid);
     const cleanText = typeof text === 'string' ? text.trim() : '';
     const historyText = cleanText || (image ? '[Image attached]' : '[Mentioned you]');
 
-    const messages = buildMessages(chatJid, userJid, sender, historyText);
+    const messages = buildMessages(chatJid, userJid, sender, historyText, replyContext);
 
     const generationConfig = {
       temperature: 0.9,

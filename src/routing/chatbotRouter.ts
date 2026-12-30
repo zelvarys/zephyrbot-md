@@ -2,6 +2,7 @@ const botState = require('../models/botStateModel');
 const chatbotConversation = require('../services/ai/chatbotConversation');
 const jid = require('../utils/jidHelpers');
 const { hasImageMessage, downloadChatbotImage } = require('../services/media/downloadHelpers');
+const { getMessageContextInfo, getQuotedText } = require('../utils/messageHelpers');
 
 async function sendTyping(sock, jid, state) {
   if (typeof sock.sendPresenceUpdate !== 'function') return;
@@ -11,7 +12,19 @@ async function sendTyping(sock, jid, state) {
   } catch {}
 }
 
-async function respond(sock, msg, text, sender, userJid, stats, hasImage) {
+function buildReplyContext(msg, isReplyToBot) {
+  const quotedText = String(getQuotedText(msg) || '').trim();
+  if (!quotedText) return null;
+
+  const contextInfo = getMessageContextInfo(msg);
+  return {
+    text: quotedText,
+    sender: contextInfo?.participant || null,
+    fromBot: Boolean(isReplyToBot)
+  };
+}
+
+async function respond(sock, msg, text, sender, userJid, stats, hasImage, replyContext = null) {
   await sendTyping(sock, sender, 'composing');
 
   try {
@@ -28,7 +41,7 @@ async function respond(sock, msg, text, sender, userJid, stats, hasImage) {
       return;
     }
 
-    const reply = await chatbotConversation.generateResponse(cleanText, userJid, sender, image);
+    const reply = await chatbotConversation.generateResponse(cleanText, userJid, sender, image, replyContext);
     if (reply) {
       await sock.sendMessage(sender, { text: reply }, { quoted: msg });
       if (stats) stats.commandsExecuted++;
@@ -40,6 +53,7 @@ async function respond(sock, msg, text, sender, userJid, stats, hasImage) {
 
 async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyToBot, isTagged, stats) {
   const hasImage = hasImageMessage(msg);
+  const replyContext = buildReplyContext(msg, isReplyToBot);
 
   // Private chats: respond to every non-empty message or image when DM replies
   // are enabled.
@@ -47,7 +61,7 @@ async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyTo
     if (!botState.isChatbotDmEnabled()) return;
     if (!hasImage && (!text || !text.trim())) return;
 
-    await respond(sock, msg, text, sender, userJid, stats, hasImage);
+    await respond(sock, msg, text, sender, userJid, stats, hasImage, replyContext);
     return;
   }
 
@@ -61,7 +75,7 @@ async function routeChatbot(sock, msg, text, sender, userJid, isGroup, isReplyTo
 
   if (!hasImage && !cleanedText && !isTagged) return;
 
-  await respond(sock, msg, cleanedText, sender, userJid, stats, hasImage);
+  await respond(sock, msg, cleanedText, sender, userJid, stats, hasImage, replyContext);
 }
 
 module.exports = { routeChatbot };
