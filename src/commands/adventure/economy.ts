@@ -162,7 +162,7 @@ const balanceCommand: CommandDefinition = {
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
