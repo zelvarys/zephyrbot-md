@@ -166,7 +166,7 @@ const balanceCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `*Wallet:* ${economy.formatAmount(user.wallet)}`
+      `*Your wallet:* ${economy.formatAmount(user.wallet)}`
     );
   }
 };
