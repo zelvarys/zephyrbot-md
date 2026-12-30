@@ -75,7 +75,6 @@ const MENU_ORDER = {
   'buy': 7,
   'daily': 8,
   'dailychallenge': 9,
-  'dice': 11,
   'dungeon': 12,
   'fish': 13,
   'gamble': 14,

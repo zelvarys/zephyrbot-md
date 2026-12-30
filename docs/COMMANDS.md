@@ -127,7 +127,6 @@ audio for a track link.
 - [x] buy
 - [x] daily
 - [x] dailychallenge
-- [x] dice
 - [x] dungeon
 - [x] fish
 - [x] gamble

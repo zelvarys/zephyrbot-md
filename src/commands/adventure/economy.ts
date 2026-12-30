@@ -166,7 +166,7 @@ const balanceCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `💰 Wallet: ${economy.formatAmount(user.wallet)}`
+      `*Wallet:* ${economy.formatAmount(user.wallet)}`
     );
   }
 };
@@ -312,50 +312,6 @@ const gambleCommand: CommandDefinition = {
       ctx.msg,
       ctx.sender,
       `💸 You lost ${economy.formatAmount(amount)}.\n💰 Wallet: ${economy.formatAmount(economy.get(ctx.userJid).wallet)}`
-    );
-  }
-};
-
-const diceCommand: CommandDefinition = {
-  name: 'dice',
-  category: 'Adventure',
-  description: 'Roll dice against the bot',
-  usage: 'dice <amount>',
-  handler: async (ctx) => {
-    const amount = requireBet(ctx, 'dice <amount>');
-    if (!amount) return;
-    if (cooldown(ctx, 'dice', 30 * 1000)) return;
-
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
-
-    const player = randomInt(1, 6);
-    const dealer = randomInt(1, 6);
-
-    if (player > dealer) {
-      economy.add(ctx.userJid, amount * 2);
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `🎲 You: ${player} | Bot: ${dealer}\n🎉 You won ${economy.formatAmount(amount)}!`
-      );
-    }
-
-    if (player === dealer) {
-      economy.add(ctx.userJid, amount);
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `🎲 You: ${player} | Bot: ${dealer}\n🤝 It's a tie. Your bet was returned.`
-      );
-    }
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `🎲 You: ${player} | Bot: ${dealer}\n💸 You lost ${economy.formatAmount(amount)}.`
     );
   }
 };
@@ -958,7 +914,6 @@ module.exports = [
   buyCommand,
   dailyCommand,
   dailychallengeCommand,
-  diceCommand,
   dungeonCommand,
   fishCommand,
   gambleCommand,
