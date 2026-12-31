@@ -42,7 +42,7 @@ function gameLabel(type) {
     wordle: 'wordle',
     wordchain: 'word chain',
     tictactoe: 'tic-tac-toe',
-    bombshell: 'bombshell',
+    hotseat: 'hotseat',
     cluster: 'cluster'
   };
   return labels[type] || type;

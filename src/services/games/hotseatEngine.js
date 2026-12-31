@@ -54,7 +54,7 @@ function startGame(orderedPlayers) {
   const [first, second] = pickPair(null, null);
 
   const state = {
-    type: 'bombshell',
+    type: 'hotseat',
     players: orderedPlayers.slice(),
     eliminated: [],
     currentPlayer: orderedPlayers[0],
@@ -130,7 +130,7 @@ function eliminateCurrent(game, reason) {
     return {
       text: `💥 @${loser.split('@')[0]} is out (${reason})!
 
-🏆 *@${winner.split('@')[0]} WINS BOMBSHELL!*`,
+🏆 *@${winner.split('@')[0]} WINS HOTSEAT!*`,
       mentions: [loser, winner],
       gameOver: { winners: [winner], losers: game.eliminated }
     };

@@ -2,13 +2,13 @@ const gameRegistry = require('../gameCommands/registry');
 
 module.exports = [
   {
-    name: 'bombshell',
+    name: 'hotseat',
     category: 'Games',
-    description: 'Start a bombshell lobby',
-    usage: 'bombshell',
-    order: 3,
+    description: 'Start a hotseat lobby',
+    usage: 'hotseat',
+    order: 1,
     handler: ({ sock, msg, sender, userJid }) =>
-      gameRegistry.bombshell(sock, msg, sender, userJid)
+      gameRegistry.hotseat(sock, msg, sender, userJid)
   },
   {
     name: 'cluster',

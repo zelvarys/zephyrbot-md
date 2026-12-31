@@ -169,22 +169,22 @@ a task to complete before claiming its reward.
 
 ## Games
 
-- [x] hangman
+- [x] hotseat
 - [x] trivia
 - [x] numguess
 - [x] flag
+- [x] hangman
 - [x] scramble
-- [x] tictactoe
 - [x] wyr
 - [x] wordle
-- [x] wordchain
+- [x] tictactoe
 - [x] quit
-- [x] bombshell
+- [x] wordchain
 - [x] cluster
 
 Every game is its own command. Solo games include `hangman`, `numguess`,
 `trivia`, `wordle`, `flag`, and `scramble`.
-`tictactoe` (alias `ttt`), `wordchain`, `bombshell`, and `cluster` cover
+`tictactoe` (alias `ttt`), `wordchain`, `hotseat`, and `cluster` cover
 multiplayer and lobby games.
 `quit` ends all active games in the current chat.
 Games do not award points or XP.

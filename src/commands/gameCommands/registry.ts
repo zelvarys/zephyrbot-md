@@ -3,8 +3,8 @@ const lobbyGames = require('./lobbyGames');
 const replies = require('../../utils/replyHelpers');
 const config = require('../../config');
 
-async function bombshell(sock, msg, sender, userJid) {
-  return lobbyGames.bombshell(sock, msg, sender, userJid);
+async function hotseat(sock, msg, sender, userJid) {
+  return lobbyGames.hotseat(sock, msg, sender, userJid);
 }
 
 async function cluster(sock, msg, sender, userJid) {
@@ -50,7 +50,7 @@ async function tictactoe(sock, msg, sender, userJid, args) {
 }
 
 module.exports = {
-  bombshell,
+  hotseat,
   cluster,
   wordchain,
   tictactoe,

@@ -3,8 +3,8 @@ const formatter = require('./commandFormat');
 const jid = require('./jidHelpers');
 
 const GAME_INFO = {
-  bombshell: {
-    name: 'BOMBSHELL',
+  hotseat: {
+    name: 'HOTSEAT',
     description: 'Turn-based word game. Each turn you get a pair of letters and must reply with a valid English word that starts with the first and ends with the second. Miss the 20-second window or break the rule and you are out. Last one standing wins.'
   },
   cluster: {

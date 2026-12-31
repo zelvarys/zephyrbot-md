@@ -15,9 +15,9 @@ document generation, media editing, group moderation, and everyday utilities.
 - **Adventure:** gold wallet, points, health, gear, tools, daily rewards,
   work, fishing, hunting, mining, treasure, arena challenges, interactive
   dungeons, daily tasks, shop, inventory, gifts, levels, and games.
-- **Games:** hangman, trivia, number guessing, word scramble, word chain,
-  Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster, and
-  quit.
+- **Games:** hotseat, trivia, number guessing, flag quiz, hangman, word
+  scramble, would-you-rather, Wordle, tic-tac-toe, quit, word chain, and
+  cluster.
 - **Downloader:** YouTube, TikTok, Facebook, Pinterest, Spotify audio, CapCut,
   Google Drive, Android apps, GitHub repositories, and song downloads.
 - **Tools and documents:** charts, XML, Excel, VCF, HTML-to-image, URL and

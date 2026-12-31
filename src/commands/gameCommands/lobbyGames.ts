@@ -1,5 +1,5 @@
 const lobbyState = require('../../utils/lobbyState');
-const bombshellEngine = require('../../services/games/bombshellEngine');
+const hotseatEngine = require('../../services/games/hotseatEngine');
 const clusterEngine = require('../../services/games/clusterEngine');
 const wordchainEngine = require('../../services/games/wordchainEngine');
 
@@ -7,7 +7,7 @@ const wordchainEngine = require('../../services/games/wordchainEngine');
 // same chat does not block a lobby, and vice versa. This is intentional
 // so a group can keep a chill trivia going while a lobby fills up.
 
-async function bombshell(sock, msg, sender, userJid) {
+async function hotseat(sock, msg, sender, userJid) {
   const existing = global.gameLobbies.get(sender);
   if (existing) {
     return sock.sendMessage(sender, {
@@ -15,7 +15,7 @@ async function bombshell(sock, msg, sender, userJid) {
     }, { quoted: msg });
   }
 
-  const lobby = lobbyState.createLobby(sender, 'bombshell', userJid, bombshellEngine);
+  const lobby = lobbyState.createLobby(sender, 'hotseat', userJid, hotseatEngine);
   global.gameLobbies.set(sender, lobby);
 
   await lobbyState.postLobby(sock, sender, lobby);
@@ -50,7 +50,7 @@ async function wordchain(sock, msg, sender, userJid) {
 }
 
 module.exports = {
-  bombshell,
+  hotseat,
   cluster,
   wordchain
 };
