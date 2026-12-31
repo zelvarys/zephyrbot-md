@@ -29,6 +29,16 @@ function failed(ctx: CommandContext, reason?: string) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.invalidInput(reason));
 }
 
+function rawMissing(ctx: CommandContext, usage: string | string[]) {
+  const usages = Array.isArray(usage) ? usage : [usage];
+  const text = ['✗ Missing input.', ...usages.map((entry) => `*${config.prefix}${entry}*`)].join('\n');
+  return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, text);
+}
+
+function rawFailed(ctx: CommandContext, reason?: string) {
+  return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, replies.invalidInput(reason));
+}
+
 function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -706,7 +716,7 @@ const treasureCommand: CommandDefinition = {
   usage: 'treasure',
   handler: async (ctx) => {
     if (economy.itemCount(ctx.userJid, 'shovel') <= 0) {
-      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, replies.invalidInput('You need a Shovel to search for treasure.'));
+      return rawFailed(ctx, 'You need a Shovel to search for treasure.');
     }
 
     if (cooldown(ctx, 'treasure', 6 * 60 * 60 * 1000, true)) return;
@@ -731,7 +741,7 @@ const buyCommand: CommandDefinition = {
   usage: 'buy <item> [quantity]',
   handler: async (ctx) => {
     const { query, quantity } = parseBuySell(ctx);
-    if (!query) return missing(ctx, 'buy <item> [quantity]');
+    if (!query) return rawMissing(ctx, 'buy <item> [quantity]');
 
     const item = findShopItem(query);
     const pet = findPet(query);
@@ -744,14 +754,14 @@ const buyCommand: CommandDefinition = {
     const buyPet = Boolean(pet && (exactPet || !item) && !exactItem);
     const entry = buyPet ? pet : item;
 
-    if (!entry) return failed(ctx, 'I could not find that item in the shop.');
+    if (!entry) return rawFailed(ctx, 'I could not find that item in the shop.');
 
     const amount = buyPet ? 1 : quantity;
     const price = entry.price * amount;
     const user = economy.get(ctx.userJid);
 
     if (user.wallet < price) {
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
@@ -783,7 +793,7 @@ const sellCommand: CommandDefinition = {
   usage: 'sell <item> [quantity]',
   handler: async (ctx) => {
     const { query, quantity } = parseBuySell(ctx);
-    if (!query) return missing(ctx, 'sell <item> [quantity]');
+    if (!query) return rawMissing(ctx, 'sell <item> [quantity]');
 
     const map = catalog();
     const match = [...map.entries()].find(([id, entry]) => {
@@ -791,12 +801,12 @@ const sellCommand: CommandDefinition = {
       return id.toLowerCase() === value || entry.name.toLowerCase() === value || entry.name.toLowerCase().includes(value);
     });
 
-    if (!match) return failed(ctx, 'I could not find that item in your inventory.');
+    if (!match) return rawFailed(ctx, 'I could not find that item in your inventory.');
 
     const [id, entry] = match;
 
     if (!economy.removeItem(ctx.userJid, id, quantity)) {
-      return failed(ctx, 'You do not have that many of that item.');
+      return rawFailed(ctx, 'You do not have that many of that item.');
     }
 
     const total = entry.sell * quantity;
