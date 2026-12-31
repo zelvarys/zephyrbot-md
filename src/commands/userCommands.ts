@@ -18,6 +18,7 @@ async function profile(sock, msg, sender, userJid) {
   const { level, progress, nextLevelXp, bar } = getLevelProgress(user.xp);
   const tier = getTierName(level);
   const displayName = userModel.getDisplayName(targetJid);
+  const points = Number(user.points) || 0;
 
   const text = `*BASIC INFO*
 
@@ -30,11 +31,12 @@ ${bar}
 *ECONOMY*
 
 *Wallet:* ${economy.formatAmount(balance.wallet)}
+*Health:* ${balance.health}/${economy.maxHealth(balance)}
 
 *PROGRESS*
 
-*XP:* ${user.xp}
-*Next Level:* ${nextLevelXp} XP needed
+*Points:* ${points}
+*Next Level:* ${nextLevelXp} points needed
 *Joined:* ${new Date(user.joinDate).toLocaleDateString()}`;
 
   await sock.sendMessage(sender, { text }, { quoted: msg });
@@ -52,10 +54,10 @@ async function leaderboard(sock, msg, sender, userJid, args) {
 
   users.forEach((user, index) => {
     const displayName = userModel.getDisplayName(user.jid);
-    const xp = Number(user.xp) || 0;
-    const level = levelFromXp(xp);
+    const points = Number(user.points) || 0;
+    const level = levelFromXp(Number(user.xp) || points);
     const tier = getTierName(level);
-    text += `#${index + 1}. ${displayName}\n   Lv ${level} • ${tier} • ${xp} XP`;
+    text += `#${index + 1}. ${displayName}\n   Lv ${level} • ${tier} • ${points} Points`;
 
     if (index < users.length - 1) {
       text += '\n\n';

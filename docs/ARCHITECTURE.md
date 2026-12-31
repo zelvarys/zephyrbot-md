@@ -134,7 +134,7 @@ let owner and sudo bypass group-admin checks.
 All models use `src/models/jsonRepository.js` for atomic-ish JSON writes.
 
 - `userModel` - profile, XP, level, and tier support.
-- `economyModel` - gold wallet, inventory, pets, and daily timestamps.
+- `economyModel` - gold wallet, health, inventory, pets, and daily timestamps.
 - `groupSettingsModel` - per-group feature toggles and welcome/goodbye.
 - `botStateModel` - mode, chatbot, global toggles, sudo, bans, permits,
   variables, custom commands, and reactions.

@@ -18,8 +18,10 @@ const DUNGEONS: any[] = content.dungeons || [];
 const TREASURES: any[] = content.treasures || [];
 const JOBS: any[] = content.jobs || [];
 const CHALLENGES: string[] = content.challenges || [];
+const SHOP_CATEGORIES = ['Fishing', 'Tools', 'Hunting', 'Weapons', 'Armor', 'Consumables'];
+const GIFT_USAGE = ['gift <amount> <number>', 'gift <amount> @mention'];
 
-function missing(ctx: CommandContext, usage: string) {
+function missing(ctx: CommandContext, usage: string | string[]) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
 }
 
@@ -78,17 +80,122 @@ function requireBet(ctx: CommandContext, usage: string, index = 0): number | nul
   return amount;
 }
 
-function catalog(): Map<string, { name: string; sell: number }> {
-  const map = new Map<string, { name: string; sell: number }>();
+function catalog(): Map<string, any> {
+  const map = new Map<string, any>();
 
-  for (const item of SHOP) map.set(item.id, { name: item.name, sell: item.sell });
-  for (const item of PETS) map.set(item.id, { name: item.name, sell: item.sell });
+  for (const item of SHOP) map.set(item.id, { ...item, sell: item.sell });
+  for (const item of PETS) map.set(item.id, { ...item, sell: item.sell });
   for (const item of FISH) map.set(`fish:${item.name}`, { name: item.name, sell: item.value });
   for (const item of ANIMALS) map.set(`animal:${item.name}`, { name: item.name, sell: item.value });
   for (const item of ORES) map.set(`ore:${item.name}`, { name: item.name, sell: item.value });
   for (const item of TREASURES) map.set(`treasure:${item.name}`, { name: item.name, sell: item.value });
 
   return map;
+}
+
+function bestGear(user: any, stat: 'attack' | 'defense'): any | null {
+  let best: any = null;
+
+  for (const [id, count] of Object.entries(user.inventory || {})) {
+    if (Number(count) <= 0) continue;
+    const entry = SHOP.find((item) => item.id === id);
+    if (!entry || typeof entry[stat] !== 'number') continue;
+    if (!best || entry[stat] > best[stat]) best = entry;
+  }
+
+  return best;
+}
+
+function petBonus(user: any): number {
+  const levels = Object.values(user.pets || {}).map((pet: any) => Number(pet?.level) || 1);
+  return levels.length ? Math.floor(Math.max(...levels) / 2) : 0;
+}
+
+function combatStats(user: any) {
+  const level = Math.max(1, Number(user.level) || 1);
+  const weapon = bestGear(user, 'attack');
+  const armor = bestGear(user, 'defense');
+  const pet = petBonus(user);
+
+  return {
+    level,
+    weapon,
+    armor,
+    pet,
+    attack: 10 + level * 2 + (weapon?.attack || 0) + pet,
+    defense: 2 + level + (armor?.defense || 0) + pet,
+    maxHealth: economy.maxHealth(user)
+  };
+}
+
+function accessibleEnemies(user: any): any[] {
+  const level = Math.max(1, Number(user.level) || 1);
+  const cap = 50 + level * 40;
+  const pool = ENEMIES.filter((enemy) => enemy.hp <= cap);
+  return pool.length ? pool : [ENEMIES.reduce((weakest, enemy) => enemy.hp < weakest.hp ? enemy : weakest, ENEMIES[0])];
+}
+
+function simulateFight(jid: string, user: any, enemy: any) {
+  const stats = combatStats(user);
+  const max = stats.maxHealth;
+  const enemyDefense = Math.floor(enemy.hp / 80);
+  const enemyAttack = Math.max(3, Math.floor(enemy.hp / 12));
+  let health = typeof user.health === 'number' ? Math.min(user.health, max) : max;
+  let enemyHealth = enemy.hp;
+  let rounds = 0;
+  let damageTaken = 0;
+  let potionsUsed = 0;
+  let healed = 0;
+  let won = false;
+
+  for (rounds = 1; rounds <= 20; rounds++) {
+    const damage = Math.max(1, stats.attack + randomInt(-2, 2) - enemyDefense);
+    enemyHealth = Math.max(0, enemyHealth - damage);
+
+    if (enemyHealth <= 0) {
+      won = true;
+      break;
+    }
+
+    const incoming = Math.max(1, enemyAttack + randomInt(-1, 2) - stats.defense);
+    health = Math.max(0, health - incoming);
+    damageTaken += incoming;
+
+    if (health <= 0) break;
+
+    if (health <= Math.floor(max * 0.35) && potionsUsed < 2 && economy.itemCount(jid, 'health_potion') > 0) {
+      if (economy.removeItem(jid, 'health_potion', 1)) {
+        const restored = Math.min(40, max - health);
+        health += restored;
+        healed += restored;
+        potionsUsed++;
+      }
+    }
+  }
+
+  if (won && enemyHealth <= 0) {
+    return {
+      win: true,
+      health: Math.max(1, health),
+      maxHealth: max,
+      rounds,
+      damageTaken,
+      potionsUsed,
+      healed,
+      stats
+    };
+  }
+
+  return {
+    win: false,
+    health: Math.max(1, Math.floor(max * 0.5)),
+    maxHealth: max,
+    rounds,
+    damageTaken,
+    potionsUsed,
+    healed,
+    stats
+  };
 }
 
 function findShopItem(query: string): any | null {
@@ -199,7 +306,7 @@ const dailyCommand: CommandDefinition = {
       dailyStreak: streak
     });
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
@@ -252,7 +359,7 @@ const workCommand: CommandDefinition = {
     const reward = randomInt(job.min, job.max);
     economy.add(ctx.userJid, reward);
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
@@ -312,55 +419,6 @@ const gambleCommand: CommandDefinition = {
       ctx.msg,
       ctx.sender,
       `💸 You lost ${economy.formatAmount(amount)}.\n💰 Wallet: ${economy.formatAmount(economy.get(ctx.userJid).wallet)}`
-    );
-  }
-};
-
-const slotsCommand: CommandDefinition = {
-  name: 'slots',
-  category: 'Adventure',
-  description: 'Spin the slot machine',
-  usage: 'slots <amount>',
-  handler: async (ctx) => {
-    const amount = requireBet(ctx, 'slots <amount>');
-    if (!amount) return;
-    if (cooldown(ctx, 'slots', 30 * 1000)) return;
-
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
-
-    const symbols = ['🍒', '🍋', '🔔', '⭐', '💎'];
-    const result = [pick(symbols), pick(symbols), pick(symbols)];
-    const counts = result.reduce((map: Record<string, number>, symbol) => {
-      map[symbol] = (map[symbol] || 0) + 1;
-      return map;
-    }, {});
-    const best = Math.max(...Object.values(counts));
-
-    if (best === 3) {
-      economy.add(ctx.userJid, amount * 5);
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `${result.join(' | ')}\n🎉 Jackpot! You won ${economy.formatAmount(amount * 4)}.`
-      );
-    }
-
-    if (best === 2) {
-      economy.add(ctx.userJid, amount * 2);
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `${result.join(' | ')}\n✨ Two of a kind! You won ${economy.formatAmount(amount)}.`
-      );
-    }
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `${result.join(' | ')}\n💸 No match. You lost ${economy.formatAmount(amount)}.`
     );
   }
 };
@@ -457,18 +515,34 @@ const arenaCommand: CommandDefinition = {
     if (cooldown(ctx, 'arena', 30 * 60 * 1000)) return;
 
     const user = economy.get(ctx.userJid);
-    const enemy = pick(ENEMIES);
-    const chance = Math.min(0.85, 0.45 + user.level * 0.03);
+    const enemy = pick(accessibleEnemies(user));
+    const fight = simulateFight(ctx.userJid, user, enemy);
+    economy.update(ctx.userJid, { health: fight.health });
 
-    if (Math.random() < chance) {
+    const header = [
+      `⚔️ *Arena — ${enemy.name}*`,
+      `*Attack:* ${fight.stats.attack} | *Defense:* ${fight.stats.defense}`,
+      `*Your HP:* ${fight.health}/${fight.maxHealth}`
+    ];
+
+    if (fight.potionsUsed) {
+      header.push(`🧪 Health Potion ×${fight.potionsUsed} (+${fight.healed} HP)`);
+    }
+
+    if (fight.win) {
       const reward = enemy.reward + randomInt(0, 40);
       economy.add(ctx.userJid, reward);
-      userModel.addXp(ctx.userJid, enemy.xp);
+      userModel.addPoints(ctx.userJid, enemy.xp);
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `⚔️ You defeated ${enemy.name}!\n🎁 Reward: ${economy.formatAmount(reward)}\n✨ XP: ${enemy.xp}`
+        [
+          ...header,
+          `✓ You defeated ${enemy.name} in ${fight.rounds} round(s)!`,
+          `*Reward:* ${economy.formatAmount(reward)}`,
+          `*Points:* ${enemy.xp}`
+        ].join('\n')
       );
     }
 
@@ -476,7 +550,10 @@ const arenaCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `⚔️ ${enemy.name} defeated you. Better luck next time.`
+      [
+        ...header,
+        `✗ ${enemy.name} defeated you. You recovered to ${fight.health}/${fight.maxHealth} HP.`
+      ].join('\n')
     );
   }
 };
@@ -491,17 +568,35 @@ const dungeonCommand: CommandDefinition = {
 
     const user = economy.get(ctx.userJid);
     const dungeon = pick(DUNGEONS);
-    const chance = Math.min(0.8, 0.4 + user.level * 0.025);
+    const enemy = pick(accessibleEnemies(user));
+    const fight = simulateFight(ctx.userJid, user, enemy);
+    economy.update(ctx.userJid, { health: fight.health });
 
-    if (Math.random() < chance) {
+    const header = [
+      `🏰 *Dungeon — ${dungeon.name}*`,
+      `Enemy: ${enemy.name}`,
+      `*Attack:* ${fight.stats.attack} | *Defense:* ${fight.stats.defense}`,
+      `*Your HP:* ${fight.health}/${fight.maxHealth}`
+    ];
+
+    if (fight.potionsUsed) {
+      header.push(`🧪 Health Potion ×${fight.potionsUsed} (+${fight.healed} HP)`);
+    }
+
+    if (fight.win) {
       const reward = dungeon.reward + randomInt(0, 80);
       economy.add(ctx.userJid, reward);
-      userModel.addXp(ctx.userJid, dungeon.xp);
+      userModel.addPoints(ctx.userJid, dungeon.xp);
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `🏰 You cleared ${dungeon.name}!\n🎁 Reward: ${economy.formatAmount(reward)}\n✨ XP: ${dungeon.xp}`
+        [
+          ...header,
+          `✓ You cleared ${dungeon.name} in ${fight.rounds} round(s)!`,
+          `*Reward:* ${economy.formatAmount(reward)}`,
+          `*Points:* ${dungeon.xp}`
+        ].join('\n')
       );
     }
 
@@ -509,7 +604,10 @@ const dungeonCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🏰 You got lost in ${dungeon.name} and returned empty-handed.`
+      [
+        ...header,
+        `✗ You were defeated in ${dungeon.name}. You recovered to ${fight.health}/${fight.maxHealth} HP.`
+      ].join('\n')
     );
   }
 };
@@ -520,7 +618,25 @@ const fishCommand: CommandDefinition = {
   description: 'Go fishing for items',
   usage: 'fish',
   handler: async (ctx) => {
+    const user = economy.get(ctx.userJid);
+    const hasNet = economy.itemCount(ctx.userJid, 'fishing_net') > 0;
+    const hasRod = economy.itemCount(ctx.userJid, 'fishing_rod') > 0;
+    const bait = economy.itemCount(ctx.userJid, 'fishing_bait');
+    let method = '';
+
+    if (hasNet) {
+      method = 'net';
+    } else if (hasRod && bait > 0) {
+      method = 'rod';
+    } else if (hasRod) {
+      return failed(ctx, 'You need Fishing Bait to fish with your rod, or a Fishing Net.');
+    } else {
+      return failed(ctx, 'You need a Fishing Rod and Fishing Bait, or a Fishing Net, to fish.');
+    }
+
     if (cooldown(ctx, 'fish', 2 * 60 * 1000)) return;
+
+    if (method === 'rod') economy.removeItem(ctx.userJid, 'fishing_bait', 1);
 
     const catchItem = pick(FISH);
     economy.addItem(ctx.userJid, `fish:${catchItem.name}`);
@@ -529,7 +645,7 @@ const fishCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🎣 You caught a ${catchItem.name} (${catchItem.rarity}).\nSell value: ${economy.formatAmount(catchItem.value)}`
+      `🎣 You caught a ${catchItem.name} (${catchItem.rarity}) with your ${method === 'net' ? 'fishing net' : 'fishing rod'}.\nSell value: ${economy.formatAmount(catchItem.value)}`
     );
   }
 };
@@ -540,6 +656,10 @@ const huntCommand: CommandDefinition = {
   description: 'Hunt for animals',
   usage: 'hunt',
   handler: async (ctx) => {
+    if (economy.itemCount(ctx.userJid, 'hunting_bow') <= 0) {
+      return failed(ctx, 'You need a Hunting Bow to hunt.');
+    }
+
     if (cooldown(ctx, 'hunt', 3 * 60 * 1000)) return;
 
     const animal = pick(ANIMALS);
@@ -560,6 +680,10 @@ const mineCommand: CommandDefinition = {
   description: 'Mine for ores',
   usage: 'mine',
   handler: async (ctx) => {
+    if (economy.itemCount(ctx.userJid, 'pickaxe') <= 0) {
+      return failed(ctx, 'You need a Pickaxe to mine.');
+    }
+
     if (cooldown(ctx, 'mine', 2 * 60 * 1000)) return;
 
     const ore = pick(ORES);
@@ -580,17 +704,21 @@ const treasureCommand: CommandDefinition = {
   description: 'Search for treasure',
   usage: 'treasure',
   handler: async (ctx) => {
+    if (economy.itemCount(ctx.userJid, 'shovel') <= 0) {
+      return failed(ctx, 'You need a Shovel to search for treasure.');
+    }
+
     if (cooldown(ctx, 'treasure', 6 * 60 * 60 * 1000)) return;
 
     const treasure = pick(TREASURES);
     economy.add(ctx.userJid, treasure.value);
     economy.addItem(ctx.userJid, `treasure:${treasure.name}`);
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🗺️ You found a ${treasure.name} (${treasure.rarity})!\n🎁 Value: ${economy.formatAmount(treasure.value)}`
+      `✓ You found a ${treasure.name} (${treasure.rarity})!\n*Value:* ${economy.formatAmount(treasure.value)}`
     );
   }
 };
@@ -638,11 +766,11 @@ const buyCommand: CommandDefinition = {
       economy.addItem(ctx.userJid, item.id, amount);
     }
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Bought ${buyPet ? entry.name : `${amount}x ${entry.name}`} for ${economy.formatAmount(price)}.`
+      `✓ Bought ${buyPet ? entry.name : `${amount}x ${entry.name}`} for ${economy.formatAmount(price)}.`
     );
   }
 };
@@ -673,11 +801,11 @@ const sellCommand: CommandDefinition = {
     const total = entry.sell * quantity;
     economy.add(ctx.userJid, total);
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✅ Sold ${quantity}x ${entry.name} for ${economy.formatAmount(total)}.`
+      `✓ Sold ${quantity}x ${entry.name} for ${economy.formatAmount(total)}.`
     );
   }
 };
@@ -688,13 +816,19 @@ const shopCommand: CommandDefinition = {
   description: 'Show the shop',
   usage: 'shop',
   handler: async (ctx) => {
-    const lines = SHOP.map((item) => `• ${item.name} — ${economy.formatAmount(item.price)}\n  ${item.description}`);
+    const sections: string[] = [];
 
-    return replies.reply(
+    for (const category of SHOP_CATEGORIES) {
+      const items = SHOP.filter((item) => item.category === category);
+      if (!items.length) continue;
+      sections.push(`*${category}*\n${items.map((item) => `• ${item.name} — ${economy.formatAmount(item.price)}\n  ${item.description}`).join('\n')}`);
+    }
+
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `*Shop*\n${lines.join('\n')}`
+      `*Shop*\n\n${sections.join('\n\n')}`
     );
   }
 };
@@ -711,7 +845,8 @@ const inventoryCommand: CommandDefinition = {
       .filter(([, count]) => Number(count) > 0)
       .map(([id, count]) => {
         const entry = map.get(id);
-        return `• ${entry?.name || id} x${count}`;
+        const price = entry && typeof entry.sell === 'number' ? ` (${economy.formatAmount(entry.sell)})` : '';
+        return `• ${entry?.name || id} ×${count}${price}`;
       });
     const pets = Object.entries(user.pets)
       .map(([id, pet]: [string, any]) => {
@@ -719,14 +854,55 @@ const inventoryCommand: CommandDefinition = {
         return `• ${entry?.name || id} (Lv. ${pet.level})`;
       });
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
       [
-        `*Inventory*${items.length ? `\n${items.join('\n')}` : '\nNo items.'}`,
-        `*Pets*${pets.length ? `\n${pets.join('\n')}` : '\nNo pets.'}`
+        `*Inventory*\n\n${items.length ? items.join('\n') : 'No items.'}`,
+        `*Pets*\n\n${pets.length ? pets.join('\n') : 'No pets.'}`
       ].join('\n\n')
+    );
+  }
+};
+
+const useCommand: CommandDefinition = {
+  name: 'use',
+  category: 'Adventure',
+  description: 'Use a consumable item',
+  usage: 'use <item>',
+  handler: async (ctx) => {
+    const query = ctx.args.join(' ').trim();
+    if (!query) return missing(ctx, 'use health potion');
+
+    const item = findShopItem(query) || catalog().get(query.toLowerCase());
+
+    if (!item || !item.type || !item.heal) return failed(ctx, 'That item cannot be used.');
+
+    const user = economy.get(ctx.userJid);
+    if (economy.itemCount(ctx.userJid, item.id) <= 0) return failed(ctx, `You do not have ${item.name}.`);
+
+    const max = economy.maxHealth(user);
+    if (user.health >= max) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        `Health is already full (${user.health}/${max}).`
+      );
+    }
+
+    if (!economy.removeItem(ctx.userJid, item.id, 1)) return failed(ctx, `You do not have ${item.name}.`);
+
+    const healed = Math.min(Number(item.heal) || 40, max - user.health);
+    const newHealth = user.health + healed;
+    economy.update(ctx.userJid, { health: newHealth });
+
+    return replies.reply(
+      ctx.sock,
+      ctx.msg,
+      ctx.sender,
+      `✓ Used ${item.name}. Health: ${newHealth}/${max}`
     );
   }
 };
@@ -821,14 +997,14 @@ const giftCommand: CommandDefinition = {
   name: 'gift',
   category: 'Adventure',
   description: 'Gift gold to another user',
-  usage: 'gift <amount> <number|@mention>',
+  usage: GIFT_USAGE,
   handler: async (ctx) => {
     const target = targetFromArgs(ctx, 1);
     const user = economy.get(ctx.userJid);
     const amount = economy.parseAmount(ctx.args[0], user);
 
-    if (!target) return missing(ctx, 'gift <amount> <number|@mention>');
-    if (!amount) return missing(ctx, 'gift <amount> <number|@mention>');
+    if (!target) return missing(ctx, GIFT_USAGE);
+    if (!amount) return missing(ctx, GIFT_USAGE);
     if (groupHelpers.normalizeJid(target) === groupHelpers.normalizeJid(ctx.userJid)) {
       return failed(ctx, 'You cannot gift gold to yourself.');
     }
@@ -929,8 +1105,8 @@ module.exports = [
   rouletteCommand,
   sellCommand,
   shopCommand,
-  slotsCommand,
   treasureCommand,
+  useCommand,
   workCommand,
   arenaCommand
 ];

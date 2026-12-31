@@ -3,114 +3,77 @@
     {
       "id": "fishing_rod",
       "name": "Fishing Rod",
-      "price": 250,
-      "sell": 100,
+      "price": 200,
+      "sell": 80,
       "type": "tool",
-      "description": "A sturdy rod for patient anglers."
+      "category": "Fishing",
+      "description": "Required to fish when paired with Fishing Bait."
+    },
+    {
+      "id": "fishing_bait",
+      "name": "Fishing Bait",
+      "price": 20,
+      "sell": 8,
+      "type": "consumable",
+      "category": "Fishing",
+      "description": "Used up each time you fish with a rod."
+    },
+    {
+      "id": "fishing_net",
+      "name": "Fishing Net",
+      "price": 350,
+      "sell": 140,
+      "type": "tool",
+      "category": "Fishing",
+      "description": "Lets you fish without using bait."
     },
     {
       "id": "pickaxe",
       "name": "Pickaxe",
-      "price": 300,
-      "sell": 120,
+      "price": 250,
+      "sell": 100,
       "type": "tool",
-      "description": "A reliable pick for breaking stubborn stone."
+      "category": "Tools",
+      "description": "Required to mine ores."
     },
     {
       "id": "shovel",
       "name": "Shovel",
-      "price": 150,
-      "sell": 60,
-      "type": "tool",
-      "description": "Useful for digging and burying secrets."
-    },
-    {
-      "id": "axe",
-      "name": "Axe",
-      "price": 200,
-      "sell": 80,
-      "type": "tool",
-      "description": "Sharp enough for firewood and adventure."
-    },
-    {
-      "id": "lantern",
-      "name": "Lantern",
-      "price": 120,
-      "sell": 50,
-      "type": "tool",
-      "description": "Keeps the dark at a friendly distance."
-    },
-    {
-      "id": "backpack",
-      "name": "Backpack",
-      "price": 400,
-      "sell": 160,
-      "type": "gear",
-      "description": "Carries more than you probably need."
-    },
-    {
-      "id": "rope",
-      "name": "Rope",
-      "price": 80,
-      "sell": 30,
-      "type": "tool",
-      "description": "Never leave home without it."
-    },
-    {
-      "id": "map",
-      "name": "Map",
       "price": 180,
       "sell": 70,
       "type": "tool",
-      "description": "Somewhere on it is where you are going."
+      "category": "Tools",
+      "description": "Required to search for treasure."
     },
     {
-      "id": "compass",
-      "name": "Compass",
-      "price": 220,
-      "sell": 90,
-      "type": "tool",
-      "description": "Points north, mostly."
-    },
-    {
-      "id": "telescope",
-      "name": "Telescope",
+      "id": "hunting_bow",
+      "name": "Hunting Bow",
       "price": 500,
       "sell": 200,
-      "type": "tool",
-      "description": "Brings distant things a little closer."
+      "type": "weapon",
+      "category": "Hunting",
+      "attack": 12,
+      "description": "Required to hunt animals and adds +12 attack in fights."
     },
     {
-      "id": "tent",
-      "name": "Tent",
-      "price": 350,
-      "sell": 140,
-      "type": "gear",
-      "description": "A tiny home for big adventures."
-    },
-    {
-      "id": "hiking_boots",
-      "name": "Hiking Boots",
-      "price": 280,
-      "sell": 110,
-      "type": "gear",
-      "description": "Comfortable for long roads and short detours."
-    },
-    {
-      "id": "traveler_cloak",
-      "name": "Traveler's Cloak",
+      "id": "silver_dagger",
+      "name": "Silver Dagger",
       "price": 450,
       "sell": 180,
-      "type": "gear",
-      "description": "Warm, practical, and slightly mysterious."
+      "type": "weapon",
+      "category": "Weapons",
+      "attack": 8,
+      "description": "A quick blade that adds +8 attack in fights."
     },
     {
-      "id": "iron_helmet",
-      "name": "Iron Helmet",
-      "price": 600,
-      "sell": 240,
-      "type": "armor",
-      "description": "Better a dented helmet than a dented head."
+      "id": "iron_sword",
+      "name": "Iron Sword",
+      "price": 800,
+      "sell": 320,
+      "type": "weapon",
+      "category": "Weapons",
+      "attack": 16,
+      "description": "A dependable blade that adds +16 attack in fights."
     },
     {
       "id": "wooden_shield",
@@ -118,31 +81,19 @@
       "price": 300,
       "sell": 120,
       "type": "armor",
-      "description": "Simple protection with a rustic charm."
+      "category": "Armor",
+      "defense": 4,
+      "description": "Adds +4 defense in fights."
     },
     {
-      "id": "iron_sword",
-      "name": "Iron Sword",
-      "price": 750,
-      "sell": 300,
-      "type": "weapon",
-      "description": "A dependable blade for dependable trouble."
-    },
-    {
-      "id": "hunting_bow",
-      "name": "Hunting Bow",
-      "price": 680,
-      "sell": 270,
-      "type": "weapon",
-      "description": "Quiet, precise, and hard to reload politely."
-    },
-    {
-      "id": "silver_dagger",
-      "name": "Silver Dagger",
-      "price": 540,
-      "sell": 220,
-      "type": "weapon",
-      "description": "Small, quick, and shiny in a worrying way."
+      "id": "iron_helmet",
+      "name": "Iron Helmet",
+      "price": 600,
+      "sell": 240,
+      "type": "armor",
+      "category": "Armor",
+      "defense": 7,
+      "description": "Adds +7 defense in fights."
     },
     {
       "id": "health_potion",
@@ -150,95 +101,9 @@
       "price": 90,
       "sell": 35,
       "type": "consumable",
-      "description": "Tastes awful. Works wonderfully."
-    },
-    {
-      "id": "energy_elixir",
-      "name": "Energy Elixir",
-      "price": 140,
-      "sell": 55,
-      "type": "consumable",
-      "description": "For when the adventure refuses to end."
-    },
-    {
-      "id": "lucky_charm",
-      "name": "Lucky Charm",
-      "price": 900,
-      "sell": 380,
-      "type": "trinket",
-      "description": "It probably works. Probably."
-    },
-    {
-      "id": "rabbit_foot",
-      "name": "Rabbit's Foot",
-      "price": 260,
-      "sell": 100,
-      "type": "trinket",
-      "description": "A little unsettling, a little lucky."
-    },
-    {
-      "id": "fishing_bait",
-      "name": "Fishing Bait",
-      "price": 40,
-      "sell": 15,
-      "type": "consumable",
-      "description": "The fish have opinions about this."
-    },
-    {
-      "id": "fishing_net",
-      "name": "Fishing Net",
-      "price": 320,
-      "sell": 130,
-      "type": "tool",
-      "description": "For the fish that refuse to cooperate."
-    },
-    {
-      "id": "lockpick",
-      "name": "Lockpick",
-      "price": 200,
-      "sell": 80,
-      "type": "tool",
-      "description": "Opens doors and conversations."
-    },
-    {
-      "id": "repair_kit",
-      "name": "Repair Kit",
-      "price": 240,
-      "sell": 95,
-      "type": "tool",
-      "description": "Fixes most things except bad decisions."
-    },
-    {
-      "id": "cooking_pot",
-      "name": "Cooking Pot",
-      "price": 160,
-      "sell": 65,
-      "type": "tool",
-      "description": "Makes camp food feel like a feast."
-    },
-    {
-      "id": "water_flask",
-      "name": "Water Flask",
-      "price": 70,
-      "sell": 25,
-      "type": "gear",
-      "description": "Hydration is the unsung hero of adventure."
-    },
-    {
-      "id": "binoculars",
-      "name": "Binoculars",
-      "price": 360,
-      "sell": 145,
-      "type": "tool",
-      "description": "For seeing trouble before it sees you."
-    },
-    {
-      "id": "treasure_map",
-      "name": "Treasure Map",
-      "price": 1000,
-      "sell": 400,
-      "type": "rare",
-      "description": "The X is either accurate or decorative."
+      "category": "Consumables",
+      "heal": 40,
+      "description": "Restores 40 HP. Used automatically in fights when health is low."
     }
   ],
   "pets": [

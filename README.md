@@ -12,9 +12,9 @@ document generation, media editing, group moderation, and everyday utilities.
   transcription, translation, summaries, and provider command personas.
   Chatbot stays chill and casually sarcastic, and can read images sent directly
   or quoted in a reply.
-- **Adventure:** gold wallet, daily rewards, work, begging, fishing,
-  hunting, mining, treasure, arena, dungeons, pets, shop, inventory, gifts,
-  levels, and gambling games.
+- **Adventure:** gold wallet, points, health, gear, tools, daily rewards,
+  work, fishing, hunting, mining, treasure, arena, dungeons, pets, shop,
+  inventory, gifts, levels, and gambling games.
 - **Games:** hangman, trivia, number guessing, word scramble, word chain,
   Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster, and
   quit.

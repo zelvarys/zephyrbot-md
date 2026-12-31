@@ -88,20 +88,22 @@ function addXp(jid, xp) {
   };
 }
 
-function xpOf(data) {
-  return Number(data && data.xp) || 0;
+function pointsOf(data) {
+  const points = Number(data && data.points);
+  if (Number.isFinite(points)) return points;
+  return Number(data && data.totalPoints) || Number(data && data.xp) || 0;
 }
 
 function getLeaderboard(limit = 10) {
   return Object.entries(global.userData)
     .map(([jid, data]) => ({ jid, ...data }))
-    .sort((a, b) => xpOf(b) - xpOf(a))
+    .sort((a, b) => pointsOf(b) - pointsOf(a))
     .slice(0, limit);
 }
 
 function getUserRank(jid) {
   const sorted = Object.entries(global.userData)
-    .sort((a, b) => xpOf(b[1]) - xpOf(a[1]));
+    .sort((a, b) => pointsOf(b[1]) - pointsOf(a[1]));
 
   const index = sorted.findIndex(([id]) => id === jid);
   return index >= 0 ? index + 1 : sorted.length + 1;

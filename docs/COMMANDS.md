@@ -127,6 +127,7 @@ audio for a track link.
 - [x] buy
 - [x] daily
 - [x] dailychallenge
+- [x] use
 - [x] dungeon
 - [x] fish
 - [x] gamble
@@ -144,7 +145,6 @@ audio for a track link.
 - [x] roulette
 - [x] sell
 - [x] shop
-- [x] slots
 - [x] treasure
 - [x] work
 
@@ -152,9 +152,16 @@ The economy uses `src/models/economyModel.js` and `content/economy.json`.
 `profile`, `leaderboard`, and `tiers` are available without registering. Names
 come from the user's WhatsApp contact name via LID, fall back to `user_***`
 when unavailable, and can be changed with `/username <username>`. `profile`
-shows wallet, level, XP, and tier. `leaderboard` ranks players
-by total XP and shows each player's level, tier, and total XP. `tiers` lists all
+shows wallet, health, level, points, and tier. `leaderboard` ranks players
+by points and shows each player's level, tier, and points. `tiers` lists all
 available tiers and marks the current tier.
+
+Adventure items have real uses: fishing needs a Fishing Rod with Fishing Bait or
+a Fishing Net, mining needs a Pickaxe, hunting needs a Hunting Bow, and treasure
+searching needs a Shovel. Weapons and armor are automatically equipped for
+arena and dungeon fights, Health Potions can be used with `/use health potion`
+or automatically during fights, and pets add a small combat bonus based on
+their level.
 
 ## Fun
 

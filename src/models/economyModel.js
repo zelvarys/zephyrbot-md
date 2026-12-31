@@ -19,11 +19,25 @@ function migrateLegacy(user) {
     changed = true;
   }
 
+  if (typeof user.health !== 'number' || !Number.isFinite(user.health)) {
+    user.health = maxHealth(user);
+    changed = true;
+  }
+
   return changed;
+}
+
+function maxHealth(user) {
+  const level = Math.max(1, Math.floor(Number(user && user.level) || 1));
+  return 100 + (level - 1) * 10;
 }
 
 function ensure(user) {
   migrateLegacy(user);
+  const max = maxHealth(user);
+  if (typeof user.health !== 'number' || !Number.isFinite(user.health)) user.health = max;
+  if (user.health > max) user.health = max;
+  if (user.health < 0) user.health = 0;
   if (!user.inventory || typeof user.inventory !== 'object') user.inventory = {};
   if (!user.pets || typeof user.pets !== 'object') user.pets = {};
   if (!user.cooldowns || typeof user.cooldowns !== 'object') user.cooldowns = {};
@@ -148,7 +162,7 @@ function clearCooldown(jid, key) {
 }
 
 function formatAmount(amount) {
-  return `${Math.floor(Number(amount) || 0).toLocaleString('en-US')}g`;
+  return `${Math.floor(Number(amount) || 0)}g`;
 }
 
 function balanceOf(data) {
@@ -215,6 +229,7 @@ module.exports = {
   setCooldown,
   clearCooldown,
   formatAmount,
+  maxHealth,
   getLeaderboard,
   getRank,
   parseAmount,
