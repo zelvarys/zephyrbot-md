@@ -519,7 +519,7 @@ const apkCommand: CommandDefinition = {
     const token = confirmations.create(ctx.sender, ctx.userJid, {
       command: 'apk',
       onConfirm: async ({ sock, msg, sender }: any) => {
-        if (declaredSize > 200 * 1024 * 1024) {
+        if (declaredSize > 500 * 1024 * 1024) {
           return replies.plainReply(
             sock,
             msg,
@@ -550,7 +550,7 @@ const apkCommand: CommandDefinition = {
 
           const buffer = Buffer.from(await response.arrayBuffer());
 
-          if (buffer.length > 200 * 1024 * 1024) {
+          if (buffer.length > 500 * 1024 * 1024) {
             return replies.plainReply(
               sock,
               msg,
