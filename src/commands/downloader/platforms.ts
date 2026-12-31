@@ -511,15 +511,6 @@ const apkCommand: CommandDefinition = {
 
     const declaredSize = Number(chosen.asset.size || 0);
 
-    if (declaredSize > 200 * 1024 * 1024) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        replies.invalidInput('That package is too large to send.')
-      );
-    }
-
     const iconUrl =
       chosen.icon?.original?.url ||
       chosen.icon?.thumbnail?.url;
@@ -528,6 +519,15 @@ const apkCommand: CommandDefinition = {
     const token = confirmations.create(ctx.sender, ctx.userJid, {
       command: 'apk',
       onConfirm: async ({ sock, msg, sender }: any) => {
+        if (declaredSize > 200 * 1024 * 1024) {
+          return replies.plainReply(
+            sock,
+            msg,
+            sender,
+            replies.invalidInput('That package is too large to send.')
+          );
+        }
+
         const fetchFn = (globalThis as any).fetch;
 
         if (!fetchFn) {

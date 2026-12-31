@@ -374,7 +374,7 @@ const workCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `💼 You worked as a ${job.name} and earned ${economy.formatAmount(reward)}.`
+      `✓ You worked as a *${job.name}* and earned *${economy.formatAmount(reward)}*.`
     );
   }
 };
