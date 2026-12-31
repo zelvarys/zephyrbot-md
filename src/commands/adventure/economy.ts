@@ -839,7 +839,7 @@ const shopCommand: CommandDefinition = {
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `*Shop*\n\n${sections.join('\n\n')}`
+      `*Shop*\n\n${sections.join('\n\n')}\n\nBuy with ${config.prefix}buy <item>.`
     );
   }
 };

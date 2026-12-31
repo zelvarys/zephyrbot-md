@@ -143,60 +143,11 @@
       "description": "Small enough to fit in a pocket, busy enough to run a tiny economy."
     },
     {
-      "id": "turtle",
-      "name": "Turtle",
-      "price": 550,
-      "sell": 260,
-      "description": "Slow and steady, with excellent retirement plans."
-    },
-    {
       "id": "fox",
       "name": "Fox",
       "price": 900,
       "sell": 420,
       "description": "Clever, curious, and definitely up to something."
-    },
-    {
-      "id": "owl",
-      "name": "Owl",
-      "price": 850,
-      "sell": 400,
-      "description": "Wise-looking and awake at all the wrong hours."
-    },
-    {
-      "id": "penguin",
-      "name": "Penguin",
-      "price": 800,
-      "sell": 360,
-      "description": "Formal attire, informal personality."
-    },
-    {
-      "id": "monkey",
-      "name": "Monkey",
-      "price": 950,
-      "sell": 430,
-      "description": "A handful, in the best and worst ways."
-    },
-    {
-      "id": "ferret",
-      "name": "Ferret",
-      "price": 650,
-      "sell": 300,
-      "description": "A long, energetic secret with whiskers."
-    },
-    {
-      "id": "hedgehog",
-      "name": "Hedgehog",
-      "price": 450,
-      "sell": 200,
-      "description": "Prickly on the outside, cozy on the inside."
-    },
-    {
-      "id": "axolotl",
-      "name": "Axolotl",
-      "price": 1200,
-      "sell": 520,
-      "description": "A permanently smiling little mystery."
     },
     {
       "id": "dragonling",
@@ -211,13 +162,6 @@
       "price": 3000,
       "sell": 1350,
       "description": "Warm to the touch and impossible to keep down."
-    },
-    {
-      "id": "shadow_cat",
-      "name": "Shadow Cat",
-      "price": 2200,
-      "sell": 1000,
-      "description": "You see it only when it wants you to."
     }
   ],
   "fish": [
