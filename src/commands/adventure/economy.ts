@@ -6,7 +6,7 @@ const confirmations = require('../../utils/confirmations');
 const groupHelpers = require('../../utils/groupHelpers');
 const economy = require('../../models/economyModel');
 const userModel = require('../../models/userModel');
-const { getTierName, getLevelProgress, levelFromXp } = require('../../utils/formatHelpers');
+const { getTierName, levelFromXp } = require('../../utils/formatHelpers');
 const content = require('../../../content/economy.json');
 
 const SHOP: any[] = content.shop || [];
@@ -706,11 +706,11 @@ const arenaCommand: CommandDefinition = {
   name: 'arena',
   category: 'Adventure',
   description: 'Challenge another player in the arena',
-  usage: 'arena <opponent>',
+  usage: 'arena @mention',
   handler: async (ctx) => {
     const target = targetFromArgs(ctx, 0);
 
-    if (!target) return missing(ctx, 'arena <opponent>');
+    if (!target) return missing(ctx, 'arena @mention');
 
     if (groupHelpers.normalizeJid(target) === groupHelpers.normalizeJid(ctx.userJid)) {
       return failed(ctx, 'You cannot challenge yourself.');
@@ -1098,40 +1098,6 @@ const giftCommand: CommandDefinition = {
   }
 };
 
-const levelupCommand: CommandDefinition = {
-  name: 'levelup',
-  category: 'Adventure',
-  description: 'Claim a reward for your current level',
-  usage: 'levelup',
-  handler: async (ctx) => {
-    const user = economy.get(ctx.userJid);
-    const level = levelFromXp(user.xp);
-    const { nextLevelXp } = getLevelProgress(user.xp);
-
-    if (level <= user.claimedLevel) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `⭐ Level: ${level}\nXP: ${user.xp}\n${nextLevelXp} XP to next level.`
-      );
-    }
-
-    const reward = level * 50;
-    economy.update(ctx.userJid, {
-      wallet: user.wallet + reward,
-      claimedLevel: level
-    });
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `🎉 Level ${level} reward: ${economy.formatAmount(reward)}!`
-    );
-  }
-};
-
 const tiersCommand: CommandDefinition = {
   name: 'tiers',
   category: 'Adventure',
@@ -1171,7 +1137,6 @@ module.exports = [
   giftCommand,
   huntCommand,
   inventoryCommand,
-  levelupCommand,
   mineCommand,
   tiersCommand,
   rouletteCommand,

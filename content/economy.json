@@ -21,7 +21,7 @@
     {
       "id": "fishing_net",
       "name": "Fishing Net",
-      "price": 350,
+      "price": 400,
       "sell": 140,
       "type": "tool",
       "category": "Fishing",

@@ -133,7 +133,6 @@ audio for a track link.
 - [x] hunt
 - [x] inventory
 - [x] leaderboard
-- [x] levelup
 - [x] mine
 - [x] profile
 - [x] tiers
@@ -155,7 +154,7 @@ Adventure items have real uses: fishing needs a Fishing Rod with Fishing Bait or
 a Fishing Net, mining needs a Pickaxe, hunting needs a Hunting Bow, and treasure
 searching needs a Shovel. Weapons and armor are automatically equipped for
 arena and dungeon fights, and Health Potions can be used with `/use health potion`
-or automatically during fights. `/arena <opponent>` challenges another player;
+or automatically during fights. `/arena @mention` challenges another player;
 `/dungeon` runs an interactive multi-floor dungeon; and `/dailychallenge` gives
 a task to complete before claiming its reward.
 

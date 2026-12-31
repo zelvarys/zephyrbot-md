@@ -81,7 +81,6 @@ const MENU_ORDER = {
   'hunt': 16,
   'inventory': 17,
   'leaderboard': 18,
-  'levelup': 19,
   'mine': 20,
   'profile': 24,
   'tiers': 25,
