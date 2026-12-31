@@ -41,11 +41,12 @@ function targetFromArgs(ctx: CommandContext, index = 0): string | null {
   return groupHelpers.resolveTargetJid(ctx.msg, ctx.args[index]);
 }
 
-function cooldown(ctx: CommandContext, key: string, milliseconds: number): boolean {
+function cooldown(ctx: CommandContext, key: string, milliseconds: number, raw = false): boolean {
   const remaining = economy.cooldownRemaining(ctx.userJid, key);
 
   if (remaining > 0) {
-    replies.reply(
+    const send = raw ? replies.rawReply : replies.reply;
+    send(
       ctx.sock,
       ctx.msg,
       ctx.sender,
@@ -289,7 +290,7 @@ const dailyCommand: CommandDefinition = {
     const wait = 24 * 60 * 60 * 1000;
 
     if (now - user.lastDaily < wait) {
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
@@ -353,7 +354,7 @@ const workCommand: CommandDefinition = {
   description: 'Work a job for gold',
   usage: 'work',
   handler: async (ctx) => {
-    if (cooldown(ctx, 'work', 60 * 60 * 1000)) return;
+    if (cooldown(ctx, 'work', 60 * 60 * 1000, true)) return;
 
     const job = pick(JOBS);
     const reward = randomInt(job.min, job.max);
@@ -705,10 +706,10 @@ const treasureCommand: CommandDefinition = {
   usage: 'treasure',
   handler: async (ctx) => {
     if (economy.itemCount(ctx.userJid, 'shovel') <= 0) {
-      return failed(ctx, 'You need a Shovel to search for treasure.');
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, replies.invalidInput('You need a Shovel to search for treasure.'));
     }
 
-    if (cooldown(ctx, 'treasure', 6 * 60 * 60 * 1000)) return;
+    if (cooldown(ctx, 'treasure', 6 * 60 * 60 * 1000, true)) return;
 
     const treasure = pick(TREASURES);
     economy.add(ctx.userJid, treasure.value);
