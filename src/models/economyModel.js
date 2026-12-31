@@ -19,6 +19,25 @@ function migrateLegacy(user) {
     changed = true;
   }
 
+  if ('pets' in user) {
+    delete user.pets;
+    changed = true;
+  }
+
+  if (!('dailyChallenge' in user)) {
+    if (user.cooldowns && typeof user.cooldowns === 'object') {
+      for (const key of ['dice', 'beg', 'gamble', 'dungeon', 'petfeed', 'petsell', 'petstore']) {
+        if (key in user.cooldowns) {
+          delete user.cooldowns[key];
+          changed = true;
+        }
+      }
+    }
+    user.dailyChallenge = null;
+    user.lastChallenge = 0;
+    changed = true;
+  }
+
   if (typeof user.health !== 'number' || !Number.isFinite(user.health)) {
     user.health = maxHealth(user);
     changed = true;
@@ -39,12 +58,12 @@ function ensure(user) {
   if (user.health > max) user.health = max;
   if (user.health < 0) user.health = 0;
   if (!user.inventory || typeof user.inventory !== 'object') user.inventory = {};
-  if (!user.pets || typeof user.pets !== 'object') user.pets = {};
   if (!user.cooldowns || typeof user.cooldowns !== 'object') user.cooldowns = {};
   if (typeof user.lastDaily !== 'number') user.lastDaily = 0;
   if (typeof user.lastChallenge !== 'number') user.lastChallenge = 0;
   if (typeof user.dailyStreak !== 'number') user.dailyStreak = 0;
   if (typeof user.claimedLevel !== 'number') user.claimedLevel = 1;
+  if (!user.dailyChallenge || typeof user.dailyChallenge !== 'object') user.dailyChallenge = null;
   return user;
 }
 
@@ -115,32 +134,6 @@ function removeItem(jid, itemId, quantity = 1) {
 
 function itemCount(jid, itemId) {
   return get(jid).inventory[String(itemId)] || 0;
-}
-
-function addPet(jid, petId) {
-  const user = get(jid);
-  const id = String(petId);
-
-  if (!user.pets[id]) {
-    user.pets[id] = { level: 1, lastFed: 0, acquiredAt: Date.now() };
-  } else {
-    user.pets[id].level += 1;
-  }
-
-  userModel.saveAll();
-  return user.pets[id];
-}
-
-function removePet(jid, petId) {
-  const user = get(jid);
-  const id = String(petId);
-
-  if (!user.pets[id]) return null;
-
-  const pet = user.pets[id];
-  delete user.pets[id];
-  userModel.saveAll();
-  return pet;
 }
 
 function cooldownRemaining(jid, key) {
@@ -223,8 +216,6 @@ module.exports = {
   addItem,
   removeItem,
   itemCount,
-  addPet,
-  removePet,
   cooldownRemaining,
   setCooldown,
   clearCooldown,

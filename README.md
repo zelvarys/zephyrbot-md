@@ -3,7 +3,7 @@
 Version 2.1.0
 
 A feature-rich WhatsApp bot built on Baileys. It includes AI tools, an economy
-and pet system, single-player and multiplayer games, media downloaders,
+and adventure system, single-player and multiplayer games, media downloaders,
 document generation, media editing, group moderation, and everyday utilities.
 
 ## Features
@@ -13,8 +13,8 @@ document generation, media editing, group moderation, and everyday utilities.
   Chatbot stays chill and casually sarcastic, and can read images sent directly
   or quoted in a reply.
 - **Adventure:** gold wallet, points, health, gear, tools, daily rewards,
-  work, fishing, hunting, mining, treasure, arena, dungeons, pets, shop,
-  inventory, gifts, levels, and gambling games.
+  work, fishing, hunting, mining, treasure, arena challenges, interactive
+  dungeons, daily tasks, shop, inventory, gifts, levels, and games.
 - **Games:** hangman, trivia, number guessing, word scramble, word chain,
   Wordle, would-you-rather, flag quiz, tic-tac-toe, bombshell, cluster, and
   quit.
@@ -136,7 +136,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**166 commands** across 11 active categories.
+**161 commands** across 11 active categories.
 
 | Category | Count |
 | --- | ---: |
@@ -144,7 +144,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | AI | 3 |
 | Bot | 29 |
 | Downloader | 10 |
-| Adventure | 28 |
+| Adventure | 23 |
 | Fun | 6 |
 | Games | 12 |
 | General | 20 |
@@ -157,7 +157,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 Runtime state lives in `data/` and is gitignored:
 
 - `user_profiles.json` - profiles, points, levels, economy balances, inventory,
-  pets, and cooldowns
+  and cooldowns
 - `bot_settings.json` - mode, chatbot state, sudo, vars, custom commands,
   reactions, flags, bans, and permits
 - `group_settings.json` - per-group toggles, welcome/goodbye text, and

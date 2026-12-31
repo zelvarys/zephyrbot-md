@@ -106,64 +106,6 @@
       "description": "Restores 40 HP. Used automatically in fights when health is low."
     }
   ],
-  "pets": [
-    {
-      "id": "cat",
-      "name": "Cat",
-      "price": 500,
-      "sell": 250,
-      "description": "Elegant, independent, and secretly in charge."
-    },
-    {
-      "id": "dog",
-      "name": "Dog",
-      "price": 600,
-      "sell": 300,
-      "description": "Loyal, cheerful, and always ready for a walk."
-    },
-    {
-      "id": "parrot",
-      "name": "Parrot",
-      "price": 750,
-      "sell": 350,
-      "description": "Repeats your best lines and your worst ones."
-    },
-    {
-      "id": "rabbit",
-      "name": "Rabbit",
-      "price": 400,
-      "sell": 180,
-      "description": "Soft, quick, and surprisingly opinionated."
-    },
-    {
-      "id": "hamster",
-      "name": "Hamster",
-      "price": 300,
-      "sell": 140,
-      "description": "Small enough to fit in a pocket, busy enough to run a tiny economy."
-    },
-    {
-      "id": "fox",
-      "name": "Fox",
-      "price": 900,
-      "sell": 420,
-      "description": "Clever, curious, and definitely up to something."
-    },
-    {
-      "id": "dragonling",
-      "name": "Dragonling",
-      "price": 2500,
-      "sell": 1100,
-      "description": "Small dragon, enormous attitude."
-    },
-    {
-      "id": "phoenix_chick",
-      "name": "Phoenix Chick",
-      "price": 3000,
-      "sell": 1350,
-      "description": "Warm to the touch and impossible to keep down."
-    }
-  ],
   "fish": [
     {
       "name": "Sardine",
@@ -1854,65 +1796,65 @@
     }
   ],
   "challenges": [
-    "Send three positive messages in a group.",
-    "Help someone with a question today.",
-    "Compliment a friend without being asked.",
-    "Share a song that always lifts your mood.",
-    "Write down three things you are grateful for.",
-    "Take a five-minute break from screens.",
-    "Send a message to someone you have not spoken to in a while.",
-    "Learn one new word and use it in a sentence.",
-    "Drink a glass of water and stretch for a minute.",
-    "Tell someone why you appreciate them.",
-    "Share a useful tip with the group.",
-    "Do one small task you have been putting off.",
-    "Take a photo of something beautiful around you.",
-    "Read for ten minutes instead of scrolling.",
-    "Send a kind anonymous note to someone.",
-    "Try a food you have never eaten before.",
-    "Take a short walk and notice three things.",
-    "Write a tiny poem about your day.",
-    "Organize one small area of your space.",
-    "Reply to a message you have been ignoring.",
-    "Give someone a genuine piece of advice.",
-    "Spend ten minutes learning something new.",
-    "Send a meme that makes someone laugh.",
-    "Thank someone who helped you recently.",
-    "Try a new route on your daily walk.",
-    "Turn off notifications for one hour.",
-    "Do a random act of kindness.",
-    "Share a book or show recommendation.",
-    "Ask a friend how they are really doing.",
-    "Celebrate a small win out loud.",
-    "Stretch for five minutes.",
-    "Write down one goal for tomorrow.",
-    "Delete five old files or photos.",
-    "Send a voice note to a friend.",
-    "Do a breathing exercise for one minute.",
-    "Compliment a stranger or a coworker.",
-    "Learn a fun fact and share it.",
-    "Make someone laugh with a terrible pun.",
-    "Check in on a family member.",
-    "Take a break and do nothing for three minutes.",
-    "Write a list of five things you are good at.",
-    "Try to make someone's day easier.",
-    "Share one thing you learned this week.",
-    "Take a mindful minute before your next meal.",
-    "Pick up one piece of litter.",
-    "Send a thank-you message to a teacher or mentor.",
-    "Try a screen-free hour before bed.",
-    "Do a small favor for a neighbor.",
-    "Ask someone about their favorite memory.",
-    "Learn the name of a plant or bird nearby.",
-    "Write a short note of encouragement to yourself.",
-    "Send a friend a photo of a good memory.",
-    "Spend five minutes tidying your workspace.",
-    "Tell someone a joke you actually like.",
-    "Do one thing that makes you feel proud.",
-    "Share a simple recipe with the group.",
-    "Take a deep breath and count to ten.",
-    "Make a plan for something fun this week.",
-    "Send a message of encouragement to the group.",
-    "Reflect on one thing that went well today."
+    {
+      "id": "arena_win",
+      "description": "Defeat someone in the arena",
+      "target": 1,
+      "reward": 300
+    },
+    {
+      "id": "fish",
+      "description": "Catch 5 fish",
+      "target": 5,
+      "reward": 220
+    },
+    {
+      "id": "hunt",
+      "description": "Hunt 3 animals",
+      "target": 3,
+      "reward": 220
+    },
+    {
+      "id": "mine",
+      "description": "Mine 4 ores",
+      "target": 4,
+      "reward": 200
+    },
+    {
+      "id": "treasure",
+      "description": "Find a treasure",
+      "target": 1,
+      "reward": 250
+    },
+    {
+      "id": "work",
+      "description": "Work a job",
+      "target": 1,
+      "reward": 180
+    },
+    {
+      "id": "sell",
+      "description": "Sell 3 items",
+      "target": 3,
+      "reward": 180
+    },
+    {
+      "id": "buy",
+      "description": "Buy 2 items from the shop",
+      "target": 2,
+      "reward": 160
+    },
+    {
+      "id": "dungeon_clear",
+      "description": "Clear a dungeon",
+      "target": 1,
+      "reward": 300
+    },
+    {
+      "id": "use_potion",
+      "description": "Use a Health Potion",
+      "target": 1,
+      "reward": 150
+    }
   ]
 }

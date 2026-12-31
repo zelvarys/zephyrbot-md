@@ -2,6 +2,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
+const confirmations = require('../../utils/confirmations');
 const groupHelpers = require('../../utils/groupHelpers');
 const economy = require('../../models/economyModel');
 const userModel = require('../../models/userModel');
@@ -9,7 +10,6 @@ const { getTierName, getLevelProgress, levelFromXp } = require('../../utils/form
 const content = require('../../../content/economy.json');
 
 const SHOP: any[] = content.shop || [];
-const PETS: any[] = content.pets || [];
 const FISH: any[] = content.fish || [];
 const ANIMALS: any[] = content.animals || [];
 const ORES: any[] = content.ores || [];
@@ -17,9 +17,12 @@ const ENEMIES: any[] = content.enemies || [];
 const DUNGEONS: any[] = content.dungeons || [];
 const TREASURES: any[] = content.treasures || [];
 const JOBS: any[] = content.jobs || [];
-const CHALLENGES: string[] = content.challenges || [];
+const CHALLENGES: any[] = (content.challenges || []).filter(
+  (challenge: any) => challenge && typeof challenge === 'object' && challenge.id && challenge.description
+);
 const SHOP_CATEGORIES = ['Fishing', 'Tools', 'Hunting', 'Weapons', 'Armor', 'Consumables'];
 const GIFT_USAGE = ['gift <amount> <number>', 'gift <amount> @mention'];
+const DUNGEON_FLOORS = 3;
 
 function missing(ctx: CommandContext, usage: string | string[]) {
   return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.missingInput(usage, config.prefix));
@@ -95,7 +98,6 @@ function catalog(): Map<string, any> {
   const map = new Map<string, any>();
 
   for (const item of SHOP) map.set(item.id, { ...item, sell: item.sell });
-  for (const item of PETS) map.set(item.id, { ...item, sell: item.sell });
   for (const item of FISH) map.set(`fish:${item.name}`, { name: item.name, sell: item.value });
   for (const item of ANIMALS) map.set(`animal:${item.name}`, { name: item.name, sell: item.value });
   for (const item of ORES) map.set(`ore:${item.name}`, { name: item.name, sell: item.value });
@@ -117,24 +119,17 @@ function bestGear(user: any, stat: 'attack' | 'defense'): any | null {
   return best;
 }
 
-function petBonus(user: any): number {
-  const levels = Object.values(user.pets || {}).map((pet: any) => Number(pet?.level) || 1);
-  return levels.length ? Math.floor(Math.max(...levels) / 2) : 0;
-}
-
 function combatStats(user: any) {
   const level = Math.max(1, Number(user.level) || 1);
   const weapon = bestGear(user, 'attack');
   const armor = bestGear(user, 'defense');
-  const pet = petBonus(user);
 
   return {
     level,
     weapon,
     armor,
-    pet,
-    attack: 10 + level * 2 + (weapon?.attack || 0) + pet,
-    defense: 2 + level + (armor?.defense || 0) + pet,
+    attack: 10 + level * 2 + (weapon?.attack || 0),
+    defense: 2 + level + (armor?.defense || 0),
     maxHealth: economy.maxHealth(user)
   };
 }
@@ -209,31 +204,211 @@ function simulateFight(jid: string, user: any, enemy: any) {
   };
 }
 
+function challengeDefinition(id: string): any | null {
+  return CHALLENGES.find((challenge: any) => challenge.id === id) || null;
+}
+
+function progressChallenge(jid: string, id: string, amount = 1) {
+  const user = economy.get(jid);
+  const current = user.dailyChallenge;
+
+  if (!current || typeof current !== 'object' || current.id !== id) return;
+
+  const definition = challengeDefinition(id);
+  const target = Math.max(1, Math.floor(Number(current.target) || definition?.target || 1));
+  const existing = Math.max(0, Math.floor(Number(current.progress) || 0));
+
+  if (existing >= target) return;
+
+  const progress = Math.min(
+    target,
+    existing + Math.max(1, Math.floor(Number(amount) || 1))
+  );
+
+  economy.update(jid, {
+    dailyChallenge: {
+      ...current,
+      id,
+      description: current.description || definition?.description || id,
+      target,
+      reward: Math.max(1, Math.floor(Number(current.reward) || definition?.reward || 150)),
+      progress
+    }
+  });
+}
+
+function playerHealth(user: any, stats: any): number {
+  const value = Number(user.health);
+  if (!Number.isFinite(value)) return stats.maxHealth;
+  return Math.max(1, Math.min(Math.floor(value), stats.maxHealth));
+}
+
+function resolveArenaFight(attackerJid: string, defenderJid: string) {
+  const attacker = economy.get(attackerJid);
+  const defender = economy.get(defenderJid);
+  const attackerStats = combatStats(attacker);
+  const defenderStats = combatStats(defender);
+  const attackerHealth = playerHealth(attacker, attackerStats);
+  const defenderHealth = playerHealth(defender, defenderStats);
+  const attackerExpEdge = Math.floor(attackerStats.level / 10);
+  const defenderExpEdge = Math.floor(defenderStats.level / 10);
+  const attackerDamage = Math.max(
+    1,
+    attackerStats.attack + attackerExpEdge - Math.floor(defenderStats.defense / 2)
+  );
+  const defenderDamage = Math.max(
+    1,
+    defenderStats.attack + defenderExpEdge - Math.floor(attackerStats.defense / 2)
+  );
+  const attackerRounds = Math.ceil(defenderHealth / attackerDamage);
+  const defenderRounds = Math.ceil(attackerHealth / defenderDamage);
+  const attackerXp = Math.max(0, Number(attacker.xp) || 0);
+  const defenderXp = Math.max(0, Number(defender.xp) || 0);
+  let attackerWins: boolean;
+
+  if (attackerRounds !== defenderRounds) {
+    attackerWins = attackerRounds < defenderRounds;
+  } else if (attackerXp !== defenderXp) {
+    attackerWins = attackerXp > defenderXp;
+  } else {
+    attackerWins = attackerHealth >= defenderHealth;
+  }
+
+  return {
+    attacker,
+    defender,
+    attackerStats,
+    defenderStats,
+    attackerHealth,
+    defenderHealth,
+    attackerRounds,
+    defenderRounds,
+    attackerWins
+  };
+}
+
+function sendDungeonPrompt(
+  sock: any,
+  msg: any,
+  sender: string,
+  userJid: string,
+  run: any,
+  prefix = ''
+) {
+  const user = economy.get(userJid);
+  const stats = combatStats(user);
+  const token = confirmations.create(sender, userJid, {
+    command: 'dungeon',
+    onConfirm: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
+      if (!run.started) {
+        economy.setCooldown(userJid, 'dungeon', 2 * 60 * 60 * 1000);
+        run.started = true;
+      }
+
+      const currentUser = economy.get(userJid);
+      const fight = simulateFight(userJid, currentUser, run.enemy);
+      economy.update(userJid, { health: fight.health });
+
+      const header = [
+        `🏰 *${run.dungeon.name} — Floor ${run.floor}/${DUNGEON_FLOORS}*`,
+        `Enemy: ${run.enemy.name}`,
+        `*Attack:* ${fight.stats.attack} | *Defense:* ${fight.stats.defense}`,
+        `*Your HP:* ${fight.health}/${fight.maxHealth}`
+      ];
+
+      if (fight.potionsUsed) {
+        header.push(`🧪 Health Potion ×${fight.potionsUsed} (+${fight.healed} HP)`);
+      }
+
+      if (!fight.win) {
+        await replies.plainReply(
+          activeSock,
+          activeMsg,
+          activeSender,
+          [
+            ...header,
+            `✗ ${run.enemy.name} defeated you. You recovered to ${fight.health}/${fight.maxHealth} HP.`,
+            `*Floors cleared:* ${run.cleared}`,
+            `*Earned:* ${economy.formatAmount(run.gold)}`
+          ].join('\n')
+        );
+        return;
+      }
+
+      const floorReward = Math.max(
+        1,
+        Math.floor(run.dungeon.reward / DUNGEON_FLOORS) + randomInt(0, 20)
+      );
+      const floorPoints = Math.max(1, Math.floor(run.dungeon.xp / DUNGEON_FLOORS));
+      economy.add(userJid, floorReward);
+      userModel.addPoints(userJid, floorPoints);
+      run.cleared = run.floor;
+      run.gold += floorReward;
+      run.points += floorPoints;
+
+      const result = [
+        ...header,
+        `✓ Defeated ${run.enemy.name} in ${fight.rounds} round(s)!`,
+        `*Floor reward:* ${economy.formatAmount(floorReward)} | *Points:* ${floorPoints}`
+      ];
+
+      if (run.floor >= DUNGEON_FLOORS) {
+        progressChallenge(userJid, 'dungeon_clear');
+        await replies.plainReply(
+          activeSock,
+          activeMsg,
+          activeSender,
+          [
+            ...result,
+            `✓ You cleared *${run.dungeon.name}*!`,
+            `*Total reward:* ${economy.formatAmount(run.gold)} | *Points:* ${run.points}`
+          ].join('\n')
+        );
+        return;
+      }
+
+      run.floor += 1;
+      const nextUser = economy.get(userJid);
+      run.enemy = pick(accessibleEnemies(nextUser));
+      await sendDungeonPrompt(activeSock, activeMsg, activeSender, userJid, run, result.join('\n'));
+    },
+    onCancel: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
+      const suffix = run.cleared > 0 ? ` after clearing ${run.cleared} floor(s).` : '.';
+      await replies.plainReply(
+        activeSock,
+        activeMsg,
+        activeSender,
+        `✓ You left ${run.dungeon.name}${suffix}`
+      );
+    }
+  });
+
+  const bodyLines: string[] = [];
+
+  if (prefix) bodyLines.push(prefix, '');
+
+  bodyLines.push(
+    `*Floor ${run.floor}/${DUNGEON_FLOORS}*`,
+    `Enemy: ${run.enemy.name}`,
+    `*Attack:* ${stats.attack} | *Defense:* ${stats.defense}`,
+    `*Your HP:* ${user.health}/${stats.maxHealth}`,
+    `*Cleared:* ${run.cleared} | *Earned:* ${economy.formatAmount(run.gold)} | *Points:* ${run.points}`
+  );
+
+  return confirmations.prompt(sock, msg, sender, {
+    body: bodyLines.join('\n'),
+    footer: run.floor === 1 ? 'Fight this enemy?' : 'Continue deeper?',
+    confirmText: run.floor === 1 ? 'Fight' : 'Continue',
+    cancelText: 'Leave',
+    token
+  });
+}
+
 function findShopItem(query: string): any | null {
   const value = query.toLowerCase();
   return SHOP.find((item) => item.id.toLowerCase() === value || item.name.toLowerCase() === value)
     || SHOP.find((item) => item.name.toLowerCase().includes(value))
     || null;
-}
-
-function findPet(query: string): any | null {
-  const value = query.toLowerCase();
-  return PETS.find((pet) => pet.id.toLowerCase() === value || pet.name.toLowerCase() === value)
-    || PETS.find((pet) => pet.name.toLowerCase().includes(value))
-    || null;
-}
-
-function findOwnedPet(user: any, query: string): string | null {
-  const value = query.toLowerCase();
-  const owned = Object.keys(user.pets || {});
-  const exact = owned.find((id) => {
-    const pet = PETS.find((entry) => entry.id === id);
-    return id.toLowerCase() === value || pet?.name.toLowerCase() === value;
-  });
-
-  if (exact) return exact;
-
-  return owned.find((id) => PETS.find((entry) => entry.id === id)?.name.toLowerCase().includes(value)) || null;
 }
 
 function parseBuySell(ctx: CommandContext): { query: string; quantity: number } {
@@ -329,12 +504,53 @@ const dailyCommand: CommandDefinition = {
 const dailychallengeCommand: CommandDefinition = {
   name: 'dailychallenge',
   category: 'Adventure',
-  description: 'Complete a daily challenge for a reward',
+  description: 'Get and complete a daily challenge for a reward',
   usage: 'dailychallenge',
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
     const now = Date.now();
     const wait = 24 * 60 * 60 * 1000;
+
+    if (user.dailyChallenge && typeof user.dailyChallenge === 'object' && user.dailyChallenge.id) {
+      const current = user.dailyChallenge;
+      const definition = challengeDefinition(current.id);
+      const description = current.description || definition?.description || 'Daily challenge';
+      const target = Math.max(1, Math.floor(Number(current.target) || definition?.target || 1));
+      const progress = Math.max(0, Math.floor(Number(current.progress) || 0));
+      const reward = Math.max(1, Math.floor(Number(current.reward) || definition?.reward || 150));
+
+      if (progress < target) {
+        return replies.reply(
+          ctx.sock,
+          ctx.msg,
+          ctx.sender,
+          [
+            `🎯 *Daily challenge:* ${description}`,
+            `Progress: ${progress}/${target}`,
+            `*Reward:* ${economy.formatAmount(reward)}`,
+            '',
+            'Complete it, then use /dailychallenge again to claim.'
+          ].join('\n')
+        );
+      }
+
+      economy.update(ctx.userJid, {
+        wallet: user.wallet + reward,
+        lastChallenge: now,
+        dailyChallenge: null
+      });
+
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        [
+          `✓ Challenge complete: ${description}`,
+          `🎁 Reward: ${economy.formatAmount(reward)}`,
+          `💰 Wallet: ${economy.formatAmount(user.wallet + reward)}`
+        ].join('\n')
+      );
+    }
 
     if (now - user.lastChallenge < wait) {
       return replies.reply(
@@ -345,15 +561,38 @@ const dailychallengeCommand: CommandDefinition = {
       );
     }
 
+    if (!CHALLENGES.length) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.invalidInput('No daily challenges are configured right now.')
+      );
+    }
+
     const challenge = pick(CHALLENGES);
-    const reward = 150 + randomInt(0, 150);
-    economy.update(ctx.userJid, { wallet: user.wallet + reward, lastChallenge: now });
+    economy.update(ctx.userJid, {
+      dailyChallenge: {
+        id: challenge.id,
+        description: challenge.description,
+        target: challenge.target,
+        progress: 0,
+        reward: challenge.reward,
+        assignedAt: now
+      }
+    });
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🎯 Daily challenge: ${challenge}\n🎁 Reward: ${economy.formatAmount(reward)}`
+      [
+        `🎯 *Daily challenge:* ${challenge.description}`,
+        `Progress: 0/${challenge.target}`,
+        `*Reward:* ${economy.formatAmount(challenge.reward)}`,
+        '',
+        'Complete it, then use /dailychallenge again to claim.'
+      ].join('\n')
     );
   }
 };
@@ -369,67 +608,13 @@ const workCommand: CommandDefinition = {
     const job = pick(JOBS);
     const reward = randomInt(job.min, job.max);
     economy.add(ctx.userJid, reward);
+    progressChallenge(ctx.userJid, 'work');
 
     return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
       `✓ You worked as a *${job.name}* and earned *${economy.formatAmount(reward)}*.`
-    );
-  }
-};
-
-const begCommand: CommandDefinition = {
-  name: 'beg',
-  category: 'Adventure',
-  description: 'Beg for a small amount of gold',
-  usage: 'beg',
-  handler: async (ctx) => {
-    if (cooldown(ctx, 'beg', 5 * 60 * 1000)) return;
-
-    if (Math.random() < 0.3) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, '🥲 Nobody gave you anything this time.');
-    }
-
-    const reward = randomInt(5, 30);
-    economy.add(ctx.userJid, reward);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `🙏 Someone gave you ${economy.formatAmount(reward)}.`
-    );
-  }
-};
-
-const gambleCommand: CommandDefinition = {
-  name: 'gamble',
-  category: 'Adventure',
-  description: 'Gamble your gold',
-  usage: 'gamble <amount>',
-  handler: async (ctx) => {
-    const amount = requireBet(ctx, 'gamble <amount>');
-    if (!amount) return;
-    if (cooldown(ctx, 'gamble', 30 * 1000)) return;
-
-    if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
-
-    if (Math.random() < 0.5) {
-      economy.add(ctx.userJid, amount * 2);
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `🎉 You won ${economy.formatAmount(amount)}!\n💰 Wallet: ${economy.formatAmount(economy.get(ctx.userJid).wallet)}`
-      );
-    }
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `💸 You lost ${economy.formatAmount(amount)}.\n💰 Wallet: ${economy.formatAmount(economy.get(ctx.userJid).wallet)}`
     );
   }
 };
@@ -520,50 +705,46 @@ const blackjackCommand: CommandDefinition = {
 const arenaCommand: CommandDefinition = {
   name: 'arena',
   category: 'Adventure',
-  description: 'Fight an enemy in the arena',
-  usage: 'arena',
+  description: 'Challenge another player in the arena',
+  usage: 'arena <opponent>',
   handler: async (ctx) => {
+    const target = targetFromArgs(ctx, 0);
+
+    if (!target) return missing(ctx, 'arena <opponent>');
+
+    if (groupHelpers.normalizeJid(target) === groupHelpers.normalizeJid(ctx.userJid)) {
+      return failed(ctx, 'You cannot challenge yourself.');
+    }
+
     if (cooldown(ctx, 'arena', 30 * 60 * 1000)) return;
 
-    const user = economy.get(ctx.userJid);
-    const enemy = pick(accessibleEnemies(user));
-    const fight = simulateFight(ctx.userJid, user, enemy);
-    economy.update(ctx.userJid, { health: fight.health });
+    const fight = resolveArenaFight(ctx.userJid, target);
+    const attackerName = userModel.getDisplayName(ctx.userJid);
+    const defenderName = userModel.getDisplayName(target);
+    const winnerJid = fight.attackerWins ? ctx.userJid : target;
+    const loserJid = fight.attackerWins ? target : ctx.userJid;
+    const winnerName = fight.attackerWins ? attackerName : defenderName;
+    const loserName = fight.attackerWins ? defenderName : attackerName;
+    const winnerStats = fight.attackerWins ? fight.attackerStats : fight.defenderStats;
+    const loserStats = fight.attackerWins ? fight.defenderStats : fight.attackerStats;
+    const rounds = fight.attackerWins ? fight.attackerRounds : fight.defenderRounds;
+    const reward = 120 + Math.max(1, Math.floor(loserStats.level)) * 10 + randomInt(0, 40);
+    const points = 10 + Math.max(1, Math.floor(loserStats.level)) * 2;
 
-    const header = [
-      `⚔️ *Arena — ${enemy.name}*`,
-      `*Attack:* ${fight.stats.attack} | *Defense:* ${fight.stats.defense}`,
-      `*Your HP:* ${fight.health}/${fight.maxHealth}`
-    ];
-
-    if (fight.potionsUsed) {
-      header.push(`🧪 Health Potion ×${fight.potionsUsed} (+${fight.healed} HP)`);
-    }
-
-    if (fight.win) {
-      const reward = enemy.reward + randomInt(0, 40);
-      economy.add(ctx.userJid, reward);
-      userModel.addPoints(ctx.userJid, enemy.xp);
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        [
-          ...header,
-          `✓ You defeated ${enemy.name} in ${fight.rounds} round(s)!`,
-          `*Reward:* ${economy.formatAmount(reward)}`,
-          `*Points:* ${enemy.xp}`
-        ].join('\n')
-      );
-    }
+    economy.add(winnerJid, reward);
+    userModel.addPoints(winnerJid, points);
+    progressChallenge(winnerJid, 'arena_win');
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
       [
-        ...header,
-        `✗ ${enemy.name} defeated you. You recovered to ${fight.health}/${fight.maxHealth} HP.`
+        `⚔️ *Arena — ${attackerName} vs ${defenderName}*`,
+        `*${attackerName}:* Attack ${fight.attackerStats.attack} | Defense ${fight.attackerStats.defense} | HP ${fight.attackerHealth}/${fight.attackerStats.maxHealth} | Lv. ${fight.attackerStats.level}`,
+        `*${defenderName}:* Attack ${fight.defenderStats.attack} | Defense ${fight.defenderStats.defense} | HP ${fight.defenderHealth}/${fight.defenderStats.maxHealth} | Lv. ${fight.defenderStats.level}`,
+        `✓ *${winnerName}* defeated *${loserName}* in ${rounds} round(s)!`,
+        `*Reward:* ${economy.formatAmount(reward)} | *Points:* ${points}`
       ].join('\n')
     );
   }
@@ -572,53 +753,39 @@ const arenaCommand: CommandDefinition = {
 const dungeonCommand: CommandDefinition = {
   name: 'dungeon',
   category: 'Adventure',
-  description: 'Explore a dungeon for rewards',
+  description: 'Explore a dungeon floor by floor',
   usage: 'dungeon',
   handler: async (ctx) => {
-    if (cooldown(ctx, 'dungeon', 2 * 60 * 60 * 1000)) return;
+    const remaining = economy.cooldownRemaining(ctx.userJid, 'dungeon');
 
-    const user = economy.get(ctx.userJid);
-    const dungeon = pick(DUNGEONS);
-    const enemy = pick(accessibleEnemies(user));
-    const fight = simulateFight(ctx.userJid, user, enemy);
-    economy.update(ctx.userJid, { health: fight.health });
-
-    const header = [
-      `🏰 *Dungeon — ${dungeon.name}*`,
-      `Enemy: ${enemy.name}`,
-      `*Attack:* ${fight.stats.attack} | *Defense:* ${fight.stats.defense}`,
-      `*Your HP:* ${fight.health}/${fight.maxHealth}`
-    ];
-
-    if (fight.potionsUsed) {
-      header.push(`🧪 Health Potion ×${fight.potionsUsed} (+${fight.healed} HP)`);
-    }
-
-    if (fight.win) {
-      const reward = dungeon.reward + randomInt(0, 80);
-      economy.add(ctx.userJid, reward);
-      userModel.addPoints(ctx.userJid, dungeon.xp);
+    if (remaining > 0) {
       return replies.reply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        [
-          ...header,
-          `✓ You cleared ${dungeon.name} in ${fight.rounds} round(s)!`,
-          `*Reward:* ${economy.formatAmount(reward)}`,
-          `*Points:* ${dungeon.xp}`
-        ].join('\n')
+        `⏳ You can enter the dungeon again in ${economy.formatDuration(remaining)}.`
       );
     }
 
-    return replies.reply(
+    const user = economy.get(ctx.userJid);
+    const dungeon = pick(DUNGEONS);
+    const run = {
+      dungeon,
+      floor: 1,
+      enemy: pick(accessibleEnemies(user)),
+      cleared: 0,
+      gold: 0,
+      points: 0,
+      started: false
+    };
+
+    return sendDungeonPrompt(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      [
-        ...header,
-        `✗ You were defeated in ${dungeon.name}. You recovered to ${fight.health}/${fight.maxHealth} HP.`
-      ].join('\n')
+      ctx.userJid,
+      run,
+      `*Dungeon — ${dungeon.name}*`
     );
   }
 };
@@ -651,6 +818,7 @@ const fishCommand: CommandDefinition = {
 
     const catchItem = pick(FISH);
     economy.addItem(ctx.userJid, `fish:${catchItem.name}`);
+    progressChallenge(ctx.userJid, 'fish');
 
     return replies.reply(
       ctx.sock,
@@ -675,6 +843,7 @@ const huntCommand: CommandDefinition = {
 
     const animal = pick(ANIMALS);
     economy.addItem(ctx.userJid, `animal:${animal.name}`);
+    progressChallenge(ctx.userJid, 'hunt');
 
     return replies.reply(
       ctx.sock,
@@ -699,6 +868,7 @@ const mineCommand: CommandDefinition = {
 
     const ore = pick(ORES);
     economy.addItem(ctx.userJid, `ore:${ore.name}`);
+    progressChallenge(ctx.userJid, 'mine');
 
     return replies.reply(
       ctx.sock,
@@ -724,6 +894,7 @@ const treasureCommand: CommandDefinition = {
     const treasure = pick(TREASURES);
     economy.add(ctx.userJid, treasure.value);
     economy.addItem(ctx.userJid, `treasure:${treasure.name}`);
+    progressChallenge(ctx.userJid, 'treasure');
 
     return replies.rawReply(
       ctx.sock,
@@ -737,27 +908,18 @@ const treasureCommand: CommandDefinition = {
 const buyCommand: CommandDefinition = {
   name: 'buy',
   category: 'Adventure',
-  description: 'Buy an item or pet from the shop',
+  description: 'Buy an item from the shop',
   usage: 'buy <item> [quantity]',
   handler: async (ctx) => {
     const { query, quantity } = parseBuySell(ctx);
     if (!query) return rawMissing(ctx, 'buy <item> [quantity]');
 
     const item = findShopItem(query);
-    const pet = findPet(query);
-    const exactItem = item
-      ? item.id.toLowerCase() === query.toLowerCase() || item.name.toLowerCase() === query.toLowerCase()
-      : false;
-    const exactPet = pet
-      ? pet.id.toLowerCase() === query.toLowerCase() || pet.name.toLowerCase() === query.toLowerCase()
-      : false;
-    const buyPet = Boolean(pet && (exactPet || !item) && !exactItem);
-    const entry = buyPet ? pet : item;
 
-    if (!entry) return rawFailed(ctx, 'I could not find that item in the shop.');
+    if (!item) return rawFailed(ctx, 'I could not find that item in the shop.');
 
-    const amount = buyPet ? 1 : quantity;
-    const price = entry.price * amount;
+    const amount = quantity;
+    const price = item.price * amount;
     const user = economy.get(ctx.userJid);
 
     if (user.wallet < price) {
@@ -765,23 +927,19 @@ const buyCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `❌ You need ${economy.formatAmount(price)} but only have ${economy.formatAmount(user.wallet)}.`
+        `✗ You need ${economy.formatAmount(price)} but only have ${economy.formatAmount(user.wallet)}.`
       );
     }
 
     economy.spend(ctx.userJid, price);
-
-    if (buyPet) {
-      economy.addPet(ctx.userJid, pet.id);
-    } else {
-      economy.addItem(ctx.userJid, item.id, amount);
-    }
+    economy.addItem(ctx.userJid, item.id, amount);
+    progressChallenge(ctx.userJid, 'buy', amount);
 
     return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `✓ Bought ${buyPet ? entry.name : `${amount}x ${entry.name}`} for ${economy.formatAmount(price)}.`
+      `✓ Bought ${amount}x ${item.name} for ${economy.formatAmount(price)}.`
     );
   }
 };
@@ -811,6 +969,7 @@ const sellCommand: CommandDefinition = {
 
     const total = entry.sell * quantity;
     economy.add(ctx.userJid, total);
+    progressChallenge(ctx.userJid, 'sell', quantity);
 
     return replies.rawReply(
       ctx.sock,
@@ -832,14 +991,14 @@ const shopCommand: CommandDefinition = {
     for (const category of SHOP_CATEGORIES) {
       const items = SHOP.filter((item) => item.category === category);
       if (!items.length) continue;
-      sections.push(`*${category}*\n${items.map((item) => `• ${item.name} — ${economy.formatAmount(item.price)}\n  ${item.description}`).join('\n')}`);
+      sections.push(`*${category}*\n${items.map((item) => `• ${item.name} (${economy.formatAmount(item.price)})\n  ${item.description}`).join('\n')}`);
     }
 
     return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `*Shop*\n\n${sections.join('\n\n')}\n\nBuy with ${config.prefix}buy <item>.`
+      `${sections.join('\n\n')}\n\nBuy with ${config.prefix}buy <item>.`
     );
   }
 };
@@ -847,7 +1006,7 @@ const shopCommand: CommandDefinition = {
 const inventoryCommand: CommandDefinition = {
   name: 'inventory',
   category: 'Adventure',
-  description: 'Show your inventory and pets',
+  description: 'Show your inventory',
   usage: 'inventory',
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
@@ -859,20 +1018,12 @@ const inventoryCommand: CommandDefinition = {
         const price = entry && typeof entry.sell === 'number' ? ` (${economy.formatAmount(entry.sell)})` : '';
         return `• ${entry?.name || id} ×${count}${price}`;
       });
-    const pets = Object.entries(user.pets)
-      .map(([id, pet]: [string, any]) => {
-        const entry = PETS.find((item) => item.id === id);
-        return `• ${entry?.name || id} (Lv. ${pet.level})`;
-      });
 
     return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      [
-        `*Inventory*\n\n${items.length ? items.join('\n') : 'No items.'}`,
-        `*Pets*\n\n${pets.length ? pets.join('\n') : 'No pets.'}`
-      ].join('\n\n')
+      `*Inventory*\n\n${items.length ? items.join('\n') : 'No items.'}`
     );
   }
 };
@@ -908,98 +1059,13 @@ const useCommand: CommandDefinition = {
     const healed = Math.min(Number(item.heal) || 40, max - user.health);
     const newHealth = user.health + healed;
     economy.update(ctx.userJid, { health: newHealth });
+    if (item.id === 'health_potion') progressChallenge(ctx.userJid, 'use_potion');
 
     return replies.reply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
       `✓ Used ${item.name}. Health: ${newHealth}/${max}`
-    );
-  }
-};
-
-const petstoreCommand: CommandDefinition = {
-  name: 'petstore',
-  category: 'Adventure',
-  description: 'Show pets for sale',
-  usage: 'petstore',
-  handler: async (ctx) => {
-    const lines = PETS.map((pet) => `• ${pet.name} — ${economy.formatAmount(pet.price)}`);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `*Pet store*\n${lines.join('\n')}\n\nBuy with ${config.prefix}buy <pet>.`
-    );
-  }
-};
-
-const petfeedCommand: CommandDefinition = {
-  name: 'petfeed',
-  category: 'Adventure',
-  description: 'Feed and level up a pet',
-  usage: 'petfeed <pet>',
-  handler: async (ctx) => {
-    if (!ctx.args.length) return missing(ctx, 'petfeed <pet>');
-
-    const user = economy.get(ctx.userJid);
-    const id = findOwnedPet(user, ctx.args.join(' '));
-
-    if (!id) return failed(ctx, 'You do not own that pet.');
-
-    const cost = 25;
-
-    if (user.wallet < cost) {
-      return replies.reply(
-        ctx.sock,
-        ctx.msg,
-        ctx.sender,
-        `❌ Feeding costs ${economy.formatAmount(cost)}.`
-      );
-    }
-
-    economy.spend(ctx.userJid, cost);
-    user.pets[id].level += 1;
-    user.pets[id].lastFed = Date.now();
-    economy.update(ctx.userJid, { pets: user.pets });
-
-    const pet = PETS.find((entry) => entry.id === id);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `🍖 Fed ${pet?.name || id}. It is now level ${user.pets[id].level}.`
-    );
-  }
-};
-
-const petsellCommand: CommandDefinition = {
-  name: 'petsell',
-  category: 'Adventure',
-  description: 'Sell a pet',
-  usage: 'petsell <pet>',
-  handler: async (ctx) => {
-    if (!ctx.args.length) return missing(ctx, 'petsell <pet>');
-
-    const user = economy.get(ctx.userJid);
-    const id = findOwnedPet(user, ctx.args.join(' '));
-
-    if (!id) return failed(ctx, 'You do not own that pet.');
-
-    const pet = PETS.find((entry) => entry.id === id);
-    const owned = user.pets[id];
-    const value = Math.floor((pet?.sell || 0) * (1 + (owned.level - 1) * 0.1));
-
-    economy.removePet(ctx.userJid, id);
-    economy.add(ctx.userJid, value);
-
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✅ Sold ${pet?.name || id} for ${economy.formatAmount(value)}.`
     );
   }
 };
@@ -1096,22 +1162,17 @@ const tiersCommand: CommandDefinition = {
 
 module.exports = [
   balanceCommand,
-  begCommand,
   blackjackCommand,
   buyCommand,
   dailyCommand,
   dailychallengeCommand,
   dungeonCommand,
   fishCommand,
-  gambleCommand,
   giftCommand,
   huntCommand,
   inventoryCommand,
   levelupCommand,
   mineCommand,
-  petfeedCommand,
-  petsellCommand,
-  petstoreCommand,
   tiersCommand,
   rouletteCommand,
   sellCommand,

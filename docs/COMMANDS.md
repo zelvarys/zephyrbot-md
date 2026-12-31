@@ -122,7 +122,6 @@ audio for a track link.
 - [x] arena
 - [x] balance
 - [x] username
-- [x] beg
 - [x] blackjack
 - [x] buy
 - [x] daily
@@ -130,16 +129,12 @@ audio for a track link.
 - [x] use
 - [x] dungeon
 - [x] fish
-- [x] gamble
 - [x] gift
 - [x] hunt
 - [x] inventory
 - [x] leaderboard
 - [x] levelup
 - [x] mine
-- [x] petfeed
-- [x] petsell
-- [x] petstore
 - [x] profile
 - [x] tiers
 - [x] roulette
@@ -159,9 +154,10 @@ available tiers and marks the current tier.
 Adventure items have real uses: fishing needs a Fishing Rod with Fishing Bait or
 a Fishing Net, mining needs a Pickaxe, hunting needs a Hunting Bow, and treasure
 searching needs a Shovel. Weapons and armor are automatically equipped for
-arena and dungeon fights, Health Potions can be used with `/use health potion`
-or automatically during fights, and pets add a small combat bonus based on
-their level.
+arena and dungeon fights, and Health Potions can be used with `/use health potion`
+or automatically during fights. `/arena <opponent>` challenges another player;
+`/dungeon` runs an interactive multi-floor dungeon; and `/dailychallenge` gives
+a task to complete before claiming its reward.
 
 ## Fun
 
