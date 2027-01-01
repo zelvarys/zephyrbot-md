@@ -118,68 +118,8 @@
       "rarity": "common"
     },
     {
-      "name": "Mackerel",
-      "value": 20,
-      "rarity": "common"
-    },
-    {
-      "name": "Anchovy",
-      "value": 12,
-      "rarity": "common"
-    },
-    {
-      "name": "Carp",
-      "value": 22,
-      "rarity": "common"
-    },
-    {
       "name": "Catfish",
       "value": 30,
-      "rarity": "common"
-    },
-    {
-      "name": "Perch",
-      "value": 18,
-      "rarity": "common"
-    },
-    {
-      "name": "Bass",
-      "value": 28,
-      "rarity": "common"
-    },
-    {
-      "name": "Cod",
-      "value": 26,
-      "rarity": "common"
-    },
-    {
-      "name": "Herring",
-      "value": 17,
-      "rarity": "common"
-    },
-    {
-      "name": "Mullet",
-      "value": 19,
-      "rarity": "common"
-    },
-    {
-      "name": "Smelt",
-      "value": 14,
-      "rarity": "common"
-    },
-    {
-      "name": "Minnow",
-      "value": 10,
-      "rarity": "common"
-    },
-    {
-      "name": "Flounder",
-      "value": 32,
-      "rarity": "common"
-    },
-    {
-      "name": "Scad",
-      "value": 16,
       "rarity": "common"
     },
     {
@@ -193,68 +133,8 @@
       "rarity": "uncommon"
     },
     {
-      "name": "Rainbow Trout",
-      "value": 50,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Snapper",
-      "value": 60,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Grouper",
-      "value": 75,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Halibut",
-      "value": 80,
-      "rarity": "uncommon"
-    },
-    {
       "name": "Swordfish",
       "value": 90,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Pike",
-      "value": 52,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Eel",
-      "value": 48,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Pufferfish",
-      "value": 70,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Lobster",
-      "value": 85,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Crab",
-      "value": 58,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Shrimp",
-      "value": 45,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Squid",
-      "value": 62,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Octopus",
-      "value": 78,
       "rarity": "uncommon"
     },
     {
@@ -263,109 +143,14 @@
       "rarity": "rare"
     },
     {
-      "name": "Marlin",
-      "value": 160,
-      "rarity": "rare"
-    },
-    {
-      "name": "Sturgeon",
-      "value": 180,
-      "rarity": "rare"
-    },
-    {
-      "name": "Anglerfish",
-      "value": 150,
-      "rarity": "rare"
-    },
-    {
-      "name": "Lionfish",
-      "value": 130,
-      "rarity": "rare"
-    },
-    {
-      "name": "Moray Eel",
-      "value": 145,
+      "name": "Manta Ray",
+      "value": 170,
       "rarity": "rare"
     },
     {
       "name": "Bluefin Tuna",
       "value": 200,
       "rarity": "rare"
-    },
-    {
-      "name": "King Crab",
-      "value": 190,
-      "rarity": "rare"
-    },
-    {
-      "name": "Giant Squid",
-      "value": 210,
-      "rarity": "rare"
-    },
-    {
-      "name": "Manta Ray",
-      "value": 170,
-      "rarity": "rare"
-    },
-    {
-      "name": "Barracuda",
-      "value": 155,
-      "rarity": "rare"
-    },
-    {
-      "name": "Jellyfish",
-      "value": 125,
-      "rarity": "rare"
-    },
-    {
-      "name": "Seahorse",
-      "value": 220,
-      "rarity": "rare"
-    },
-    {
-      "name": "Clownfish",
-      "value": 120,
-      "rarity": "rare"
-    },
-    {
-      "name": "Moonfish",
-      "value": 165,
-      "rarity": "rare"
-    },
-    {
-      "name": "Golden Trout",
-      "value": 300,
-      "rarity": "epic"
-    },
-    {
-      "name": "Ghost Carp",
-      "value": 320,
-      "rarity": "epic"
-    },
-    {
-      "name": "Crystal Bass",
-      "value": 350,
-      "rarity": "epic"
-    },
-    {
-      "name": "Moonlight Salmon",
-      "value": 380,
-      "rarity": "epic"
-    },
-    {
-      "name": "Storm Marlin",
-      "value": 420,
-      "rarity": "epic"
-    },
-    {
-      "name": "Ember Eel",
-      "value": 360,
-      "rarity": "epic"
-    },
-    {
-      "name": "Frostfish",
-      "value": 340,
-      "rarity": "epic"
     },
     {
       "name": "Dragonfish",
@@ -378,63 +163,13 @@
       "rarity": "epic"
     },
     {
-      "name": "Abyssal Cod",
-      "value": 400,
-      "rarity": "epic"
-    },
-    {
-      "name": "Prism Koi",
-      "value": 370,
-      "rarity": "epic"
-    },
-    {
-      "name": "Thunder Sturgeon",
-      "value": 440,
-      "rarity": "epic"
-    },
-    {
-      "name": "Obsidian Shark",
-      "value": 460,
-      "rarity": "epic"
-    },
-    {
-      "name": "Aurora Trout",
-      "value": 390,
-      "rarity": "epic"
-    },
-    {
       "name": "Voidfin",
       "value": 500,
       "rarity": "epic"
     },
     {
-      "name": "Leviathan Fry",
-      "value": 800,
-      "rarity": "legendary"
-    },
-    {
       "name": "Kraken Spawn",
       "value": 950,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Phoenix Fish",
-      "value": 1100,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Star Whale",
-      "value": 1250,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Timefish",
-      "value": 1400,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Rainbow Serpent",
-      "value": 1500,
       "rarity": "legendary"
     },
     {
@@ -465,123 +200,8 @@
       "rarity": "common"
     },
     {
-      "name": "Fox",
-      "value": 55,
-      "rarity": "common"
-    },
-    {
-      "name": "Badger",
-      "value": 40,
-      "rarity": "common"
-    },
-    {
-      "name": "Raccoon",
-      "value": 35,
-      "rarity": "common"
-    },
-    {
-      "name": "Squirrel",
-      "value": 15,
-      "rarity": "common"
-    },
-    {
-      "name": "Hare",
-      "value": 30,
-      "rarity": "common"
-    },
-    {
-      "name": "Goat",
-      "value": 60,
-      "rarity": "common"
-    },
-    {
-      "name": "Sheep",
-      "value": 65,
-      "rarity": "common"
-    },
-    {
-      "name": "Turkey",
-      "value": 25,
-      "rarity": "common"
-    },
-    {
-      "name": "Duck",
-      "value": 22,
-      "rarity": "common"
-    },
-    {
-      "name": "Pheasant",
-      "value": 38,
-      "rarity": "common"
-    },
-    {
-      "name": "Groundhog",
-      "value": 18,
-      "rarity": "common"
-    },
-    {
-      "name": "Opossum",
-      "value": 28,
-      "rarity": "common"
-    },
-    {
       "name": "Wolf",
       "value": 90,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Coyote",
-      "value": 80,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Jackal",
-      "value": 85,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Lynx",
-      "value": 110,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Bobcat",
-      "value": 105,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Beaver",
-      "value": 70,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Otter",
-      "value": 95,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Porcupine",
-      "value": 75,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Armadillo",
-      "value": 88,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Meerkat",
-      "value": 68,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Wombat",
-      "value": 72,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Wallaby",
-      "value": 78,
       "rarity": "uncommon"
     },
     {
@@ -590,63 +210,18 @@
       "rarity": "uncommon"
     },
     {
+      "name": "Lynx",
+      "value": 110,
+      "rarity": "uncommon"
+    },
+    {
       "name": "Bear",
       "value": 160,
       "rarity": "rare"
     },
     {
-      "name": "Moose",
-      "value": 190,
-      "rarity": "rare"
-    },
-    {
-      "name": "Elk",
-      "value": 175,
-      "rarity": "rare"
-    },
-    {
       "name": "Bison",
       "value": 200,
-      "rarity": "rare"
-    },
-    {
-      "name": "Cougar",
-      "value": 180,
-      "rarity": "rare"
-    },
-    {
-      "name": "Cheetah",
-      "value": 220,
-      "rarity": "rare"
-    },
-    {
-      "name": "Leopard",
-      "value": 240,
-      "rarity": "rare"
-    },
-    {
-      "name": "Jaguar",
-      "value": 260,
-      "rarity": "rare"
-    },
-    {
-      "name": "Hyena",
-      "value": 150,
-      "rarity": "rare"
-    },
-    {
-      "name": "Seal",
-      "value": 140,
-      "rarity": "rare"
-    },
-    {
-      "name": "Walrus",
-      "value": 210,
-      "rarity": "rare"
-    },
-    {
-      "name": "Alligator",
-      "value": 230,
       "rarity": "rare"
     },
     {
@@ -665,59 +240,9 @@
       "rarity": "epic"
     },
     {
-      "name": "Panther",
-      "value": 330,
-      "rarity": "epic"
-    },
-    {
-      "name": "Elephant",
-      "value": 450,
-      "rarity": "epic"
-    },
-    {
-      "name": "Rhino",
-      "value": 420,
-      "rarity": "epic"
-    },
-    {
-      "name": "Hippo",
-      "value": 400,
-      "rarity": "epic"
-    },
-    {
-      "name": "Giraffe",
-      "value": 390,
-      "rarity": "epic"
-    },
-    {
-      "name": "Zebra",
-      "value": 360,
-      "rarity": "epic"
-    },
-    {
-      "name": "Gorilla",
-      "value": 430,
-      "rarity": "epic"
-    },
-    {
-      "name": "Orangutan",
-      "value": 410,
-      "rarity": "epic"
-    },
-    {
       "name": "Polar Bear",
       "value": 460,
       "rarity": "epic"
-    },
-    {
-      "name": "Snow Leopard",
-      "value": 440,
-      "rarity": "epic"
-    },
-    {
-      "name": "Golden Eagle",
-      "value": 700,
-      "rarity": "legendary"
     },
     {
       "name": "White Tiger",
@@ -733,37 +258,12 @@
       "name": "Celestial Elephant",
       "value": 1000,
       "rarity": "legendary"
-    },
-    {
-      "name": "Ancient Tortoise",
-      "value": 1200,
-      "rarity": "legendary"
     }
   ],
   "ores": [
     {
-      "name": "Stone",
-      "value": 8,
-      "rarity": "common"
-    },
-    {
-      "name": "Clay",
-      "value": 10,
-      "rarity": "common"
-    },
-    {
-      "name": "Salt",
-      "value": 12,
-      "rarity": "common"
-    },
-    {
       "name": "Coal",
       "value": 15,
-      "rarity": "common"
-    },
-    {
-      "name": "Tin Ore",
-      "value": 22,
       "rarity": "common"
     },
     {
@@ -772,23 +272,8 @@
       "rarity": "common"
     },
     {
-      "name": "Lead Ore",
-      "value": 28,
-      "rarity": "common"
-    },
-    {
-      "name": "Zinc Ore",
-      "value": 30,
-      "rarity": "common"
-    },
-    {
       "name": "Iron Ore",
       "value": 35,
-      "rarity": "common"
-    },
-    {
-      "name": "Nickel Ore",
-      "value": 40,
       "rarity": "common"
     },
     {
@@ -797,38 +282,8 @@
       "rarity": "uncommon"
     },
     {
-      "name": "Garnet",
-      "value": 60,
-      "rarity": "uncommon"
-    },
-    {
       "name": "Silver Ore",
       "value": 65,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Onyx",
-      "value": 68,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Obsidian",
-      "value": 70,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Amethyst",
-      "value": 75,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Topaz",
-      "value": 80,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Jade",
-      "value": 85,
       "rarity": "uncommon"
     },
     {
@@ -837,38 +292,8 @@
       "rarity": "uncommon"
     },
     {
-      "name": "Cobalt Ore",
-      "value": 140,
-      "rarity": "rare"
-    },
-    {
       "name": "Platinum Ore",
       "value": 150,
-      "rarity": "rare"
-    },
-    {
-      "name": "Tungsten Ore",
-      "value": 160,
-      "rarity": "rare"
-    },
-    {
-      "name": "Moonstone",
-      "value": 170,
-      "rarity": "rare"
-    },
-    {
-      "name": "Sunstone",
-      "value": 175,
-      "rarity": "rare"
-    },
-    {
-      "name": "Titanium Ore",
-      "value": 180,
-      "rarity": "rare"
-    },
-    {
-      "name": "Opal",
-      "value": 190,
       "rarity": "rare"
     },
     {
@@ -877,53 +302,13 @@
       "rarity": "rare"
     },
     {
-      "name": "Sapphire",
-      "value": 210,
-      "rarity": "rare"
-    },
-    {
-      "name": "Uranium Ore",
-      "value": 220,
-      "rarity": "rare"
-    },
-    {
       "name": "Emerald",
       "value": 230,
       "rarity": "rare"
     },
     {
-      "name": "Bloodstone",
-      "value": 320,
-      "rarity": "epic"
-    },
-    {
-      "name": "Crystal Shard",
-      "value": 330,
-      "rarity": "epic"
-    },
-    {
-      "name": "Mithril Ore",
-      "value": 350,
-      "rarity": "epic"
-    },
-    {
       "name": "Diamond",
       "value": 380,
-      "rarity": "epic"
-    },
-    {
-      "name": "Adamantite Ore",
-      "value": 400,
-      "rarity": "epic"
-    },
-    {
-      "name": "Starstone",
-      "value": 450,
-      "rarity": "epic"
-    },
-    {
-      "name": "Voidstone",
-      "value": 500,
       "rarity": "epic"
     },
     {
@@ -939,11 +324,6 @@
     {
       "name": "Celestial Ore",
       "value": 900,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Eternal Crystal",
-      "value": 1000,
       "rarity": "legendary"
     },
     {
@@ -1353,28 +733,8 @@
   ],
   "treasures": [
     {
-      "name": "Glass Bead",
-      "value": 15,
-      "rarity": "common"
-    },
-    {
-      "name": "Rusty Key",
-      "value": 18,
-      "rarity": "common"
-    },
-    {
-      "name": "Clay Tablet",
-      "value": 20,
-      "rarity": "common"
-    },
-    {
-      "name": "Leather Pouch",
-      "value": 22,
-      "rarity": "common"
-    },
-    {
-      "name": "Copper Bracelet",
-      "value": 25,
+      "name": "Old Coin",
+      "value": 30,
       "rarity": "common"
     },
     {
@@ -1383,63 +743,13 @@
       "rarity": "common"
     },
     {
-      "name": "Old Coin",
-      "value": 30,
-      "rarity": "common"
-    },
-    {
-      "name": "Pearl Button",
-      "value": 32,
-      "rarity": "common"
-    },
-    {
-      "name": "Bronze Buckle",
-      "value": 35,
-      "rarity": "common"
-    },
-    {
-      "name": "Iron Brooch",
-      "value": 38,
-      "rarity": "common"
-    },
-    {
-      "name": "Ivory Comb",
-      "value": 40,
-      "rarity": "common"
-    },
-    {
       "name": "Brass Bell",
       "value": 45,
       "rarity": "common"
     },
     {
-      "name": "Silver Ring",
-      "value": 80,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Obsidian Goblet",
-      "value": 90,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Pearl Earring",
-      "value": 95,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Music Box",
-      "value": 100,
-      "rarity": "uncommon"
-    },
-    {
       "name": "Ancient Scroll",
       "value": 110,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Spyglass",
-      "value": 115,
       "rarity": "uncommon"
     },
     {
@@ -1448,73 +758,13 @@
       "rarity": "uncommon"
     },
     {
-      "name": "Bronze Crown",
-      "value": 125,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Royal Seal",
-      "value": 130,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Gold Locket",
-      "value": 135,
-      "rarity": "uncommon"
-    },
-    {
-      "name": "Jeweled Egg",
-      "value": 140,
-      "rarity": "uncommon"
-    },
-    {
       "name": "Treasure Map",
       "value": 150,
       "rarity": "uncommon"
     },
     {
-      "name": "Silver Dagger",
-      "value": 190,
-      "rarity": "rare"
-    },
-    {
-      "name": "Kraken Ink",
-      "value": 200,
-      "rarity": "rare"
-    },
-    {
-      "name": "Mermaid's Tear",
-      "value": 210,
-      "rarity": "rare"
-    },
-    {
-      "name": "Ruby Pendant",
-      "value": 220,
-      "rarity": "rare"
-    },
-    {
-      "name": "Sapphire Brooch",
-      "value": 240,
-      "rarity": "rare"
-    },
-    {
-      "name": "Griffin Claw",
-      "value": 250,
-      "rarity": "rare"
-    },
-    {
-      "name": "Pirate's Cutlass",
-      "value": 260,
-      "rarity": "rare"
-    },
-    {
       "name": "Golden Chalice",
       "value": 280,
-      "rarity": "rare"
-    },
-    {
-      "name": "Emerald Crown",
-      "value": 300,
       "rarity": "rare"
     },
     {
@@ -1523,29 +773,9 @@
       "rarity": "rare"
     },
     {
-      "name": "Unicorn Horn",
-      "value": 330,
-      "rarity": "rare"
-    },
-    {
       "name": "Dragon Scale",
       "value": 340,
       "rarity": "rare"
-    },
-    {
-      "name": "Ghost Lantern",
-      "value": 420,
-      "rarity": "epic"
-    },
-    {
-      "name": "Star Fragment",
-      "value": 450,
-      "rarity": "epic"
-    },
-    {
-      "name": "Moonstone Orb",
-      "value": 480,
-      "rarity": "epic"
     },
     {
       "name": "Phoenix Feather",
@@ -1553,38 +783,8 @@
       "rarity": "epic"
     },
     {
-      "name": "Sunstone Amulet",
-      "value": 520,
-      "rarity": "epic"
-    },
-    {
-      "name": "Frozen Heart",
-      "value": 550,
-      "rarity": "epic"
-    },
-    {
-      "name": "Ember Stone",
-      "value": 580,
-      "rarity": "epic"
-    },
-    {
       "name": "Void Crystal",
       "value": 600,
-      "rarity": "epic"
-    },
-    {
-      "name": "Storm Bottle",
-      "value": 620,
-      "rarity": "epic"
-    },
-    {
-      "name": "Time Glass",
-      "value": 650,
-      "rarity": "epic"
-    },
-    {
-      "name": "Rainbow Prism",
-      "value": 680,
       "rarity": "epic"
     },
     {
@@ -1598,43 +798,8 @@
       "rarity": "legendary"
     },
     {
-      "name": "Abyssal Pearl",
-      "value": 1000,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Runed Ring",
-      "value": 1100,
-      "rarity": "legendary"
-    },
-    {
-      "name": "King's Goblet",
-      "value": 1200,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Sacred Idol",
-      "value": 1400,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Relic Fragment",
-      "value": 1500,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Worldseed",
-      "value": 1800,
-      "rarity": "legendary"
-    },
-    {
       "name": "Eternal Lotus",
       "value": 2000,
-      "rarity": "legendary"
-    },
-    {
-      "name": "Heart of the Sea",
-      "value": 2200,
       "rarity": "legendary"
     },
     {
