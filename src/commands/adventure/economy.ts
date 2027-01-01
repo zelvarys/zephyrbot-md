@@ -3,6 +3,7 @@ import type { CommandContext, CommandDefinition } from '../../types/command';
 const config = require('../../config');
 const replies = require('../../utils/replyHelpers');
 const confirmations = require('../../utils/confirmations');
+const adventureReplyState = require('../../utils/adventureReplyState');
 const groupHelpers = require('../../utils/groupHelpers');
 const economy = require('../../models/economyModel');
 const userModel = require('../../models/userModel');
@@ -1061,19 +1062,37 @@ const shopCommand: CommandDefinition = {
   usage: 'shop',
   handler: async (ctx) => {
     const sections: string[] = [];
+    const orderedItems: any[] = [];
+    let number = 0;
 
     for (const category of SHOP_CATEGORIES) {
       const items = SHOP.filter((item) => item.category === category);
       if (!items.length) continue;
-      sections.push(`*${category}*\n${items.map((item) => `• ${item.name} (${economy.formatAmount(item.price)})\n  ${item.description}`).join('\n')}`);
+
+      const lines = items.map((item) => {
+        number += 1;
+        orderedItems.push(item);
+        return `${number}. ${item.name} (${economy.formatAmount(item.price)})\n  ${item.description}`;
+      });
+      sections.push(`*${category}*\n${lines.join('\n')}`);
     }
 
-    return replies.rawReply(
+    const sent = await replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `${sections.join('\n\n')}\n\nBuy with ${config.prefix}buy <item>.`
+      `${sections.join('\n\n')}\n\n> Buy with ${config.prefix}buy <item> or reply to this message with the item number.`
     );
+
+    if (sent?.key?.id) {
+      adventureReplyState.registerShopMessage(
+        sent.key.id,
+        ctx.sender,
+        orderedItems.map((item) => item.id)
+      );
+    }
+
+    return sent;
   }
 };
 
@@ -1085,20 +1104,39 @@ const inventoryCommand: CommandDefinition = {
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
     const map = catalog();
-    const items = Object.entries(user.inventory)
-      .filter(([, count]) => Number(count) > 0)
-      .map(([id, count]) => {
-        const entry = map.get(id);
-        const price = entry && typeof entry.sell === 'number' ? ` (${economy.formatAmount(entry.sell)})` : '';
-        return `• ${entry?.name || id} ×${count}${price}`;
-      });
+    const entries = Object.entries(user.inventory)
+      .filter(([, count]) => Number(count) > 0);
+    const orderedIds: string[] = [];
+    const items = entries.map(([id, count], index) => {
+      orderedIds.push(id);
+      const entry = map.get(id);
+      const price = entry && typeof entry.sell === 'number' ? ` (${economy.formatAmount(entry.sell)})` : '';
+      return `${index + 1}. ${entry?.name || id} ×${count}${price}`;
+    });
 
-    return replies.rawReply(
+    const sent = await replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `*Inventory*\n\n${items.length ? items.join('\n') : 'No items.'}`
+      `${[
+        '*Inventory*',
+        '',
+        items.length ? items.join('\n') : 'No items.',
+        '',
+        `> Sell with ${config.prefix}sell <item> or reply to this message with the item number.`
+      ].join('\n')}`
     );
+
+    if (sent?.key?.id && orderedIds.length) {
+      adventureReplyState.registerInventoryMessage(
+        sent.key.id,
+        ctx.sender,
+        ctx.userJid,
+        orderedIds
+      );
+    }
+
+    return sent;
   }
 };
 

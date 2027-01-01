@@ -3,6 +3,7 @@ const config = require('../config');
 const commandRouter = require('./commandRouter');
 const gameRouter = require('./gameRouter');
 const lobbyRouter = require('./lobbyRouter');
+const adventureRouter = require('./adventureRouter');
 const chatbotRouter = require('./chatbotRouter');
 const mentions = require('../utils/mentionHelpers');
 const state = require('../utils/stateHelpers');
@@ -84,6 +85,10 @@ async function routeMessage(sock, bot, msg, stats) {
 
   const interactive = getInteractiveResponse(msg);
   if (interactive && await confirmations.handleResponse(sock, msg, sender, userJid, interactive)) {
+    return;
+  }
+
+  if (await adventureRouter.routeAdventureReply(sock, msg, text, sender, userJid)) {
     return;
   }
 
