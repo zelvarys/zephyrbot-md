@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="{{HEIGHT}}" viewBox="0 0 1080 {{HEIGHT}}" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#040B0C"/>
+      <stop offset="0.55" stop-color="#071417"/>
+      <stop offset="1" stop-color="#0A1B20"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#34D399" stop-opacity="0.23"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E2328" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#071114" stop-opacity="0.97"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1080" height="{{HEIGHT}}" fill="url(#bg)"/>
+  <circle cx="140" cy="110" r="430" fill="url(#glowA)"/>
+  <circle cx="980" cy="{{HEIGHT}}" r="470" fill="url(#glowB)"/>
+  <path d="M -40 {{HEIGHT}} L 1120 620" stroke="#34D399" stroke-opacity="0.045" stroke-width="2"/>
+  <rect width="1080" height="{{HEIGHT}}" fill="url(#grid)"/>
+
+  <rect x="24" y="24" width="1032" height="{{PANEL_HEIGHT}}" rx="52" fill="url(#panel)" stroke="url(#accent)" stroke-opacity="0.42" stroke-width="2"/>
+  <rect x="42" y="42" width="996" height="{{INNER_HEIGHT}}" rx="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.06"/>
+  <path d="M 58 112 V 70 Q 58 58 70 58 H 112" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <g transform="translate(0 {{HEIGHT}})">
+    <path d="M 1022 -112 V -70 Q 1022 -58 1010 -58 H 968" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  </g>
+
+  <rect x="78" y="76" width="56" height="56" rx="16" fill="url(#accent)"/>
+  <g transform="translate(106 104)" fill="none" stroke="#041C1B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-13" y="-8" width="26" height="22" rx="6"/>
+    <path d="M -7 -8 V -12 A 7 7 0 0 1 7 -12 V -8"/>
+    <path d="M -13 3 H 13"/>
+    <path d="M -4 3 V 14"/>
+  </g>
+  <text x="154" y="102" font-size="30" font-weight="700" letter-spacing="6" fill="#F8FAFF">INVENTORY</text>
+  <text x="154" y="133" font-size="14" font-weight="700" letter-spacing="2" fill="#8AAFAC">{{OWNER}}  &#8226;  {{ITEM_SUMMARY}}</text>
+
+  <rect x="694" y="68" width="308" height="70" rx="24" fill="#34D399" fill-opacity="0.09" stroke="#34D399" stroke-opacity="0.5" stroke-width="2"/>
+  <circle cx="726" cy="103" r="16" fill="#34D399" fill-opacity="0.18"/>
+  <circle cx="726" cy="103" r="8" fill="none" stroke="#34D399" stroke-width="2"/>
+  <text x="752" y="96" font-size="12" font-weight="700" letter-spacing="3" fill="#8AAFAC">TOTAL VALUE</text>
+  <text x="752" y="124" font-size="23" font-weight="700" fill="#34D399">{{TOTAL_VALUE}}</text>
+
+  <path d="M 78 174 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <path d="M 78 174 H 194" stroke="url(#accent)" stroke-width="2"/>
+
+  {{BODY}}
+
+  <g transform="translate(0 {{FOOTER_Y}})">
+    <path d="M 78 0 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
+    <path d="M 78 0 H 194" stroke="url(#accent)" stroke-width="2"/>
+    <text x="540" y="48" text-anchor="middle" font-size="21" font-weight="700" fill="#F8FAFF">{{HINT_TITLE}}</text>
+    <text x="540" y="80" text-anchor="middle" font-size="15" font-weight="600" letter-spacing="1" fill="#8AAFAC">{{HINT_SUBTITLE}}</text>
+    <path d="M 456 106 H 624" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>
