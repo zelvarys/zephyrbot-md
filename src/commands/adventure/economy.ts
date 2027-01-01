@@ -8,6 +8,7 @@ const groupHelpers = require('../../utils/groupHelpers');
 const economy = require('../../models/economyModel');
 const userModel = require('../../models/userModel');
 const { getTierName, levelFromXp } = require('../../utils/formatHelpers');
+const economyCards = require('../../services/media/economyCards');
 const content = require('../../../content/economy.json');
 
 const SHOP: any[] = content.shop || [];
@@ -1108,7 +1109,7 @@ const shopCommand: CommandDefinition = {
   description: 'Show the shop',
   usage: 'shop',
   handler: async (ctx) => {
-    const sections: string[] = [];
+    const categories: any[] = [];
     const orderedItems: any[] = [];
     let number = 0;
 
@@ -1116,20 +1117,37 @@ const shopCommand: CommandDefinition = {
       const items = SHOP.filter((item) => item.category === category);
       if (!items.length) continue;
 
-      const lines = items.map((item) => {
-        number += 1;
-        orderedItems.push(item);
-        return `${number}. ${item.name} (${economy.formatAmount(item.price)})\n  ${item.description}`;
+      categories.push({
+        name: category,
+        items: items.map((item) => {
+          number += 1;
+          orderedItems.push(item);
+          return {
+            number,
+            name: item.name,
+            description: item.description,
+            price: economy.formatAmount(item.price)
+          };
+        })
       });
-      sections.push(`*${category}*\n${lines.join('\n')}`);
     }
 
-    const sent = await replies.rawReply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `${sections.join('\n\n')}\n\n> Buy with ${config.prefix}buy <item> or reply to this message with the item number.`
-    );
+    const user = economy.get(ctx.userJid);
+    let png: Buffer;
+
+    try {
+      png = await economyCards.renderShopCardPng({
+        owner: userModel.getDisplayName(ctx.userJid),
+        wallet: economy.formatAmount(user.wallet),
+        prefix: config.prefix,
+        categories
+      });
+    } catch (err) {
+      console.error('Shop card render failed:', (err as Error).message);
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
+    }
+
+    const sent = await ctx.sock.sendMessage(ctx.sender, { image: png }, { quoted: ctx.msg });
 
     if (sent?.key?.id) {
       adventureReplyState.registerShopMessage(
@@ -1157,22 +1175,28 @@ const inventoryCommand: CommandDefinition = {
     const items = entries.map(([id, count], index) => {
       orderedIds.push(id);
       const entry = map.get(id);
-      const price = entry && typeof entry.sell === 'number' ? ` (${economy.formatAmount(entry.sell)})` : '';
-      return `${index + 1}. ${entry?.name || id} ×${count}${price}`;
+      return {
+        number: index + 1,
+        name: entry?.name || id,
+        count: Number(count) || 0,
+        sell: entry && typeof entry.sell === 'number' ? entry.sell : 0
+      };
     });
 
-    const sent = await replies.rawReply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `${[
-        '*Inventory*',
-        '',
-        items.length ? items.join('\n') : 'No items.',
-        '',
-        `> Sell with ${config.prefix}sell <item> or reply to this message with the item number.`
-      ].join('\n')}`
-    );
+    let png: Buffer;
+
+    try {
+      png = await economyCards.renderInventoryCardPng({
+        owner: userModel.getDisplayName(ctx.userJid),
+        prefix: config.prefix,
+        items
+      });
+    } catch (err) {
+      console.error('Inventory card render failed:', (err as Error).message);
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
+    }
+
+    const sent = await ctx.sock.sendMessage(ctx.sender, { image: png }, { quoted: ctx.msg });
 
     if (sent?.key?.id && orderedIds.length) {
       adventureReplyState.registerInventoryMessage(
