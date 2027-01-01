@@ -3,43 +3,72 @@ const userModel = require('../models/userModel');
 const economy = require('../models/economyModel');
 const cryptoClient = require('../services/external/cryptoClient');
 const jid = require('../utils/jidHelpers');
+const groupHelpers = require('../utils/groupHelpers');
 const { getTierName, getLevelProgress, levelFromXp } = require('../utils/formatHelpers');
+const { getTargetJid } = require('../utils/targetHelpers');
+const profileCard = require('../services/media/profileCard');
 const replies = require('../utils/replyHelpers');
 
 // -------------------- profile --------------------
 
-async function profile(sock, msg, sender, userJid) {
-  const mentioned = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid;
-  const targetJid = mentioned && mentioned.length ? mentioned[0] : userJid;
+function formatJoinDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Unknown';
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  });
+}
 
+async function profile(sock, msg, sender, userJid) {
+  const targetJid = getTargetJid(msg, userJid);
   const user = userModel.getUser(targetJid);
   const balance = economy.get(targetJid);
   const rank = economy.getRank(targetJid);
-  const { level, progress, nextLevelXp, bar } = getLevelProgress(user.xp);
+  const { level, progress, nextLevelXp } = getLevelProgress(user.xp);
   const tier = getTierName(level);
-  const displayName = userModel.getDisplayName(targetJid);
-  const points = Number(user.points) || 0;
+  const maxHealth = economy.maxHealth(balance);
+  const username = typeof user.username === 'string' ? user.username.trim() : '';
+  const digits = String(groupHelpers.jidToNumber(targetJid) || '').replace(/\D/g, '');
+  const memberCode = `ZP-${(digits.slice(-6) || '000000').padStart(6, '0')}`;
 
-  const text = `*BASIC INFO*
+  const details = {
+    name: userModel.getDisplayName(targetJid),
+    handle: username ? `@${username}` : `Member ${memberCode}`,
+    tier,
+    level,
+    progress,
+    nextLevelXp,
+    wallet: economy.formatAmount(balance.wallet),
+    health: balance.health,
+    maxHealth,
+    rank,
+    points: Number(user.points) || 0,
+    joined: formatJoinDate(user.joinDate),
+    memberCode
+  };
 
-*Name:* ${displayName}
-*Tier:* ${tier}
-*Economy Rank:* #${rank}
-*Level:* ${level} (${progress}% to next)
-${bar}
+  const avatar = await profileCard.fetchAvatarDataUri(sock, targetJid);
+  let png: Buffer | null = null;
 
-*ECONOMY*
+  try {
+    png = await profileCard.renderProfileCardPng(details, avatar);
+  } catch (err) {
+    console.error('Profile card render failed:', (err as Error).message);
 
-*Wallet:* ${economy.formatAmount(balance.wallet)}
-*Health:* ${balance.health}/${economy.maxHealth(balance)}
+    if (avatar) {
+      try {
+        png = await profileCard.renderProfileCardPng(details, '');
+      } catch (retryErr) {
+        console.error('Profile card render retry failed:', (retryErr as Error).message);
+      }
+    }
+  }
 
-*PROGRESS*
+  if (!png) return replies.reply(sock, msg, sender, replies.unavailable());
 
-*Points:* ${points}
-*Next Level:* ${nextLevelXp} points needed
-*Joined:* ${new Date(user.joinDate).toLocaleDateString()}`;
-
-  await sock.sendMessage(sender, { text }, { quoted: msg });
+  return sock.sendMessage(sender, { image: png }, { quoted: msg });
 }
 
 // -------------------- leaderboard --------------------
