@@ -890,54 +890,14 @@
   ],
   "jobs": [
     {
-      "name": "Delivery Rider",
-      "min": 60,
-      "max": 120
-    },
-    {
-      "name": "Barista",
-      "min": 50,
-      "max": 100
-    },
-    {
-      "name": "Cashier",
-      "min": 45,
-      "max": 90
-    },
-    {
-      "name": "Librarian",
-      "min": 55,
-      "max": 95
-    },
-    {
       "name": "Gardener",
       "min": 50,
       "max": 110
     },
     {
-      "name": "Janitor",
-      "min": 40,
-      "max": 85
-    },
-    {
       "name": "Cook",
       "min": 70,
       "max": 130
-    },
-    {
-      "name": "Waiter",
-      "min": 45,
-      "max": 100
-    },
-    {
-      "name": "Tutor",
-      "min": 80,
-      "max": 150
-    },
-    {
-      "name": "Courier",
-      "min": 65,
-      "max": 125
     },
     {
       "name": "Fisher",
@@ -960,21 +920,6 @@
       "max": 170
     },
     {
-      "name": "Mechanic",
-      "min": 90,
-      "max": 180
-    },
-    {
-      "name": "Electrician",
-      "min": 95,
-      "max": 190
-    },
-    {
-      "name": "Plumber",
-      "min": 85,
-      "max": 175
-    },
-    {
       "name": "Painter",
       "min": 70,
       "max": 150
@@ -993,51 +938,6 @@
       "name": "Butcher",
       "min": 70,
       "max": 145
-    },
-    {
-      "name": "Security Guard",
-      "min": 50,
-      "max": 105
-    },
-    {
-      "name": "Lifeguard",
-      "min": 55,
-      "max": 115
-    },
-    {
-      "name": "Tour Guide",
-      "min": 65,
-      "max": 135
-    },
-    {
-      "name": "Photographer",
-      "min": 85,
-      "max": 165
-    },
-    {
-      "name": "Translator",
-      "min": 90,
-      "max": 180
-    },
-    {
-      "name": "Programmer",
-      "min": 120,
-      "max": 240
-    },
-    {
-      "name": "Teacher",
-      "min": 80,
-      "max": 160
-    },
-    {
-      "name": "Nurse",
-      "min": 100,
-      "max": 200
-    },
-    {
-      "name": "Pilot",
-      "min": 180,
-      "max": 350
     }
   ],
   "challenges": [
