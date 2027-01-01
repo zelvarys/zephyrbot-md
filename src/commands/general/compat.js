@@ -15,8 +15,8 @@ module.exports = [
   {
     name: 'username',
     category: 'Adventure',
-    description: 'Set your display username',
-    usage: 'username <username>',
+    description: 'Set or reset your display username',
+    usage: ['username <username>', 'username reset'],
     order: 4,
     handler: ({ sock, msg, sender, userJid, args }) =>
       userCommands.username(sock, msg, sender, userJid, args)

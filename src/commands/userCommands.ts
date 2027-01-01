@@ -74,12 +74,25 @@ async function leaderboard(sock, msg, sender, userJid, args) {
 // -------------------- username --------------------
 
 async function username(sock, msg, sender, userJid, args) {
+  const usage = ['username <username>', 'username reset'];
+
   if (args.length === 0) {
     return sock.sendMessage(sender, {
-      text: replies.missingInput('username <username>', config.prefix, {
+      text: replies.missingInput(usage, config.prefix, {
         command: 'username',
-        description: 'Sets your display username.'
+        description: 'Set or reset your display username.'
       })
+    }, { quoted: msg });
+  }
+
+  if (args[0].toLowerCase() === 'reset') {
+    const user = userModel.getUser(userJid);
+    delete user.username;
+    userModel.saveAll();
+
+    return sock.sendMessage(sender, {
+      text: '✓ Username reset.',
+      raw: true
     }, { quoted: msg });
   }
 

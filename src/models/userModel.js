@@ -15,11 +15,7 @@ function saveAll() {
 
 function defaultUsername(jid) {
   const digits = jid.split('@')[0].split(':')[0];
-  const hash = Math.abs(
-    digits.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
-  ) % 10000;
-
-  return `user_${hash}`;
+  return `@${digits}`;
 }
 
 function getUser(jid) {
