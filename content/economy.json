@@ -1045,61 +1045,71 @@
       "id": "arena_win",
       "description": "Defeat someone in the arena",
       "target": 1,
-      "reward": 300
+      "reward": 300,
+      "xp": 110
     },
     {
       "id": "fish",
       "description": "Catch 5 fish",
       "target": 5,
-      "reward": 220
+      "reward": 220,
+      "xp": 80
     },
     {
       "id": "hunt",
       "description": "Hunt 3 animals",
       "target": 3,
-      "reward": 220
+      "reward": 220,
+      "xp": 80
     },
     {
       "id": "mine",
       "description": "Mine 4 ores",
       "target": 4,
-      "reward": 200
+      "reward": 200,
+      "xp": 75
     },
     {
       "id": "treasure",
       "description": "Find a treasure",
       "target": 1,
-      "reward": 250
+      "reward": 250,
+      "xp": 95
     },
     {
       "id": "work",
       "description": "Work a job",
       "target": 1,
-      "reward": 180
+      "reward": 180,
+      "xp": 67
     },
     {
       "id": "sell",
       "description": "Sell 3 items",
       "target": 3,
-      "reward": 180
+      "reward": 180,
+      "xp": 67
     },
     {
       "id": "buy",
       "description": "Buy 2 items from the shop",
       "target": 2,
-      "reward": 160
+      "reward": 160,
+      "xp": 60
     },
     {
       "id": "dungeon_clear",
       "description": "Clear a dungeon",
       "target": 1,
-      "reward": 300
+      "reward": 300,
+      "xp": 110
     },
     {
       "id": "use_potion",
       "description": "Use a Health Potion",
       "target": 1,
-      "reward": 150
+      "reward": 150,
+      "xp": 55
     }
   ]
 }

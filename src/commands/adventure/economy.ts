@@ -283,6 +283,10 @@ function progressChallenge(jid: string, id: string, amount = 1) {
     target,
     existing + Math.max(1, Math.floor(Number(amount) || 1))
   );
+  const xp = Math.max(
+    1,
+    Math.floor(Number(current.xp) || Number(definition?.xp) || 1)
+  );
 
   economy.update(jid, {
     dailyChallenge: {
@@ -291,6 +295,7 @@ function progressChallenge(jid: string, id: string, amount = 1) {
       description: current.description || definition?.description || id,
       target,
       reward: Math.max(1, Math.floor(Number(current.reward) || definition?.reward || 150)),
+      xp,
       progress
     }
   });
@@ -564,18 +569,25 @@ const dailyCommand: CommandDefinition = {
 
     const streak = now - user.lastDaily <= wait * 2 ? user.dailyStreak + 1 : 1;
     const reward = 100 + streak * 20 + randomInt(0, 50);
+    const xpReward = 20 + streak * 5 + randomInt(0, 10);
 
     economy.update(ctx.userJid, {
       wallet: user.wallet + reward,
       lastDaily: now,
       dailyStreak: streak
     });
+    userModel.addPoints(ctx.userJid, xpReward);
 
     return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🎁 Daily reward: ${economy.formatAmount(reward)}\n🔥 Streak: ${streak} day(s)\n💰 Wallet: ${economy.formatAmount(user.wallet + reward)}`
+      [
+        `*Today's reward:* +${economy.formatAmount(reward)} +${xpReward}xp`,
+        `*Streak:* ${streak} ${streak === 1 ? 'day' : 'days'}`,
+        '',
+        `*Wallet Balance:* ${economy.formatAmount(user.wallet + reward)}`
+      ].join('\n')
     );
   }
 };
@@ -597,16 +609,17 @@ const dailychallengeCommand: CommandDefinition = {
       const target = Math.max(1, Math.floor(Number(current.target) || definition?.target || 1));
       const progress = Math.max(0, Math.floor(Number(current.progress) || 0));
       const reward = Math.max(1, Math.floor(Number(current.reward) || definition?.reward || 150));
+      const xp = Math.max(1, Math.floor(Number(current.xp) || Number(definition?.xp) || 1));
 
       if (progress < target) {
-        return replies.reply(
+        return replies.rawReply(
           ctx.sock,
           ctx.msg,
           ctx.sender,
           [
-            `🎯 *Daily challenge:* ${description}`,
+            `*Daily challenge:* ${description}`,
             `Progress: ${progress}/${target}`,
-            `*Reward:* ${economy.formatAmount(reward)}`,
+            `*Reward:* +${economy.formatAmount(reward)} +${xp}xp`,
             '',
             'Complete it, then use /dailychallenge again to claim.'
           ].join('\n')
@@ -618,21 +631,22 @@ const dailychallengeCommand: CommandDefinition = {
         lastChallenge: now,
         dailyChallenge: null
       });
+      userModel.addPoints(ctx.userJid, xp);
 
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
         [
-          `✓ Challenge complete: ${description}`,
-          `🎁 Reward: ${economy.formatAmount(reward)}`,
-          `💰 Wallet: ${economy.formatAmount(user.wallet + reward)}`
+          `✓ *Challenge complete:* ${description}`,
+          '',
+          `*Reward:* +${economy.formatAmount(reward)} +${xp}xp`
         ].join('\n')
       );
     }
 
     if (now - user.lastChallenge < wait) {
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
@@ -641,7 +655,7 @@ const dailychallengeCommand: CommandDefinition = {
     }
 
     if (!CHALLENGES.length) {
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
@@ -650,6 +664,7 @@ const dailychallengeCommand: CommandDefinition = {
     }
 
     const challenge = pick(CHALLENGES);
+    const challengeXp = Math.max(1, Math.floor(Number(challenge.xp) || 1));
     economy.update(ctx.userJid, {
       dailyChallenge: {
         id: challenge.id,
@@ -657,18 +672,19 @@ const dailychallengeCommand: CommandDefinition = {
         target: challenge.target,
         progress: 0,
         reward: challenge.reward,
+        xp: challengeXp,
         assignedAt: now
       }
     });
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
       [
-        `🎯 *Daily challenge:* ${challenge.description}`,
+        `*Daily challenge:* ${challenge.description}`,
         `Progress: 0/${challenge.target}`,
-        `*Reward:* ${economy.formatAmount(challenge.reward)}`,
+        `*Reward:* +${economy.formatAmount(challenge.reward)} +${challengeXp}xp`,
         '',
         'Complete it, then use /dailychallenge again to claim.'
       ].join('\n')
