@@ -55,12 +55,11 @@ function targetFromArgs(ctx: CommandContext, index = 0): string | null {
   return groupHelpers.resolveTargetJid(ctx.msg, ctx.args[index]);
 }
 
-function cooldown(ctx: CommandContext, key: string, milliseconds: number, raw = false): boolean {
+function cooldown(ctx: CommandContext, key: string, milliseconds: number): boolean {
   const remaining = economy.cooldownRemaining(ctx.userJid, key);
 
   if (remaining > 0) {
-    const send = raw ? replies.rawReply : replies.reply;
-    send(
+    replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
@@ -698,7 +697,7 @@ const workCommand: CommandDefinition = {
   description: 'Work a job for gold',
   usage: 'work',
   handler: async (ctx) => {
-    if (cooldown(ctx, 'work', 60 * 60 * 1000, true)) return;
+    if (cooldown(ctx, 'work', 60 * 60 * 1000)) return;
 
     const job = pick(JOBS);
     const reward = randomInt(job.min, job.max);
@@ -764,7 +763,7 @@ const blackjackCommand: CommandDefinition = {
   handler: async (ctx) => {
     const amount = requireBet(ctx, 'blackjack <amount>');
     if (!amount) return;
-    if (cooldown(ctx, 'blackjack', 60 * 1000, true)) return;
+    if (cooldown(ctx, 'blackjack', 60 * 1000)) return;
     if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     const player = [drawCard(), drawCard()];
@@ -812,7 +811,7 @@ const arenaCommand: CommandDefinition = {
       return failed(ctx, 'You cannot challenge yourself.');
     }
 
-    if (cooldown(ctx, 'arena', 30 * 60 * 1000, true)) return;
+    if (cooldown(ctx, 'arena', 30 * 60 * 1000)) return;
 
     const fight = resolveArenaFight(ctx.userJid, target);
     const attackerName = userModel.getDisplayName(ctx.userJid);
@@ -904,7 +903,7 @@ const fishCommand: CommandDefinition = {
       return failed(ctx, 'You need a Fishing Rod and Fishing Bait, or a Fishing Net, to fish.');
     }
 
-    if (cooldown(ctx, 'fish', 2 * 60 * 1000, true)) return;
+    if (cooldown(ctx, 'fish', 2 * 60 * 1000)) return;
 
     if (method === 'rod') economy.removeItem(ctx.userJid, 'fishing_bait', 1);
 
@@ -931,7 +930,7 @@ const huntCommand: CommandDefinition = {
       return failed(ctx, 'You need a Hunting Bow to hunt.');
     }
 
-    if (cooldown(ctx, 'hunt', 3 * 60 * 1000, true)) return;
+    if (cooldown(ctx, 'hunt', 3 * 60 * 1000)) return;
 
     const animal = pick(ANIMALS);
     economy.addItem(ctx.userJid, `animal:${animal.name}`);
@@ -956,7 +955,7 @@ const mineCommand: CommandDefinition = {
       return failed(ctx, 'You need a Pickaxe to mine.');
     }
 
-    if (cooldown(ctx, 'mine', 2 * 60 * 1000, true)) return;
+    if (cooldown(ctx, 'mine', 2 * 60 * 1000)) return;
 
     const ore = pick(ORES);
     economy.addItem(ctx.userJid, `ore:${ore.name}`);
@@ -981,7 +980,7 @@ const treasureCommand: CommandDefinition = {
       return rawFailed(ctx, 'You need a Shovel to search for treasure.');
     }
 
-    if (cooldown(ctx, 'treasure', 6 * 60 * 60 * 1000, true)) return;
+    if (cooldown(ctx, 'treasure', 6 * 60 * 60 * 1000)) return;
 
     const treasure = pick(TREASURES);
     economy.add(ctx.userJid, treasure.value);
