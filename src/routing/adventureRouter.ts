@@ -19,12 +19,26 @@ async function routeAdventureReply(sock, msg, text, sender, userJid) {
   const itemId = entry.itemIds[number - 1];
 
   if (!itemId) {
-    await replies.rawReply(
+    const sent = await replies.rawReply(
       sock,
       msg,
       sender,
       `✗ Invalid item number. Choose 1-${entry.itemIds.length}.`
     );
+
+    if (sent?.key?.id) {
+      if (entry.type === 'inventory') {
+        replyState.registerInventoryMessage(
+          sent.key.id,
+          entry.chatJid,
+          entry.userJid,
+          entry.itemIds
+        );
+      } else {
+        replyState.registerShopMessage(sent.key.id, entry.chatJid, entry.itemIds);
+      }
+    }
+
     return true;
   }
 
