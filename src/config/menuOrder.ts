@@ -68,7 +68,7 @@ const MENU_ORDER = {
   'apk': 9,
   'capcut': 10,
   'arena': 1,
-  'balance': 2,
+  'wallet': 2,
   'username': 4,
   'blackjack': 6,
   'buy': 7,

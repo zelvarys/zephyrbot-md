@@ -525,11 +525,11 @@ function handText(hand: any[]): string {
   return hand.map((card) => `${card.rank}${card.suit}`).join(' ');
 }
 
-const balanceCommand: CommandDefinition = {
-  name: 'balance',
+const walletCommand: CommandDefinition = {
+  name: 'wallet',
   category: 'Adventure',
   description: 'Show your wallet balance',
-  usage: 'balance',
+  usage: 'wallet',
   handler: async (ctx) => {
     const user = economy.get(ctx.userJid);
 
@@ -1204,7 +1204,7 @@ const tiersCommand: CommandDefinition = {
 };
 
 module.exports = [
-  balanceCommand,
+  walletCommand,
   blackjackCommand,
   buyCommand,
   dailyCommand,
