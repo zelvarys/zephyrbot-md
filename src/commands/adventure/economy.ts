@@ -1120,7 +1120,7 @@ const useCommand: CommandDefinition = {
 
     const max = economy.maxHealth(user);
     if (user.health >= max) {
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
@@ -1130,12 +1130,15 @@ const useCommand: CommandDefinition = {
 
     if (!economy.removeItem(ctx.userJid, item.id, 1)) return failed(ctx, `You do not have ${item.name}.`);
 
-    const healed = Math.min(Number(item.heal) || 40, max - user.health);
+    const healed = Math.min(Number(item.heal) || 100, max - user.health);
     const newHealth = user.health + healed;
-    economy.update(ctx.userJid, { health: newHealth });
+    economy.update(ctx.userJid, {
+      health: newHealth,
+      ...(newHealth >= max ? { lastDamageAt: 0 } : {})
+    });
     if (item.id === 'health_potion') progressChallenge(ctx.userJid, 'use_potion');
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,

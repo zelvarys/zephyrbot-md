@@ -1,5 +1,8 @@
 const userModel = require('./userModel');
 
+const HEALTH_REGEN_INTERVAL_MS = 60 * 1000;
+const HEALTH_REGEN_AMOUNT = 10;
+
 function migrateLegacy(user) {
   let changed = false;
 
@@ -51,6 +54,43 @@ function maxHealth(user) {
   return 100 + (level - 1) * 10;
 }
 
+function applyRegeneration(user) {
+  const max = maxHealth(user);
+
+  if (user.health >= max) {
+    if (user.lastDamageAt !== 0) {
+      user.lastDamageAt = 0;
+      return true;
+    }
+    return false;
+  }
+
+  const lastDamageAt = Number(user.lastDamageAt);
+  if (!Number.isFinite(lastDamageAt) || lastDamageAt <= 0) {
+    user.lastDamageAt = Date.now();
+    return true;
+  }
+
+  const elapsed = Date.now() - lastDamageAt;
+  const ticks = Math.floor(elapsed / HEALTH_REGEN_INTERVAL_MS);
+
+  if (ticks <= 0) return false;
+
+  const healed = Math.min(max - user.health, ticks * HEALTH_REGEN_AMOUNT);
+  if (healed <= 0) return false;
+
+  user.health += healed;
+
+  if (user.health >= max) {
+    user.health = max;
+    user.lastDamageAt = 0;
+  } else {
+    user.lastDamageAt = lastDamageAt + ticks * HEALTH_REGEN_INTERVAL_MS;
+  }
+
+  return true;
+}
+
 function ensure(user) {
   migrateLegacy(user);
   const max = maxHealth(user);
@@ -64,6 +104,10 @@ function ensure(user) {
   if (typeof user.dailyStreak !== 'number') user.dailyStreak = 0;
   if (typeof user.claimedLevel !== 'number') user.claimedLevel = 1;
   if (!user.dailyChallenge || typeof user.dailyChallenge !== 'object') user.dailyChallenge = null;
+  if (typeof user.lastDamageAt !== 'number' || !Number.isFinite(user.lastDamageAt) || user.lastDamageAt < 0) {
+    user.lastDamageAt = 0;
+  }
+  applyRegeneration(user);
   return user;
 }
 
