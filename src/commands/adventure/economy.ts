@@ -55,6 +55,37 @@ function targetFromArgs(ctx: CommandContext, index = 0): string | null {
   return groupHelpers.resolveTargetJid(ctx.msg, ctx.args[index]);
 }
 
+async function senderPhoneNumber(ctx: CommandContext): Promise<string> {
+  const key = ctx.msg?.key || {};
+
+  for (const candidate of [key.participantAlt, key.remoteJidAlt]) {
+    const value = String(candidate || '');
+    if (value.endsWith('@s.whatsapp.net')) return groupHelpers.jidToNumber(value);
+  }
+
+  if (String(ctx.userJid || '').endsWith('@lid')) {
+    try {
+      const pn = await ctx.sock.signalRepository?.lidMapping?.getPNForLID?.(ctx.userJid);
+      if (pn) return groupHelpers.jidToNumber(pn);
+    } catch (err) {
+      // Fall through to group metadata below.
+    }
+  }
+
+  if (String(ctx.sender || '').endsWith('@g.us')) {
+    try {
+      const metadata = await groupHelpers.getMetadata(ctx.sock, ctx.sender);
+      const participant = groupHelpers.findParticipant(metadata, ctx.userJid);
+      const phone = String(participant?.phoneNumber || participant?.phone || '');
+      if (phone.endsWith('@s.whatsapp.net')) return groupHelpers.jidToNumber(phone);
+    } catch (err) {
+      // Fall back to the JID itself.
+    }
+  }
+
+  return groupHelpers.jidToNumber(ctx.userJid);
+}
+
 function cooldown(ctx: CommandContext, key: string, milliseconds: number): boolean {
   const remaining = economy.cooldownRemaining(ctx.userJid, key);
 
@@ -1220,7 +1251,7 @@ const giftCommand: CommandDefinition = {
 
     economy.add(target, amount);
 
-    const senderNumber = groupHelpers.jidToNumber(ctx.userJid);
+    const senderNumber = await senderPhoneNumber(ctx);
     try {
       await ctx.sock.sendMessage(target, {
         text: `✓ You received *${economy.formatAmount(amount)}* from +${senderNumber}`,
