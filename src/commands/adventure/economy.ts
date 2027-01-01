@@ -717,16 +717,16 @@ const workCommand: CommandDefinition = {
 const rouletteCommand: CommandDefinition = {
   name: 'roulette',
   category: 'Adventure',
-  description: 'Bet on roulette colors',
-  usage: 'roulette <amount> <red|black|green>',
+  description: 'Bet on red, black, or green',
+  usage: 'roulette <amount> <color>',
   handler: async (ctx) => {
-    const amount = requireBet(ctx, 'roulette <amount> <red|black|green>');
+    const amount = requireBet(ctx, 'roulette <amount> <color>');
     if (!amount) return;
 
     const color = (ctx.args[1] || '').toLowerCase();
 
     if (!['red', 'black', 'green'].includes(color)) {
-      return missing(ctx, 'roulette <amount> <red|black|green>');
+      return missing(ctx, 'roulette <amount> <color>');
     }
 
     if (cooldown(ctx, 'roulette', 30 * 1000)) return;
@@ -739,19 +739,19 @@ const rouletteCommand: CommandDefinition = {
     if (result === color) {
       const multiplier = color === 'green' ? 14 : 2;
       economy.add(ctx.userJid, amount * multiplier);
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `🎡 Spin: ${spin} (${result})\n🎉 You won ${economy.formatAmount(amount * (multiplier - 1))}.`
+        `*Spin:* ${spin} (${result})\n✓ You won ${economy.formatAmount(amount * (multiplier - 1))}.`
       );
     }
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🎡 Spin: ${spin} (${result})\n💸 You lost ${economy.formatAmount(amount)}.`
+      `*Spin:* ${spin} (${result})\n✗ You lost ${economy.formatAmount(amount)}.`
     );
   }
 };
@@ -764,7 +764,7 @@ const blackjackCommand: CommandDefinition = {
   handler: async (ctx) => {
     const amount = requireBet(ctx, 'blackjack <amount>');
     if (!amount) return;
-    if (cooldown(ctx, 'blackjack', 60 * 1000)) return;
+    if (cooldown(ctx, 'blackjack', 60 * 1000, true)) return;
     if (!economy.spend(ctx.userJid, amount)) return failed(ctx, 'You do not have enough gold.');
 
     const player = [drawCard(), drawCard()];
@@ -775,25 +775,26 @@ const blackjackCommand: CommandDefinition = {
     const playerTotal = handValue(player);
     const dealerTotal = handValue(dealer);
     const lines = [
-      `🃏 You: ${handText(player)} (${playerTotal})`,
-      `🤖 Dealer: ${handText(dealer)} (${dealerTotal})`
+      `*You:* ${handText(player)} (${playerTotal})`,
+      `*Dealer:* ${handText(dealer)} (${dealerTotal})`
     ];
+    const table = `${lines.join('\n')}\n\n`;
 
     if (playerTotal > 21) {
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `${lines.join('\n')}\n💸 Bust! You lost ${economy.formatAmount(amount)}.`);
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, `${table}You lost ${economy.formatAmount(amount)}.`);
     }
 
     if (dealerTotal > 21 || playerTotal > dealerTotal) {
       economy.add(ctx.userJid, amount * 2);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `${lines.join('\n')}\n🎉 You won ${economy.formatAmount(amount)}!`);
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, `${table}You won ${economy.formatAmount(amount)}.`);
     }
 
     if (playerTotal === dealerTotal) {
       economy.add(ctx.userJid, amount);
-      return replies.reply(ctx.sock, ctx.msg, ctx.sender, `${lines.join('\n')}\n🤝 Push. Your bet was returned.`);
+      return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, `${table}Push. Your bet was returned.`);
     }
 
-    return replies.reply(ctx.sock, ctx.msg, ctx.sender, `${lines.join('\n')}\n💸 You lost ${economy.formatAmount(amount)}.`);
+    return replies.rawReply(ctx.sock, ctx.msg, ctx.sender, `${table}You lost ${economy.formatAmount(amount)}.`);
   }
 };
 
