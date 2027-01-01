@@ -101,7 +101,6 @@
   </g>
   <text x="174" y="744" font-size="16" font-weight="700" letter-spacing="3" fill="#8CA0C6">WALLET</text>
   <text x="174" y="804" font-size="38" font-weight="700" fill="#F8FAFF">{{WALLET}}</text>
-  <text x="174" y="838" font-size="16" fill="#6F84AA">Available gold</text>
 
   <rect x="554" y="704" width="448" height="160" rx="28" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.075"/>
   <rect x="554" y="734" width="5" height="100" rx="2.5" fill="#FB7185"/>
@@ -122,7 +121,6 @@
   </g>
   <text x="174" y="930" font-size="16" font-weight="700" letter-spacing="3" fill="#8CA0C6">ECONOMY RANK</text>
   <text x="174" y="990" font-size="40" font-weight="700" fill="#F8FAFF">#{{RANK}}</text>
-  <text x="174" y="1024" font-size="16" fill="#6F84AA">Global standing</text>
 
   <rect x="554" y="890" width="448" height="160" rx="28" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.075"/>
   <rect x="554" y="920" width="5" height="100" rx="2.5" fill="url(#accent)"/>
@@ -130,7 +128,6 @@
   <path transform="translate(604 940)" d="M 4 -18 L -12 2 H -1 L -4 18 L 12 -3 H 1 Z" fill="{{ACCENT}}"/>
   <text x="650" y="930" font-size="16" font-weight="700" letter-spacing="3" fill="#8CA0C6">POINTS</text>
   <text x="650" y="990" font-size="40" font-weight="700" fill="#F8FAFF">{{POINTS}}</text>
-  <text x="650" y="1024" font-size="16" fill="#6F84AA">Experience points</text>
 
   <path d="M 78 1104 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
   <text x="78" y="1148" font-size="16" font-weight="700" letter-spacing="3" fill="#6F84AA">MEMBER SINCE</text>
