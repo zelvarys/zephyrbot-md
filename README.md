@@ -156,7 +156,7 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 
 Runtime state lives in `data/` and is gitignored:
 
-- `user_profiles.json` - profiles, points, levels, economy balances, inventory,
+- `user_profiles.json` - profiles, points, levels, wallets, inventory, health,
   and cooldowns
 - `bot_settings.json` - mode, chatbot state, sudo, vars, custom commands,
   reactions, flags, bans, and permits

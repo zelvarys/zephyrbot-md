@@ -120,7 +120,7 @@ audio for a track link.
 ## Adventure
 
 - [x] arena
-- [x] balance
+- [x] wallet
 - [x] username
 - [x] blackjack
 - [x] buy
@@ -144,19 +144,24 @@ audio for a track link.
 
 The economy uses `src/models/economyModel.js` and `content/economy.json`.
 `profile`, `leaderboard`, and `tiers` are available without registering. Names
-come from the user's WhatsApp contact name via LID, fall back to `user_***`
-when unavailable, and can be changed with `/username <username>`. `profile`
-shows wallet, health, level, points, and tier. `leaderboard` ranks players
-by points and shows each player's level, tier, and points. `tiers` lists all
-available tiers and marks the current tier.
+come from the user's WhatsApp contact name via LID, fall back to `@<id>` when
+unavailable, and can be changed with `/username <username>` or removed with
+`/username reset`. `profile` shows wallet, health, level, points, and tier.
+`leaderboard` ranks players by points and shows each player's level, tier, and
+points. `tiers` lists all available tiers and marks the current tier.
 
 Adventure items have real uses: fishing needs a Fishing Rod with Fishing Bait or
 a Fishing Net, mining needs a Pickaxe, hunting needs a Hunting Bow, and treasure
 searching needs a Shovel. Weapons and armor are automatically equipped for
-arena and dungeon fights, and Health Potions can be used with `/use health potion`
-or automatically during fights. `/arena @mention` challenges another player;
-`/dungeon` runs an interactive multi-floor dungeon; and `/dailychallenge` gives
-a task to complete before claiming its reward.
+arena and dungeon fights, and Health Potions restore 100 HP and can be used
+with `/use health potion` or automatically during fights. Health also recovers
+10 HP per minute while no damage is taken. Shop sells items for half their buy
+price; numbered shop and inventory messages can be answered with an item number
+to buy or sell directly. `/gift <amount> @mention` sends gold to a mentioned
+user. `/roulette <amount> <color>` accepts red, black, or green. `/arena
+@mention` challenges another player; `/dungeon` runs an interactive multi-floor
+dungeon with stronger enemies each floor; and `/dailychallenge` gives a task to
+complete before claiming its gold and XP reward.
 
 ## Fun
 
