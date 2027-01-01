@@ -87,7 +87,7 @@ function requireBet(ctx: CommandContext, usage: string, index = 0): number | nul
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `❌ You only have ${economy.formatAmount(user.wallet)} in your wallet.`
+      `✗ You only have ${economy.formatAmount(user.wallet)} in your wallet.`
     );
     return null;
   }
@@ -1179,7 +1179,7 @@ const useCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        `Health is already full (${user.health}/${max}).`
+        `✗ Health is already full (${user.health}/${max}).`
       );
     }
 
