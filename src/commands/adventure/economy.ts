@@ -22,7 +22,7 @@ const CHALLENGES: any[] = (content.challenges || []).filter(
   (challenge: any) => challenge && typeof challenge === 'object' && challenge.id && challenge.description
 );
 const SHOP_CATEGORIES = ['Fishing', 'Tools', 'Hunting', 'Weapons', 'Armor', 'Consumables'];
-const GIFT_USAGE = ['gift <amount> <number>', 'gift <amount> @mention'];
+const GIFT_USAGE = 'gift <amount> @mention';
 const DUNGEON_FLOORS = 3;
 
 function missing(ctx: CommandContext, usage: string | string[]) {
@@ -1191,7 +1191,7 @@ const giftCommand: CommandDefinition = {
   description: 'Gift gold to another user',
   usage: GIFT_USAGE,
   handler: async (ctx) => {
-    const target = targetFromArgs(ctx, 1);
+    const target = groupHelpers.mentionedJids(ctx.msg)[0] || null;
     const user = economy.get(ctx.userJid);
     const amount = economy.parseAmount(ctx.args[0], user);
 
@@ -1204,11 +1204,26 @@ const giftCommand: CommandDefinition = {
 
     economy.add(target, amount);
 
-    return replies.reply(
-      ctx.sock,
-      ctx.msg,
+    const senderNumber = groupHelpers.jidToNumber(ctx.userJid);
+    try {
+      await ctx.sock.sendMessage(target, {
+        text: `✓ You received *${economy.formatAmount(amount)}* from +${senderNumber}`,
+        raw: true
+      });
+    } catch (err) {
+      console.error('Gift notification failed:', (err as Error).message);
+    }
+
+    const targetNumber = groupHelpers.jidToNumber(target);
+
+    return ctx.sock.sendMessage(
       ctx.sender,
-      `🎁 Gifted ${economy.formatAmount(amount)} to ${groupHelpers.participantLabel({ id: target })}.`
+      {
+        text: `✓ Successfully gifted *${economy.formatAmount(amount)}* to @${targetNumber}`,
+        raw: true,
+        mentions: [target]
+      },
+      { quoted: ctx.msg }
     );
   }
 };
