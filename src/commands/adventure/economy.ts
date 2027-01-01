@@ -904,7 +904,7 @@ const fishCommand: CommandDefinition = {
       return failed(ctx, 'You need a Fishing Rod and Fishing Bait, or a Fishing Net, to fish.');
     }
 
-    if (cooldown(ctx, 'fish', 2 * 60 * 1000)) return;
+    if (cooldown(ctx, 'fish', 2 * 60 * 1000, true)) return;
 
     if (method === 'rod') economy.removeItem(ctx.userJid, 'fishing_bait', 1);
 
@@ -912,11 +912,11 @@ const fishCommand: CommandDefinition = {
     economy.addItem(ctx.userJid, `fish:${catchItem.name}`);
     progressChallenge(ctx.userJid, 'fish');
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🎣 You caught a ${catchItem.name} (${catchItem.rarity}) with your ${method === 'net' ? 'fishing net' : 'fishing rod'}.\nSell value: ${economy.formatAmount(catchItem.value)}`
+      `🎣 You caught a ${catchItem.name} (${catchItem.rarity}).\n*Sell value:* ${economy.formatAmount(catchItem.value)}`
     );
   }
 };
@@ -931,17 +931,17 @@ const huntCommand: CommandDefinition = {
       return failed(ctx, 'You need a Hunting Bow to hunt.');
     }
 
-    if (cooldown(ctx, 'hunt', 3 * 60 * 1000)) return;
+    if (cooldown(ctx, 'hunt', 3 * 60 * 1000, true)) return;
 
     const animal = pick(ANIMALS);
     economy.addItem(ctx.userJid, `animal:${animal.name}`);
     progressChallenge(ctx.userJid, 'hunt');
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `🏹 You hunted a ${animal.name} (${animal.rarity}).\nSell value: ${economy.formatAmount(animal.value)}`
+      `🏹 You hunted a ${animal.name} (${animal.rarity}).\n*Sell value:* ${economy.formatAmount(animal.value)}`
     );
   }
 };
@@ -956,17 +956,17 @@ const mineCommand: CommandDefinition = {
       return failed(ctx, 'You need a Pickaxe to mine.');
     }
 
-    if (cooldown(ctx, 'mine', 2 * 60 * 1000)) return;
+    if (cooldown(ctx, 'mine', 2 * 60 * 1000, true)) return;
 
     const ore = pick(ORES);
     economy.addItem(ctx.userJid, `ore:${ore.name}`);
     progressChallenge(ctx.userJid, 'mine');
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
-      `⛏️ You mined ${ore.name} (${ore.rarity}).\nSell value: ${economy.formatAmount(ore.value)}`
+      `⛏️ You mined ${ore.name} (${ore.rarity}).\n*Sell value:* ${economy.formatAmount(ore.value)}`
     );
   }
 };
