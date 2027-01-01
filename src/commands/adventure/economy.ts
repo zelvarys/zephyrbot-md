@@ -97,7 +97,7 @@ function requireBet(ctx: CommandContext, usage: string, index = 0): number | nul
 function catalog(): Map<string, any> {
   const map = new Map<string, any>();
 
-  for (const item of SHOP) map.set(item.id, { ...item, sell: item.sell });
+  for (const item of SHOP) map.set(item.id, { ...item, sell: Math.floor(item.price / 2) });
   for (const item of FISH) map.set(`fish:${item.name}`, { name: item.name, sell: item.value });
   for (const item of ANIMALS) map.set(`animal:${item.name}`, { name: item.name, sell: item.value });
   for (const item of ORES) map.set(`ore:${item.name}`, { name: item.name, sell: item.value });
