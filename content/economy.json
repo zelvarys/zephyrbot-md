@@ -342,241 +342,321 @@
       "name": "Goblin",
       "hp": 25,
       "reward": 60,
-      "xp": 10
+      "xp": 10,
+      "attack": 6,
+      "defense": 0
     },
     {
       "name": "Bandit",
       "hp": 40,
       "reward": 100,
-      "xp": 18
+      "xp": 18,
+      "attack": 10,
+      "defense": 0
     },
     {
       "name": "Wolf",
       "hp": 35,
       "reward": 80,
-      "xp": 14
+      "xp": 14,
+      "attack": 8,
+      "defense": 0
     },
     {
       "name": "Skeleton",
       "hp": 45,
       "reward": 110,
-      "xp": 20
+      "xp": 20,
+      "attack": 11,
+      "defense": 0
     },
     {
       "name": "Zombie",
       "hp": 50,
       "reward": 120,
-      "xp": 22
+      "xp": 22,
+      "attack": 12,
+      "defense": 1
     },
     {
       "name": "Giant Rat",
       "hp": 20,
       "reward": 45,
-      "xp": 8
+      "xp": 8,
+      "attack": 5,
+      "defense": 0
     },
     {
       "name": "Slime",
       "hp": 30,
       "reward": 70,
-      "xp": 12
+      "xp": 12,
+      "attack": 7,
+      "defense": 0
     },
     {
       "name": "Imp",
       "hp": 38,
       "reward": 95,
-      "xp": 16
+      "xp": 16,
+      "attack": 9,
+      "defense": 0
     },
     {
       "name": "Kobold",
       "hp": 28,
       "reward": 65,
-      "xp": 11
+      "xp": 11,
+      "attack": 7,
+      "defense": 0
     },
     {
       "name": "Orc",
       "hp": 65,
       "reward": 150,
-      "xp": 28
+      "xp": 28,
+      "attack": 16,
+      "defense": 1
     },
     {
       "name": "Ogre",
       "hp": 90,
       "reward": 200,
-      "xp": 40
+      "xp": 40,
+      "attack": 22,
+      "defense": 1
     },
     {
       "name": "Troll",
       "hp": 110,
       "reward": 240,
-      "xp": 48
+      "xp": 48,
+      "attack": 27,
+      "defense": 2
     },
     {
       "name": "Harpy",
       "hp": 70,
       "reward": 170,
-      "xp": 32
+      "xp": 32,
+      "attack": 17,
+      "defense": 1
     },
     {
       "name": "Gargoyle",
       "hp": 100,
       "reward": 220,
-      "xp": 44
+      "xp": 44,
+      "attack": 25,
+      "defense": 2
     },
     {
       "name": "Wraith",
       "hp": 85,
       "reward": 210,
-      "xp": 38
+      "xp": 38,
+      "attack": 21,
+      "defense": 1
     },
     {
       "name": "Banshee",
       "hp": 95,
       "reward": 230,
-      "xp": 42
+      "xp": 42,
+      "attack": 23,
+      "defense": 1
     },
     {
       "name": "Mummy",
       "hp": 80,
       "reward": 190,
-      "xp": 36
+      "xp": 36,
+      "attack": 20,
+      "defense": 1
     },
     {
       "name": "Ghoul",
       "hp": 75,
       "reward": 180,
-      "xp": 34
+      "xp": 34,
+      "attack": 18,
+      "defense": 1
     },
     {
       "name": "Minotaur",
       "hp": 130,
       "reward": 300,
-      "xp": 60
+      "xp": 60,
+      "attack": 32,
+      "defense": 2
     },
     {
       "name": "Centaur",
       "hp": 105,
       "reward": 250,
-      "xp": 50
+      "xp": 50,
+      "attack": 26,
+      "defense": 2
     },
     {
       "name": "Cyclops",
       "hp": 140,
       "reward": 320,
-      "xp": 65
+      "xp": 65,
+      "attack": 35,
+      "defense": 2
     },
     {
       "name": "Wyvern",
       "hp": 160,
       "reward": 380,
-      "xp": 75
+      "xp": 75,
+      "attack": 40,
+      "defense": 3
     },
     {
       "name": "Basilisk",
       "hp": 170,
       "reward": 400,
-      "xp": 80
+      "xp": 80,
+      "attack": 42,
+      "defense": 3
     },
     {
       "name": "Chimera",
       "hp": 190,
       "reward": 450,
-      "xp": 90
+      "xp": 90,
+      "attack": 47,
+      "defense": 3
     },
     {
       "name": "Griffin",
       "hp": 180,
       "reward": 430,
-      "xp": 85
+      "xp": 85,
+      "attack": 45,
+      "defense": 3
     },
     {
       "name": "Hydra",
       "hp": 220,
       "reward": 520,
-      "xp": 110
+      "xp": 110,
+      "attack": 55,
+      "defense": 4
     },
     {
       "name": "Kraken",
       "hp": 250,
       "reward": 600,
-      "xp": 130
+      "xp": 130,
+      "attack": 62,
+      "defense": 5
     },
     {
       "name": "Demon",
       "hp": 210,
       "reward": 500,
-      "xp": 105
+      "xp": 105,
+      "attack": 52,
+      "defense": 4
     },
     {
       "name": "Lich",
       "hp": 240,
       "reward": 580,
-      "xp": 125
+      "xp": 125,
+      "attack": 60,
+      "defense": 4
     },
     {
       "name": "Vampire",
       "hp": 200,
       "reward": 480,
-      "xp": 100
+      "xp": 100,
+      "attack": 50,
+      "defense": 4
     },
     {
       "name": "Werewolf",
       "hp": 150,
       "reward": 350,
-      "xp": 70
+      "xp": 70,
+      "attack": 37,
+      "defense": 3
     },
     {
       "name": "Golem",
       "hp": 230,
       "reward": 550,
-      "xp": 115
+      "xp": 115,
+      "attack": 57,
+      "defense": 4
     },
     {
       "name": "Elemental",
       "hp": 260,
       "reward": 640,
-      "xp": 140
+      "xp": 140,
+      "attack": 65,
+      "defense": 5
     },
     {
       "name": "Phantom",
       "hp": 120,
       "reward": 280,
-      "xp": 55
+      "xp": 55,
+      "attack": 30,
+      "defense": 2
     },
     {
       "name": "Revenant",
       "hp": 175,
       "reward": 410,
-      "xp": 82
+      "xp": 82,
+      "attack": 43,
+      "defense": 3
     },
     {
       "name": "Dragon",
       "hp": 300,
       "reward": 750,
-      "xp": 170
+      "xp": 170,
+      "attack": 75,
+      "defense": 6
     },
     {
       "name": "Elder Dragon",
       "hp": 380,
       "reward": 950,
-      "xp": 210
+      "xp": 210,
+      "attack": 95,
+      "defense": 7
     },
     {
       "name": "Void Stalker",
       "hp": 340,
       "reward": 850,
-      "xp": 190
+      "xp": 190,
+      "attack": 85,
+      "defense": 6
     },
     {
       "name": "Titan",
       "hp": 450,
       "reward": 1100,
-      "xp": 250
+      "xp": 250,
+      "attack": 112,
+      "defense": 9
     },
     {
       "name": "Abyss Lord",
       "hp": 600,
       "reward": 1500,
-      "xp": 350
+      "xp": 350,
+      "attack": 150,
+      "defense": 12
     }
   ],
   "dungeons": [

@@ -141,13 +141,68 @@ function accessibleEnemies(user: any): any[] {
   return pool.length ? pool : [ENEMIES.reduce((weakest, enemy) => enemy.hp < weakest.hp ? enemy : weakest, ENEMIES[0])];
 }
 
+function enemyCombatStats(enemy: any) {
+  const hp = Math.max(1, Math.floor(Number(enemy.hp) || 1));
+  const explicitAttack = Number(enemy.attack);
+  const explicitDefense = Number(enemy.defense);
+
+  return {
+    ...enemy,
+    hp,
+    maxHp: hp,
+    attack: Number.isFinite(explicitAttack) && explicitAttack > 0
+      ? Math.floor(explicitAttack)
+      : Math.max(5, Math.floor(hp / 4)),
+    defense: Number.isFinite(explicitDefense) && explicitDefense >= 0
+      ? Math.floor(explicitDefense)
+      : Math.max(0, Math.floor(hp / 50))
+  };
+}
+
+function dungeonEnemyPool(user: any): any[] {
+  const seen = new Set<string>();
+
+  return accessibleEnemies(user)
+    .map(enemyCombatStats)
+    .filter((enemy) => {
+      if (seen.has(enemy.name)) return false;
+      seen.add(enemy.name);
+      return true;
+    })
+    .sort((a, b) => (a.hp - b.hp) || (a.attack - b.attack) || (a.defense - b.defense));
+}
+
+function dungeonEnemyAt(run: any, floor: number) {
+  const pool = run.enemyPool || [];
+  if (!pool.length) return enemyCombatStats(ENEMIES[0]);
+
+  const offset = floor - 1;
+  const index = run.enemyStart + offset;
+
+  if (index < pool.length) return pool[index];
+
+  const base = pool[pool.length - 1];
+  const extra = Math.max(1, index - pool.length + 1);
+  const scale = 1 + extra * 0.35;
+
+  return enemyCombatStats({
+    ...base,
+    hp: Math.ceil(base.hp * scale),
+    attack: Math.ceil(base.attack * scale),
+    defense: Math.max(base.defense, Math.floor(base.defense * scale))
+  });
+}
+
 function simulateFight(jid: string, user: any, enemy: any) {
   const stats = combatStats(user);
   const max = stats.maxHealth;
-  const enemyDefense = Math.floor(enemy.hp / 80);
-  const enemyAttack = Math.max(3, Math.floor(enemy.hp / 12));
+  const foe = enemyCombatStats(enemy);
+  const enemyDefense = foe.defense;
+  const enemyAttack = foe.attack;
+  const potion = SHOP.find((item) => item.id === 'health_potion');
+  const potionHeal = Math.max(1, Math.floor(Number(potion?.heal) || 100));
   let health = typeof user.health === 'number' ? Math.min(user.health, max) : max;
-  let enemyHealth = enemy.hp;
+  let enemyHealth = foe.hp;
   let rounds = 0;
   let damageTaken = 0;
   let potionsUsed = 0;
@@ -163,7 +218,10 @@ function simulateFight(jid: string, user: any, enemy: any) {
       break;
     }
 
-    const incoming = Math.max(1, enemyAttack + randomInt(-1, 2) - stats.defense);
+    const incoming = Math.max(
+      1,
+      enemyAttack + randomInt(-1, 2) - Math.floor(stats.defense / 2)
+    );
     health = Math.max(0, health - incoming);
     damageTaken += incoming;
 
@@ -171,7 +229,7 @@ function simulateFight(jid: string, user: any, enemy: any) {
 
     if (health <= Math.floor(max * 0.35) && potionsUsed < 2 && economy.itemCount(jid, 'health_potion') > 0) {
       if (economy.removeItem(jid, 'health_potion', 1)) {
-        const restored = Math.min(40, max - health);
+        const restored = Math.min(potionHeal, max - health);
         health += restored;
         healed += restored;
         potionsUsed++;
@@ -287,14 +345,12 @@ function resolveArenaFight(attackerJid: string, defenderJid: string) {
   };
 }
 
-function sendDungeonPrompt(
-  sock: any,
-  msg: any,
-  sender: string,
-  userJid: string,
-  run: any,
-  prefix = ''
-) {
+function dungeonLeaveText(run: any) {
+  const suffix = run.cleared > 0 ? ` after clearing ${run.cleared} floor(s).` : '.';
+  return `✓ You left ${run.dungeon.name}${suffix}`;
+}
+
+function sendDungeonStartPrompt(sock: any, msg: any, sender: string, userJid: string, run: any) {
   const user = economy.get(userJid);
   const stats = combatStats(user);
   const token = confirmations.create(sender, userJid, {
@@ -306,19 +362,49 @@ function sendDungeonPrompt(
       }
 
       const currentUser = economy.get(userJid);
+      run.enemyPool = dungeonEnemyPool(currentUser);
+      const maxStart = Math.max(
+        0,
+        Math.min(run.enemyPool.length - DUNGEON_FLOORS, Math.floor(run.enemyPool.length / 2) - 1)
+      );
+      run.enemyStart = randomInt(0, maxStart);
+      run.floor = 1;
+      run.enemy = dungeonEnemyAt(run, 1);
+
+      await sendDungeonFloorPrompt(activeSock, activeMsg, activeSender, userJid, run);
+    },
+    onCancel: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
+      await replies.plainReply(activeSock, activeMsg, activeSender, dungeonLeaveText(run));
+    }
+  });
+
+  return confirmations.prompt(sock, msg, sender, {
+    body: [
+      `*Dungeon — ${run.dungeon.name}*`,
+      '',
+      `*Attack:* ${stats.attack} | *Defense:* ${stats.defense} | *HP:* ${playerHealth(user, stats)}/${stats.maxHealth}`,
+      `*Cleared:* ${run.cleared} | *Earned:* ${economy.formatAmount(run.gold)} | *Points:* ${run.points}`
+    ].join('\n'),
+    footer: 'Start dungeon?',
+    confirmText: 'Start',
+    cancelText: 'Leave',
+    token
+  });
+}
+
+function sendDungeonFloorPrompt(sock: any, msg: any, sender: string, userJid: string, run: any) {
+  const user = economy.get(userJid);
+  const stats = combatStats(user);
+  const enemy = enemyCombatStats(run.enemy);
+
+  const token = confirmations.create(sender, userJid, {
+    command: 'dungeon',
+    onConfirm: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
+      const currentUser = economy.get(userJid);
       const fight = simulateFight(userJid, currentUser, run.enemy);
-      economy.update(userJid, { health: fight.health });
-
-      const header = [
-        `🏰 *${run.dungeon.name} — Floor ${run.floor}/${DUNGEON_FLOORS}*`,
-        `Enemy: ${run.enemy.name}`,
-        `*Attack:* ${fight.stats.attack} | *Defense:* ${fight.stats.defense}`,
-        `*Your HP:* ${fight.health}/${fight.maxHealth}`
-      ];
-
-      if (fight.potionsUsed) {
-        header.push(`🧪 Health Potion ×${fight.potionsUsed} (+${fight.healed} HP)`);
-      }
+      const patch: any = { health: fight.health };
+      if (fight.damageTaken > 0 || !fight.win) patch.lastDamageAt = Date.now();
+      economy.update(userJid, patch);
 
       if (!fight.win) {
         await replies.plainReply(
@@ -326,10 +412,9 @@ function sendDungeonPrompt(
           activeMsg,
           activeSender,
           [
-            ...header,
-            `✗ ${run.enemy.name} defeated you. You recovered to ${fight.health}/${fight.maxHealth} HP.`,
+            `✗ ${run.enemy.name} defeated you in ${fight.rounds} round(s).`,
             `*Floors cleared:* ${run.cleared}`,
-            `*Earned:* ${economy.formatAmount(run.gold)}`
+            `*Earned:* ${economy.formatAmount(run.gold)} | *Points:* ${run.points}`
           ].join('\n')
         );
         return;
@@ -346,11 +431,15 @@ function sendDungeonPrompt(
       run.gold += floorReward;
       run.points += floorPoints;
 
-      const result = [
-        ...header,
-        `✓ Defeated ${run.enemy.name} in ${fight.rounds} round(s)!`,
-        `*Floor reward:* ${economy.formatAmount(floorReward)} | *Points:* ${floorPoints}`
-      ];
+      await replies.plainReply(
+        activeSock,
+        activeMsg,
+        activeSender,
+        [
+          `✓ Defeated ${run.enemy.name} in ${fight.rounds} round(s)!`,
+          `*Floor reward:* ${economy.formatAmount(floorReward)} | *Points:* ${floorPoints}`
+        ].join('\n')
+      );
 
       if (run.floor >= DUNGEON_FLOORS) {
         progressChallenge(userJid, 'dungeon_clear');
@@ -359,7 +448,6 @@ function sendDungeonPrompt(
           activeMsg,
           activeSender,
           [
-            ...result,
             `✓ You cleared *${run.dungeon.name}*!`,
             `*Total reward:* ${economy.formatAmount(run.gold)} | *Points:* ${run.points}`
           ].join('\n')
@@ -368,37 +456,27 @@ function sendDungeonPrompt(
       }
 
       run.floor += 1;
-      const nextUser = economy.get(userJid);
-      run.enemy = pick(accessibleEnemies(nextUser));
-      await sendDungeonPrompt(activeSock, activeMsg, activeSender, userJid, run, result.join('\n'));
+      run.enemy = dungeonEnemyAt(run, run.floor);
+      await sendDungeonFloorPrompt(activeSock, activeMsg, activeSender, userJid, run);
     },
     onCancel: async ({ sock: activeSock, msg: activeMsg, sender: activeSender }: any) => {
-      const suffix = run.cleared > 0 ? ` after clearing ${run.cleared} floor(s).` : '.';
-      await replies.plainReply(
-        activeSock,
-        activeMsg,
-        activeSender,
-        `✓ You left ${run.dungeon.name}${suffix}`
-      );
+      await replies.plainReply(activeSock, activeMsg, activeSender, dungeonLeaveText(run));
     }
   });
 
-  const bodyLines: string[] = [];
-
-  if (prefix) bodyLines.push(prefix, '');
-
-  bodyLines.push(
-    `*Floor ${run.floor}/${DUNGEON_FLOORS}*`,
-    `Enemy: ${run.enemy.name}`,
-    `*Attack:* ${stats.attack} | *Defense:* ${stats.defense}`,
-    `*Your HP:* ${user.health}/${stats.maxHealth}`,
+  const body = [
+    `*${run.dungeon.name} — Floor ${run.floor}/${DUNGEON_FLOORS}*`,
+    '',
+    `*You:* Attack ${stats.attack} | Defense ${stats.defense} | HP ${playerHealth(user, stats)}/${stats.maxHealth}`,
+    `*${enemy.name}:* Attack ${enemy.attack} | Defense ${enemy.defense} | HP ${enemy.hp}/${enemy.maxHp}`,
+    '',
     `*Cleared:* ${run.cleared} | *Earned:* ${economy.formatAmount(run.gold)} | *Points:* ${run.points}`
-  );
+  ].join('\n');
 
   return confirmations.prompt(sock, msg, sender, {
-    body: bodyLines.join('\n'),
-    footer: run.floor === 1 ? 'Fight this enemy?' : 'Continue deeper?',
-    confirmText: run.floor === 1 ? 'Fight' : 'Continue',
+    body,
+    footer: 'Fight this enemy?',
+    confirmText: 'Fight',
     cancelText: 'Leave',
     token
   });
@@ -716,7 +794,7 @@ const arenaCommand: CommandDefinition = {
       return failed(ctx, 'You cannot challenge yourself.');
     }
 
-    if (cooldown(ctx, 'arena', 30 * 60 * 1000)) return;
+    if (cooldown(ctx, 'arena', 30 * 60 * 1000, true)) return;
 
     const fight = resolveArenaFight(ctx.userJid, target);
     const attackerName = userModel.getDisplayName(ctx.userJid);
@@ -735,16 +813,18 @@ const arenaCommand: CommandDefinition = {
     userModel.addPoints(winnerJid, points);
     progressChallenge(winnerJid, 'arena_win');
 
-    return replies.reply(
+    return replies.rawReply(
       ctx.sock,
       ctx.msg,
       ctx.sender,
       [
         `⚔️ *Arena — ${attackerName} vs ${defenderName}*`,
+        '',
         `*${attackerName}:* Attack ${fight.attackerStats.attack} | Defense ${fight.attackerStats.defense} | HP ${fight.attackerHealth}/${fight.attackerStats.maxHealth} | Lv. ${fight.attackerStats.level}`,
         `*${defenderName}:* Attack ${fight.defenderStats.attack} | Defense ${fight.defenderStats.defense} | HP ${fight.defenderHealth}/${fight.defenderStats.maxHealth} | Lv. ${fight.defenderStats.level}`,
+        '',
         `✓ *${winnerName}* defeated *${loserName}* in ${rounds} round(s)!`,
-        `*Reward:* ${economy.formatAmount(reward)} | *Points:* ${points}`
+        `*Reward:* ${economy.formatAmount(reward)} | *Points:* ${points}xp`
       ].join('\n')
     );
   }
@@ -759,7 +839,7 @@ const dungeonCommand: CommandDefinition = {
     const remaining = economy.cooldownRemaining(ctx.userJid, 'dungeon');
 
     if (remaining > 0) {
-      return replies.reply(
+      return replies.rawReply(
         ctx.sock,
         ctx.msg,
         ctx.sender,
@@ -767,26 +847,20 @@ const dungeonCommand: CommandDefinition = {
       );
     }
 
-    const user = economy.get(ctx.userJid);
     const dungeon = pick(DUNGEONS);
     const run = {
       dungeon,
       floor: 1,
-      enemy: pick(accessibleEnemies(user)),
+      enemy: null,
+      enemyPool: [],
+      enemyStart: 0,
       cleared: 0,
       gold: 0,
       points: 0,
       started: false
     };
 
-    return sendDungeonPrompt(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      ctx.userJid,
-      run,
-      `*Dungeon — ${dungeon.name}*`
-    );
+    return sendDungeonStartPrompt(ctx.sock, ctx.msg, ctx.sender, ctx.userJid, run);
   }
 };
 
