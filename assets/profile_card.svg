@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060A16"/>
+      <stop offset="0.55" stop-color="#0A1022"/>
+      <stop offset="1" stop-color="#0E1630"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{{ACCENT}}" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="{{ACCENT}}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{{ACCENT_2}}" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="{{ACCENT_2}}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111A33" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#0A1021" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{ACCENT}}"/>
+      <stop offset="1" stop-color="{{ACCENT_2}}"/>
+    </linearGradient>
+    <linearGradient id="avatarBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{{ACCENT}}"/>
+      <stop offset="1" stop-color="{{ACCENT_2}}"/>
+    </linearGradient>
+    <linearGradient id="fadeLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="{{ACCENT}}" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="{{ACCENT}}" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="{{ACCENT}}" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <clipPath id="avatarClip">
+      <circle cx="234" cy="396" r="136"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1080" height="1350" fill="url(#bg)"/>
+  <circle cx="140" cy="120" r="440" fill="url(#glowA)"/>
+  <circle cx="980" cy="1180" r="480" fill="url(#glowB)"/>
+  <path d="M -40 1120 L 1120 640" stroke="{{ACCENT}}" stroke-opacity="0.05" stroke-width="2"/>
+  <path d="M -40 1190 L 1120 710" stroke="{{ACCENT_2}}" stroke-opacity="0.04" stroke-width="2"/>
+  <rect width="1080" height="1350" fill="url(#grid)"/>
+
+  <rect x="24" y="24" width="1032" height="1302" rx="52" fill="url(#panel)" stroke="url(#accent)" stroke-opacity="0.42" stroke-width="2"/>
+  <rect x="42" y="42" width="996" height="1266" rx="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.06"/>
+  <path d="M 58 112 V 70 Q 58 58 70 58 H 112" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+  <path d="M 1022 1238 V 1280 Q 1022 1292 1010 1292 H 968" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+
+  <text x="1004" y="584" text-anchor="end" font-size="360" font-weight="700" fill="#FFFFFF" fill-opacity="0.024">{{LEVEL}}</text>
+
+  <rect x="78" y="76" width="56" height="56" rx="16" fill="url(#accent)"/>
+  <text x="106" y="116" text-anchor="middle" font-size="34" font-weight="700" fill="#07101C">Z</text>
+  <text x="154" y="102" font-size="30" font-weight="700" letter-spacing="8" fill="#F8FAFF">ZEPHYR</text>
+  <text x="154" y="132" font-size="15" font-weight="700" letter-spacing="4" fill="#8CA0C6">ADVENTURER DOSSIER</text>
+
+  <rect x="706" y="74" width="296" height="60" rx="30" fill="{{ACCENT}}" fill-opacity="0.11" stroke="url(#accent)" stroke-opacity="0.65" stroke-width="2"/>
+  <circle cx="738" cy="104" r="7" fill="url(#accent)"/>
+  <text x="872" y="112" text-anchor="middle" font-size="23" font-weight="700" letter-spacing="3" fill="{{ACCENT}}">{{TIER}}</text>
+
+  <path d="M 78 166 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <path d="M 78 166 H 194" stroke="url(#accent)" stroke-width="2"/>
+
+  <circle cx="234" cy="396" r="168" fill="none" stroke="url(#accent)" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="3 12"/>
+  <circle cx="234" cy="396" r="148" fill="none" stroke="url(#accent)" stroke-opacity="0.9" stroke-width="4"/>
+  <circle cx="234" cy="396" r="140" fill="#0B1122"/>
+  <g clip-path="url(#avatarClip)">
+    <rect x="98" y="260" width="272" height="272" fill="url(#avatarBg)"/>
+    <path d="M 98 462 L 370 330" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2"/>
+    <path d="M 98 500 L 370 368" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+    <text x="234" y="438" text-anchor="middle" font-size="104" font-weight="700" fill="#FFFFFF" fill-opacity="0.96">{{INITIALS}}</text>
+    {{AVATAR_IMAGE}}
+  </g>
+  <circle cx="234" cy="396" r="136" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+  <circle cx="340" cy="494" r="22" fill="#0A1021"/>
+  <circle cx="340" cy="494" r="13" fill="url(#accent)"/>
+
+  <circle cx="426" cy="292" r="5" fill="{{ACCENT}}"/>
+  <text x="444" y="299" font-size="17" font-weight="700" letter-spacing="5" fill="#8CA0C6">ADVENTURER PROFILE</text>
+  <text x="420" y="378" font-size="{{NAME_SIZE}}" font-weight="700" fill="#F8FAFF">{{NAME}}</text>
+  <text x="420" y="430" font-size="29" font-weight="600" fill="{{ACCENT}}">{{HANDLE}}</text>
+  <rect x="420" y="464" width="196" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <text x="518" y="498" text-anchor="middle" font-size="20" font-weight="700" letter-spacing="2" fill="#F8FAFF">LEVEL {{LEVEL}}</text>
+
+  <text x="78" y="614" font-size="17" font-weight="700" letter-spacing="4" fill="#8CA0C6">LEVEL PROGRESS</text>
+  <text x="1002" y="614" text-anchor="end" font-size="18" font-weight="700" fill="#8CA0C6">{{PROGRESS}}%  &#8226;  {{NEXT_LEVEL_XP}} XP TO NEXT LEVEL</text>
+  <rect x="78" y="634" width="924" height="26" rx="13" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <rect x="78" y="634" width="{{PROGRESS_WIDTH}}" height="26" rx="13" fill="url(#accent)"/>
+  <rect x="86" y="639" width="{{PROGRESS_HIGHLIGHT}}" height="7" rx="3.5" fill="#FFFFFF" fill-opacity="0.18"/>
+
+  <rect x="78" y="704" width="448" height="160" rx="28" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.075"/>
+  <rect x="78" y="734" width="5" height="100" rx="2.5" fill="url(#accent)"/>
+  <circle cx="128" cy="754" r="25" fill="{{ACCENT}}" fill-opacity="0.12" stroke="{{ACCENT}}" stroke-opacity="0.28"/>
+  <g transform="translate(128 754)" fill="none" stroke="{{ACCENT}}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-15" y="-10" width="30" height="21" rx="5"/>
+    <path d="M 15 -4 H 21 V 6 H 15"/>
+    <circle cx="11" cy="1" r="1.5" fill="{{ACCENT}}" stroke="none"/>
+  </g>
+  <text x="174" y="744" font-size="16" font-weight="700" letter-spacing="3" fill="#8CA0C6">WALLET</text>
+  <text x="174" y="804" font-size="38" font-weight="700" fill="#F8FAFF">{{WALLET}}</text>
+  <text x="174" y="838" font-size="16" fill="#6F84AA">Available gold</text>
+
+  <rect x="554" y="704" width="448" height="160" rx="28" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.075"/>
+  <rect x="554" y="734" width="5" height="100" rx="2.5" fill="#FB7185"/>
+  <circle cx="604" cy="754" r="25" fill="#FB7185" fill-opacity="0.12" stroke="#FB7185" stroke-opacity="0.28"/>
+  <path transform="translate(604 754)" d="M 0 15 C -19 3 -23 -10 -15 -18 C -8 -24 -2 -20 0 -14 C 2 -20 8 -24 15 -18 C 23 -10 19 3 0 15 Z" fill="#FB7185"/>
+  <text x="650" y="744" font-size="16" font-weight="700" letter-spacing="3" fill="#8CA0C6">HEALTH</text>
+  <text x="650" y="800" font-size="38" font-weight="700" fill="#F8FAFF">{{HEALTH}}</text>
+  <text x="962" y="800" text-anchor="end" font-size="20" font-weight="700" fill="#FB7185">{{HEALTH_PCT}}%</text>
+  <rect x="650" y="818" width="312" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.07"/>
+  <rect x="650" y="818" width="{{HEALTH_WIDTH}}" height="10" rx="5" fill="#FB7185"/>
+
+  <rect x="78" y="890" width="448" height="160" rx="28" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.075"/>
+  <rect x="78" y="920" width="5" height="100" rx="2.5" fill="url(#accent)"/>
+  <circle cx="128" cy="940" r="25" fill="{{ACCENT}}" fill-opacity="0.12" stroke="{{ACCENT}}" stroke-opacity="0.28"/>
+  <g transform="translate(128 940)" fill="none" stroke="{{ACCENT}}" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M 0 -16 L 14 0 L 0 16 L -14 0 Z"/>
+    <path d="M 0 -7 L 6 0 L 0 7 L -6 0 Z" fill="{{ACCENT}}" stroke="none"/>
+  </g>
+  <text x="174" y="930" font-size="16" font-weight="700" letter-spacing="3" fill="#8CA0C6">ECONOMY RANK</text>
+  <text x="174" y="990" font-size="40" font-weight="700" fill="#F8FAFF">#{{RANK}}</text>
+  <text x="174" y="1024" font-size="16" fill="#6F84AA">Global standing</text>
+
+  <rect x="554" y="890" width="448" height="160" rx="28" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.075"/>
+  <rect x="554" y="920" width="5" height="100" rx="2.5" fill="url(#accent)"/>
+  <circle cx="604" cy="940" r="25" fill="{{ACCENT}}" fill-opacity="0.12" stroke="{{ACCENT}}" stroke-opacity="0.28"/>
+  <path transform="translate(604 940)" d="M 4 -18 L -12 2 H -1 L -4 18 L 12 -3 H 1 Z" fill="{{ACCENT}}"/>
+  <text x="650" y="930" font-size="16" font-weight="700" letter-spacing="3" fill="#8CA0C6">POINTS</text>
+  <text x="650" y="990" font-size="40" font-weight="700" fill="#F8FAFF">{{POINTS}}</text>
+  <text x="650" y="1024" font-size="16" fill="#6F84AA">Experience points</text>
+
+  <path d="M 78 1104 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <text x="78" y="1148" font-size="16" font-weight="700" letter-spacing="3" fill="#6F84AA">MEMBER SINCE</text>
+  <text x="78" y="1190" font-size="30" font-weight="700" fill="#F8FAFF">{{JOINED}}</text>
+  <text x="1002" y="1148" text-anchor="end" font-size="16" font-weight="700" letter-spacing="3" fill="#6F84AA">DOSSIER ID</text>
+  <text x="1002" y="1190" text-anchor="end" font-size="30" font-weight="700" fill="{{ACCENT}}">{{MEMBER_CODE}}</text>
+
+  <path d="M 78 1254 H 300" stroke="url(#fadeLine)" stroke-width="1.5"/>
+  <text x="540" y="1262" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="4" fill="#8CA0C6">KEEP EXPLORING &#8226; KEEP LEVELING</text>
+  <path d="M 780 1254 H 1002" stroke="url(#fadeLine)" stroke-width="1.5"/>
+</svg>
