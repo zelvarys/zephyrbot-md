@@ -55,9 +55,7 @@ const wordle = checkStringList('wordle');
 expectContent(wordle.every((word) => /^[a-z]{5}$/.test(word)), 'wordle contains invalid words');
 expectContent(wordle.every((word) => isWord(word)), 'wordle contains words missing from the dictionary');
 
-const starters = checkStringList('wordchain_starters');
-expectContent(starters.every((word) => /^[a-z]{3,9}$/.test(word)), 'wordchain_starters contains invalid words');
-expectContent(starters.every((word) => isWord(word)), 'wordchain_starters contains words missing from the dictionary');
+expectContent(wordle.some((word) => /[aeilnorstuy]$/.test(word)), 'wordle must contain valid wordchain starters');
 
 const trivia = load('trivia_questions');
 expectContent(Array.isArray(trivia) && trivia.length > 0, 'trivia_questions must be a non-empty array');
@@ -158,7 +156,7 @@ if (contentProblems.length > 0) {
   process.exit(1);
 }
 
-console.log(`Content: ${wordle.length} wordle words, ${starters.length} chain starters, ${trivia.length} trivia questions, ${economyKeys.reduce((total, key) => total + economy[key].length, 0)} economy entries.`);
+console.log(`Content: ${wordle.length} wordle words, ${trivia.length} trivia questions, ${economyKeys.reduce((total, key) => total + economy[key].length, 0)} economy entries.`);
 console.log('\nSmoke check passed.');
 
 export {};

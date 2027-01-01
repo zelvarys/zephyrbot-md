@@ -3,9 +3,17 @@ const { load } = require('../../utils/contentLoader');
 
 const minPlayers = 3;
 const maxPlayers = 8;
+const STARTER_ENDINGS = new Set(['a', 'e', 'i', 'l', 'n', 'o', 'r', 's', 't', 'u', 'y']);
+
+function starterWords() {
+  const pool = (load('wordle') || [])
+    .map((word) => String(word || '').trim().toLowerCase())
+    .filter((word) => /^[a-z]{4,9}$/.test(word) && STARTER_ENDINGS.has(word.slice(-1)));
+  return pool.length ? [...new Set(pool)] : ['about'];
+}
 
 function startGame(orderedPlayers) {
-  const starters = load('wordchain_starters');
+  const starters = starterWords();
   const starter = starters[Math.floor(Math.random() * starters.length)].toUpperCase();
 
   const state = {

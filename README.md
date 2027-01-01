@@ -169,7 +169,6 @@ Content that ships with the bot lives in `content/` and is committed:
 
 - `economy.json`
 - `wordle.json`
-- `wordchain_starters.json`
 - `wyr.json`
 - `proverbs.json`
 - `truths.json`
