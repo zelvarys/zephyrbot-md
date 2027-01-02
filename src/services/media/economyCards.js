@@ -112,6 +112,20 @@ function inventoryTotalValue(items) {
   }, 0);
 }
 
+function fitOwnerHeader(owner) {
+  const chars = [...owner].length;
+  let size = 14;
+  let spacing = 2;
+
+  while (size > 8 && chars * (size * 0.68 + spacing) > 516) {
+    size -= 1;
+    if (size < 12) spacing = 1;
+    if (size < 10) spacing = 0;
+  }
+
+  return { size, spacing };
+}
+
 function inventoryRow(item, x, y, width) {
   const rowHeight = INVENTORY_ROW_HEIGHT;
   const maxNameChars = width < 600 ? 17 : 42;
@@ -175,7 +189,8 @@ function buildInventoryCard(stats) {
   const { body, bottom } = buildInventoryBody(items);
   const footerY = bottom + 40;
   const height = footerY + FOOTER_HEIGHT;
-  const owner = truncate(cleanText(stats.owner, 'Adventurer'), 18);
+  const owner = cleanText(stats.owner, 'Adventurer');
+  const ownerFit = fitOwnerHeader(owner);
   const prefix = cleanText(stats.prefix, '/');
   const hasItems = items.length > 0;
 
@@ -185,6 +200,8 @@ function buildInventoryCard(stats) {
     INNER_HEIGHT: String(height - 84),
     FOOTER_Y: String(footerY),
     OWNER: escapeXml(owner),
+    OWNER_SIZE: String(ownerFit.size),
+    OWNER_SPACING: String(ownerFit.spacing),
     TOTAL_VALUE: escapeXml(`${Math.floor(inventoryTotalValue(items))}g`),
     BODY: body,
     HINT_LINE: escapeXml(

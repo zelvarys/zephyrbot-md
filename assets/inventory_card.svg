@@ -47,7 +47,7 @@
     <path d="M -4 3 V 14"/>
   </g>
   <text x="154" y="102" font-size="30" font-weight="700" letter-spacing="6" fill="#F8FAFF">INVENTORY</text>
-  <text x="154" y="133" font-size="14" font-weight="700" letter-spacing="2" fill="#8AAFAC">{{OWNER}}</text>
+  <text x="154" y="133" font-size="{{OWNER_SIZE}}" font-weight="700" letter-spacing="{{OWNER_SPACING}}" fill="#8AAFAC">{{OWNER}}</text>
 
   <rect x="694" y="68" width="308" height="70" rx="24" fill="#34D399" fill-opacity="0.09" stroke="#34D399" stroke-opacity="0.5" stroke-width="2"/>
   <circle cx="726" cy="103" r="16" fill="#34D399" fill-opacity="0.18"/>
