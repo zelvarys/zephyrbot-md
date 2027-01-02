@@ -13,10 +13,10 @@ module.exports = [
   {
     name: 'leaderboard',
     category: 'Adventure',
-    description: 'Show the XP leaderboard',
-    usage: 'leaderboard [count]',
+    description: 'Show the top 10 XP leaderboard',
+    usage: 'leaderboard',
     order: 2,
-    handler: ({ sock, msg, sender, userJid, args }) =>
-      userCommands.leaderboard(sock, msg, sender, userJid, args)
+    handler: ({ sock, msg, sender }) =>
+      userCommands.leaderboard(sock, msg, sender)
   }
 ];

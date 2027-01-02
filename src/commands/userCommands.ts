@@ -6,6 +6,7 @@ const jid = require('../utils/jidHelpers');
 const { getTierName, getLevelProgress, levelFromXp } = require('../utils/formatHelpers');
 const { getTargetJid } = require('../utils/targetHelpers');
 const profileCard = require('../services/media/profileCard');
+const leaderboardCard = require('../services/media/leaderboardCard');
 const replies = require('../utils/replyHelpers');
 
 // -------------------- profile --------------------
@@ -69,31 +70,32 @@ async function profile(sock, msg, sender, userJid) {
 
 // -------------------- leaderboard --------------------
 
-async function leaderboard(sock, msg, sender, userJid, args) {
-  let limit = args[0] ? parseInt(args[0]) : 10;
-  if (limit > 100) limit = 100;
-
-  const users = userModel.getLeaderboard(limit);
-
-  let text = '';
-
-  users.forEach((user, index) => {
-    const displayName = userModel.getDisplayName(user.jid);
+async function leaderboard(sock, msg, sender) {
+  const users = userModel.getLeaderboard(10).map((user) => {
     const points = Number(user.points) || 0;
     const level = levelFromXp(Number(user.xp) || points);
-    const tier = getTierName(level);
-    text += `#${index + 1}. ${displayName}\n   Lv ${level} • ${tier} • ${points} Points`;
-
-    if (index < users.length - 1) {
-      text += '\n\n';
-    } else {
-      text += '\n';
-    }
+    return {
+      name: userModel.getDisplayName(user.jid),
+      level,
+      tier: getTierName(level),
+      points
+    };
   });
 
-  text += `\n*Total Players:* ${userModel.getAllCount()}`;
+  let png: Buffer | null = null;
 
-  await sock.sendMessage(sender, { text }, { quoted: msg });
+  try {
+    png = await leaderboardCard.renderLeaderboardCardPng({
+      players: users,
+      totalPlayers: userModel.getAllCount()
+    });
+  } catch (err) {
+    console.error('Leaderboard card render failed:', (err as Error).message);
+  }
+
+  if (!png) return replies.reply(sock, msg, sender, replies.unavailable());
+
+  return sock.sendMessage(sender, { image: png }, { quoted: msg });
 }
 
 // -------------------- username --------------------

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="{{HEIGHT}}" viewBox="0 0 1080 {{HEIGHT}}" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070A14"/>
+      <stop offset="0.55" stop-color="#0C1226"/>
+      <stop offset="1" stop-color="#121A33"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FBBF24" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#A78BFA" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#131B32" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#0A1021" stop-opacity="0.97"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse">
+      <path d="M 54 0 L 0 0 0 54" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1080" height="{{HEIGHT}}" fill="url(#bg)"/>
+  <circle cx="140" cy="110" r="430" fill="url(#glowA)"/>
+  <circle cx="980" cy="{{HEIGHT}}" r="470" fill="url(#glowB)"/>
+  <path d="M -40 {{HEIGHT}} L 1120 620" stroke="#FBBF24" stroke-opacity="0.045" stroke-width="2"/>
+  <rect width="1080" height="{{HEIGHT}}" fill="url(#grid)"/>
+
+  <rect x="24" y="24" width="1032" height="{{PANEL_HEIGHT}}" rx="52" fill="url(#panel)" stroke="url(#accent)" stroke-opacity="0.42" stroke-width="2"/>
+  <rect x="42" y="42" width="996" height="{{INNER_HEIGHT}}" rx="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.06"/>
+  <path d="M 58 112 V 70 Q 58 58 70 58 H 112" fill="none" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+
+  <rect x="78" y="76" width="56" height="56" rx="16" fill="url(#accent)"/>
+  <g transform="translate(106 104)" fill="none" stroke="#1A1302" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M -12 -13 H 12 V -2 C 12 6 7 12 0 12 C -7 12 -12 6 -12 -2 Z"/>
+    <path d="M -12 -9 H -19 V -3 C -19 4 -15 8 -10 8"/>
+    <path d="M 12 -9 H 19 V -3 C 19 4 15 8 10 8"/>
+    <path d="M 0 12 V 19"/>
+    <path d="M -9 19 H 9"/>
+  </g>
+  <text x="154" y="106" font-size="30" font-weight="700" letter-spacing="6" fill="#F8FAFF">LEADERBOARD</text>
+  <text x="154" y="135" font-size="14" font-weight="700" letter-spacing="3" fill="#A79B7C">TOP 10 PLAYERS</text>
+
+  <rect x="694" y="68" width="308" height="70" rx="24" fill="#FBBF24" fill-opacity="0.09" stroke="#FBBF24" stroke-opacity="0.5" stroke-width="2"/>
+  <circle cx="726" cy="103" r="16" fill="#FBBF24" fill-opacity="0.18"/>
+  <g transform="translate(726 103)" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="-4" cy="-4" r="4"/>
+    <path d="M -10 8 C -10 3 -7 1 -4 1 C -1 1 2 3 2 8"/>
+    <circle cx="5" cy="-5" r="3"/>
+    <path d="M 2 4 C 3 2 5 1 7 1 C 10 1 12 3 12 7"/>
+  </g>
+  <text x="752" y="96" font-size="12" font-weight="700" letter-spacing="3" fill="#A79B7C">TOTAL PLAYERS</text>
+  <text x="752" y="124" font-size="23" font-weight="700" fill="#FBBF24">{{TOTAL_PLAYERS}}</text>
+
+  <path d="M 78 174 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <path d="M 78 174 H 194" stroke="url(#accent)" stroke-width="2"/>
+
+  {{BODY}}
+</svg>
