@@ -3,7 +3,6 @@ const userModel = require('../models/userModel');
 const economy = require('../models/economyModel');
 const cryptoClient = require('../services/external/cryptoClient');
 const jid = require('../utils/jidHelpers');
-const groupHelpers = require('../utils/groupHelpers');
 const { getTierName, getLevelProgress, levelFromXp } = require('../utils/formatHelpers');
 const { getTargetJid } = require('../utils/targetHelpers');
 const profileCard = require('../services/media/profileCard');
@@ -30,12 +29,10 @@ async function profile(sock, msg, sender, userJid) {
   const tier = getTierName(level);
   const maxHealth = economy.maxHealth(balance);
   const username = typeof user.username === 'string' ? user.username.trim() : '';
-  const digits = String(groupHelpers.jidToNumber(targetJid) || '').replace(/\D/g, '');
-  const memberCode = `ZP-${(digits.slice(-6) || '000000').padStart(6, '0')}`;
 
   const details = {
     name: userModel.getDisplayName(targetJid),
-    handle: username ? `@${username}` : `Member ${memberCode}`,
+    handle: username ? `@${username}` : '',
     tier,
     level,
     progress,
@@ -45,8 +42,7 @@ async function profile(sock, msg, sender, userJid) {
     maxHealth,
     rank,
     points: Number(user.points) || 0,
-    joined: formatJoinDate(user.joinDate),
-    memberCode
+    joined: formatJoinDate(user.joinDate)
   };
 
   const avatar = await profileCard.fetchAvatarDataUri(sock, targetJid);

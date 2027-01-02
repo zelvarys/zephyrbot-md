@@ -5,9 +5,9 @@ const documents = require('../documents/documentBuilder');
 
 const TEMPLATE_PATH = path.join(__dirname, '../../../assets/profile_card.svg');
 const CARD_WIDTH = 1080;
-const CARD_HEIGHT = 1350;
+const CARD_HEIGHT = 1140;
 const PROGRESS_TRACK_WIDTH = 924;
-const HEALTH_TRACK_WIDTH = 312;
+const HEALTH_TRACK_WIDTH = 924;
 const MAX_AVATAR_BYTES = 4 * 1024 * 1024;
 
 const TIER_PALETTES = {
@@ -126,6 +126,11 @@ function buildProfileCardSvg(stats, avatarDataUri = '') {
   const healthPct = maxHealth > 0 ? Math.round((health / maxHealth) * 100) : 0;
   const healthWidth = Math.round((HEALTH_TRACK_WIDTH * healthPct) / 100);
   const level = Math.max(1, Math.floor(Number(stats.level) || 1));
+  const rank = cleanText(stats.rank, '?');
+  const handle = truncate(cleanText(stats.handle), 14);
+  const rankLine = handle
+    ? `${handle}  •  #${rank}  •  ECONOMY RANK`
+    : `#${rank}  •  ECONOMY RANK`;
 
   const avatarImage = avatarDataUri
     ? `<image href="${avatarDataUri}" x="98" y="260" width="272" height="272" preserveAspectRatio="xMidYMid slice"/>`
@@ -138,7 +143,7 @@ function buildProfileCardSvg(stats, avatarDataUri = '') {
     INITIALS: documents.escapeXml(initialsFor(rawName)),
     NAME_SIZE: String(fitNameSize(name)),
     NAME: documents.escapeXml(name),
-    HANDLE: documents.escapeXml(truncate(cleanText(stats.handle), 28)),
+    RANK_LINE: documents.escapeXml(rankLine),
     TIER: documents.escapeXml(tier.toUpperCase()),
     LEVEL: String(level),
     PROGRESS: String(progress),
@@ -149,10 +154,9 @@ function buildProfileCardSvg(stats, avatarDataUri = '') {
     HEALTH: `${health}/${maxHealth}`,
     HEALTH_PCT: String(healthPct),
     HEALTH_WIDTH: String(healthWidth),
-    RANK: documents.escapeXml(cleanText(stats.rank, '?')),
+    HEALTH_HIGHLIGHT: String(Math.max(0, healthWidth - 16)),
     POINTS: documents.escapeXml(formatNumber(stats.points)),
-    JOINED: documents.escapeXml(cleanText(stats.joined, 'Unknown')),
-    MEMBER_CODE: documents.escapeXml(cleanText(stats.memberCode, 'ZP-000000'))
+    JOINED: documents.escapeXml(cleanText(stats.joined, 'Unknown'))
   };
 
   return loadTemplate().replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, key) =>
