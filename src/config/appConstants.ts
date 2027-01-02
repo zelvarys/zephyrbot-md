@@ -94,7 +94,6 @@ const categoryReactions = {
   Fun: '⏳️',
   Games: '⏳️',
   General: '⏳️',
-  'IMAGE-FX': '⏳️',
   Search: '🔍',
   Tools: '⏳️'
 };

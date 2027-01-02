@@ -15,7 +15,6 @@ const CATEGORY_ORDER = [
   'Fun',
   'Games',
   'General',
-  'IMAGE-FX',
   'Search',
   'Tools'
 ];

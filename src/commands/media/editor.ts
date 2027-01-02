@@ -52,8 +52,31 @@ const EFFECTS: Effect[] = [
   }
 ];
 
-function createHandler(effect: Effect) {
-  return async (ctx: CommandContext) => {
+const usage = EFFECTS.map((effect) => `imagefx ${effect.name} (reply an image)`);
+
+const imagefxCommand: CommandDefinition = {
+  name: 'imagefx',
+  category: 'Fun',
+  description: 'Apply an image effect to a replied image or sticker',
+  usage,
+  order: 10,
+  handler: async (ctx: CommandContext) => {
+    const requested = String(ctx.args[0] || '').trim().toLowerCase();
+    const effect = EFFECTS.find((item) => item.name === requested);
+
+    if (!effect) {
+      return replies.reply(
+        ctx.sock,
+        ctx.msg,
+        ctx.sender,
+        replies.missingInput(usage, config.prefix, {
+          command: 'imagefx',
+          description: 'Apply an image effect to a replied image or sticker.',
+          body: `Effects: ${EFFECTS.map((item) => item.name).join(', ')}`
+        })
+      );
+    }
+
     const media = await downloadQuotedMedia(ctx.sock, ctx.msg);
 
     if (!media) {
@@ -61,7 +84,7 @@ function createHandler(effect: Effect) {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.missingInput(`${effect.name} (reply an image)`, config.prefix)
+        replies.missingInput(`imagefx ${effect.name} (reply an image)`, config.prefix)
       );
     }
 
@@ -88,16 +111,7 @@ function createHandler(effect: Effect) {
     } catch (err) {
       return replies.reply(ctx.sock, ctx.msg, ctx.sender, replies.unavailable());
     }
-  };
-}
+  }
+};
 
-const commands: CommandDefinition[] = EFFECTS.map((effect, index) => ({
-  name: effect.name,
-  category: 'IMAGE-FX',
-  description: effect.description,
-  usage: `${effect.name} (reply an image)`,
-  order: 10 + index,
-  handler: createHandler(effect)
-}));
-
-module.exports = commands;
+module.exports = [imagefxCommand];
