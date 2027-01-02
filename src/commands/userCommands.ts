@@ -29,11 +29,9 @@ async function profile(sock, msg, sender, userJid) {
   const { level, progress, nextLevelXp } = getLevelProgress(user.xp);
   const tier = getTierName(level);
   const maxHealth = economy.maxHealth(balance);
-  const username = typeof user.username === 'string' ? user.username.trim() : '';
 
   const details = {
     name: userModel.getDisplayName(targetJid),
-    handle: username ? `@${username}` : '',
     tier,
     level,
     progress,
