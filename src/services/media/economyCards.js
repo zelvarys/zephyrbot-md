@@ -4,13 +4,13 @@ const documents = require('../documents/documentBuilder');
 
 const CARD_WIDTH = 1080;
 const BODY_START_Y = 212;
-const FOOTER_HEIGHT = 148;
+const FOOTER_HEIGHT = 128;
 const SHOP_ROW_HEIGHT = 82;
 const SHOP_ROW_STEP = 92;
 const SHOP_CATEGORY_HEIGHT = 48;
 const SHOP_CATEGORY_GAP = 10;
-const INVENTORY_ROW_HEIGHT = 76;
-const INVENTORY_ROW_STEP = 88;
+const INVENTORY_ROW_HEIGHT = 66;
+const INVENTORY_ROW_STEP = 78;
 const INVENTORY_COLUMN_GAP = 24;
 const INVENTORY_CONTENT_WIDTH = 924;
 
@@ -44,12 +44,6 @@ function renderTemplate(kind, values) {
   return loadTemplate(kind).replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, key) =>
     Object.prototype.hasOwnProperty.call(values, key) ? values[key] : match
   );
-}
-
-function shopSummary(categories) {
-  const categoryCount = categories.length;
-  const itemCount = categories.reduce((total, category) => total + category.items.length, 0);
-  return `${itemCount} ${itemCount === 1 ? 'ITEM' : 'ITEMS'}  •  ${categoryCount} ${categoryCount === 1 ? 'CATEGORY' : 'CATEGORIES'}`;
 }
 
 function buildShopBody(categories) {
@@ -95,7 +89,6 @@ function buildShopCard(stats) {
   const { body, bottom } = buildShopBody(categories);
   const footerY = bottom + 40;
   const height = footerY + FOOTER_HEIGHT;
-  const owner = truncate(cleanText(stats.owner, 'Adventurer'), 18);
   const prefix = cleanText(stats.prefix, '/');
 
   const values = {
@@ -103,21 +96,12 @@ function buildShopCard(stats) {
     PANEL_HEIGHT: String(height - 48),
     INNER_HEIGHT: String(height - 84),
     FOOTER_Y: String(footerY),
-    OWNER: escapeXml(owner),
-    ITEM_SUMMARY: escapeXml(shopSummary(categories)),
     WALLET: escapeXml(cleanText(stats.wallet, '0g')),
     BODY: body,
-    HINT_TITLE: escapeXml('Reply with an item number to buy'),
-    HINT_SUBTITLE: escapeXml(`or use ${prefix}buy <item> [quantity]`)
+    HINT_LINE: escapeXml(`Reply with an item number to buy  •  or use ${prefix}buy <item> [quantity]`)
   };
 
   return { svg: renderTemplate('shop', values), height };
-}
-
-function inventorySummary(items) {
-  if (!items.length) return 'NO ITEMS';
-  const totalCount = items.reduce((total, item) => total + (Number(item.count) || 0), 0);
-  return `${items.length} ${items.length === 1 ? 'TYPE' : 'TYPES'}  •  ${totalCount} ${totalCount === 1 ? 'ITEM' : 'ITEMS'}`;
 }
 
 function inventoryTotalValue(items) {
@@ -130,7 +114,7 @@ function inventoryTotalValue(items) {
 
 function inventoryRow(item, x, y, width) {
   const rowHeight = INVENTORY_ROW_HEIGHT;
-  const maxNameChars = width < 600 ? 22 : 42;
+  const maxNameChars = width < 600 ? 17 : 42;
   const name = truncate(cleanText(item.name, 'Item'), maxNameChars);
   const count = Math.max(0, Math.floor(Number(item.count) || 0));
   const sell = Math.max(0, Math.floor(Number(item.sell) || 0));
@@ -138,11 +122,10 @@ function inventoryRow(item, x, y, width) {
   return [
     '<g>',
     `<rect x="${x}" y="${y}" width="${width}" height="${rowHeight}" rx="20" fill="#FFFFFF" fill-opacity="0.035" stroke="#FFFFFF" stroke-opacity="0.07"/>`,
-    `<circle cx="${x + 38}" cy="${y + 38}" r="22" fill="#34D399" fill-opacity="0.14" stroke="#34D399" stroke-opacity="0.35"/>`,
-    `<text x="${x + 38}" y="${y + 46}" text-anchor="middle" font-size="21" font-weight="700" fill="#34D399">${Number(item.number) || ''}</text>`,
-    `<text x="${x + 72}" y="${y + 33}" font-size="21" font-weight="700" fill="#F8FAFF">${escapeXml(name)}</text>`,
-    `<text x="${x + width - 24}" y="${y + 33}" text-anchor="end" font-size="21" font-weight="700" fill="#34D399">×${count}</text>`,
-    `<text x="${x + width - 24}" y="${y + 58}" text-anchor="end" font-size="14" font-weight="600" fill="#8AAFAC">${sell}g each</text>`,
+    `<circle cx="${x + 38}" cy="${y + 33}" r="20" fill="#34D399" fill-opacity="0.14" stroke="#34D399" stroke-opacity="0.35"/>`,
+    `<text x="${x + 38}" y="${y + 40}" text-anchor="middle" font-size="20" font-weight="700" fill="#34D399">${Number(item.number) || ''}</text>`,
+    `<text x="${x + 72}" y="${y + 40}" font-size="21" font-weight="700" fill="#F8FAFF">${escapeXml(name)}</text>`,
+    `<text x="${x + width - 24}" y="${y + 40}" text-anchor="end" font-size="14" font-weight="600" fill="#8AAFAC"><tspan font-size="20" font-weight="700" fill="#34D399">×${count}</tspan><tspan dx="8" fill="#8AAFAC">${sell}g each</tspan></text>`,
     '</g>'
   ].join('');
 }
@@ -202,14 +185,12 @@ function buildInventoryCard(stats) {
     INNER_HEIGHT: String(height - 84),
     FOOTER_Y: String(footerY),
     OWNER: escapeXml(owner),
-    ITEM_SUMMARY: escapeXml(inventorySummary(items)),
     TOTAL_VALUE: escapeXml(`${Math.floor(inventoryTotalValue(items))}g`),
     BODY: body,
-    HINT_TITLE: escapeXml(
-      hasItems ? 'Reply with an item number to sell' : `Use ${prefix}shop to browse the market`
-    ),
-    HINT_SUBTITLE: escapeXml(
-      hasItems ? `or use ${prefix}sell <item> [quantity]` : 'Your purchased items will appear here.'
+    HINT_LINE: escapeXml(
+      hasItems
+        ? `Reply with an item number to sell  •  or use ${prefix}sell <item> [quantity]`
+        : `Use ${prefix}shop to browse the market`
     )
   };
 

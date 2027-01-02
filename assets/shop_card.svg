@@ -49,8 +49,7 @@
     <path d="M -13 -6 H 13 L 15 15 H -15 Z"/>
     <path d="M -6 -6 V -11 A 6 6 0 0 1 6 -11 V -6"/>
   </g>
-  <text x="154" y="102" font-size="30" font-weight="700" letter-spacing="6" fill="#F8FAFF">ZEPHYR MARKET</text>
-  <text x="154" y="133" font-size="14" font-weight="700" letter-spacing="2" fill="#A79B7C">{{OWNER}}  &#8226;  {{ITEM_SUMMARY}}</text>
+  <text x="154" y="116" font-size="30" font-weight="700" letter-spacing="6" fill="#F8FAFF">SHOP</text>
 
   <rect x="694" y="68" width="308" height="70" rx="24" fill="#FBBF24" fill-opacity="0.09" stroke="#FBBF24" stroke-opacity="0.5" stroke-width="2"/>
   <circle cx="726" cy="103" r="16" fill="#FBBF24" fill-opacity="0.18"/>
@@ -66,8 +65,7 @@
   <g transform="translate(0 {{FOOTER_Y}})">
     <path d="M 78 0 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
     <path d="M 78 0 H 194" stroke="url(#accent)" stroke-width="2"/>
-    <text x="540" y="48" text-anchor="middle" font-size="21" font-weight="700" fill="#F8FAFF">{{HINT_TITLE}}</text>
-    <text x="540" y="80" text-anchor="middle" font-size="15" font-weight="600" letter-spacing="1" fill="#A79B7C">{{HINT_SUBTITLE}}</text>
-    <path d="M 456 106 H 624" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
+    <text x="540" y="52" text-anchor="middle" font-size="21" font-weight="700" fill="#F8FAFF">{{HINT_LINE}}</text>
+    <path d="M 456 86 H 624" stroke="url(#accent)" stroke-width="3" stroke-linecap="round"/>
   </g>
 </svg>
