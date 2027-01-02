@@ -18,7 +18,6 @@ const ORES: any[] = content.ores || [];
 const ENEMIES: any[] = content.enemies || [];
 const DUNGEONS: any[] = content.dungeons || [];
 const TREASURES: any[] = content.treasures || [];
-const JOBS: any[] = content.jobs || [];
 const CHALLENGES: any[] = (content.challenges || []).filter(
   (challenge: any) => challenge && typeof challenge === 'object' && challenge.id && challenge.description
 );
@@ -723,28 +722,6 @@ const dailychallengeCommand: CommandDefinition = {
   }
 };
 
-const workCommand: CommandDefinition = {
-  name: 'work',
-  category: 'Adventure',
-  description: 'Work a job for gold',
-  usage: 'work',
-  handler: async (ctx) => {
-    if (cooldown(ctx, 'work', 60 * 60 * 1000)) return;
-
-    const job = pick(JOBS);
-    const reward = randomInt(job.min, job.max);
-    economy.add(ctx.userJid, reward);
-    progressChallenge(ctx.userJid, 'work');
-
-    return replies.rawReply(
-      ctx.sock,
-      ctx.msg,
-      ctx.sender,
-      `✓ You worked as a *${job.name}* and earned *${economy.formatAmount(reward)}*.`
-    );
-  }
-};
-
 const rouletteCommand: CommandDefinition = {
   name: 'roulette',
   category: 'Adventure',
@@ -919,25 +896,20 @@ const fishCommand: CommandDefinition = {
   description: 'Go fishing for items',
   usage: 'fish',
   handler: async (ctx) => {
-    const user = economy.get(ctx.userJid);
-    const hasNet = economy.itemCount(ctx.userJid, 'fishing_net') > 0;
     const hasRod = economy.itemCount(ctx.userJid, 'fishing_rod') > 0;
     const bait = economy.itemCount(ctx.userJid, 'fishing_bait');
-    let method = '';
 
-    if (hasNet) {
-      method = 'net';
-    } else if (hasRod && bait > 0) {
-      method = 'rod';
-    } else if (hasRod) {
-      return failed(ctx, 'You need Fishing Bait to fish with your rod, or a Fishing Net.');
-    } else {
-      return failed(ctx, 'You need a Fishing Rod and Fishing Bait, or a Fishing Net, to fish.');
+    if (!hasRod) {
+      return failed(ctx, 'You need a Fishing Rod to fish.');
+    }
+
+    if (bait <= 0) {
+      return failed(ctx, 'You need Fishing Bait to fish with your rod.');
     }
 
     if (cooldown(ctx, 'fish', 2 * 60 * 1000)) return;
 
-    if (method === 'rod') economy.removeItem(ctx.userJid, 'fishing_bait', 1);
+    economy.removeItem(ctx.userJid, 'fishing_bait', 1);
 
     const catchItem = pick(FISH);
     economy.addItem(ctx.userJid, `fish:${catchItem.name}`);
@@ -1345,7 +1317,6 @@ module.exports = [
   shopCommand,
   treasureCommand,
   useCommand,
-  workCommand,
   arenaCommand
 ];
 

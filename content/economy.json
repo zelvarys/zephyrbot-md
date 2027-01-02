@@ -19,15 +19,6 @@
       "description": "Used up each time you fish with a rod."
     },
     {
-      "id": "fishing_net",
-      "name": "Fishing Net",
-      "price": 400,
-      "sell": 200,
-      "type": "tool",
-      "category": "Fishing",
-      "description": "Lets you fish without using bait."
-    },
-    {
       "id": "pickaxe",
       "name": "Pickaxe",
       "price": 250,
@@ -883,58 +874,6 @@
       "rarity": "legendary"
     }
   ],
-  "jobs": [
-    {
-      "name": "Gardener",
-      "min": 50,
-      "max": 110
-    },
-    {
-      "name": "Cook",
-      "min": 70,
-      "max": 130
-    },
-    {
-      "name": "Fisher",
-      "min": 60,
-      "max": 140
-    },
-    {
-      "name": "Miner",
-      "min": 75,
-      "max": 160
-    },
-    {
-      "name": "Farmer",
-      "min": 55,
-      "max": 120
-    },
-    {
-      "name": "Carpenter",
-      "min": 80,
-      "max": 170
-    },
-    {
-      "name": "Painter",
-      "min": 70,
-      "max": 150
-    },
-    {
-      "name": "Tailor",
-      "min": 65,
-      "max": 140
-    },
-    {
-      "name": "Baker",
-      "min": 60,
-      "max": 130
-    },
-    {
-      "name": "Butcher",
-      "min": 70,
-      "max": 145
-    }
-  ],
   "challenges": [
     {
       "id": "arena_win",
@@ -970,13 +909,6 @@
       "target": 1,
       "reward": 250,
       "xp": 95
-    },
-    {
-      "id": "work",
-      "description": "Work a job",
-      "target": 1,
-      "reward": 180,
-      "xp": 67
     },
     {
       "id": "sell",
