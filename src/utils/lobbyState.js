@@ -10,10 +10,6 @@ const GAME_INFO = {
   cluster: {
     name: 'CLUSTER',
     description: 'Turn-based word game. Each turn one player gets a consonant cluster and must reply with a valid English word that either starts with it or ends with it. Miss the 20-second window or give a bad word and you are out. Last one standing wins.'
-  },
-  wordchain: {
-    name: 'WORDCHAIN',
-    description: 'Turn-based word chain. Each turn a player must reply with a valid English word that starts with the last letter of the previous word. Miss the 20-second window, use a word already played, or break the rule and you are out. Last one standing wins.'
   }
 };
 

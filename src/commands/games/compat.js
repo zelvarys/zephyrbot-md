@@ -20,15 +20,6 @@ module.exports = [
       gameRegistry.cluster(sock, msg, sender, userJid)
   },
   {
-    name: 'wordchain',
-    category: 'Games',
-    description: 'Start a word chain lobby',
-    usage: 'wordchain',
-    order: 6,
-    handler: ({ sock, msg, sender, userJid }) =>
-      gameRegistry.wordchain(sock, msg, sender, userJid)
-  },
-  {
     name: 'tictactoe',
     aliases: ['ttt'],
     category: 'Games',

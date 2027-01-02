@@ -40,7 +40,6 @@ function gameLabel(type) {
     flag: 'flag quiz',
     hangman: 'hangman',
     wordle: 'wordle',
-    wordchain: 'word chain',
     tictactoe: 'tic-tac-toe',
     hotseat: 'hotseat',
     cluster: 'cluster'

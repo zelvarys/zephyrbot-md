@@ -11,10 +11,6 @@ async function cluster(sock, msg, sender, userJid) {
   return lobbyGames.cluster(sock, msg, sender, userJid);
 }
 
-async function wordchain(sock, msg, sender, userJid) {
-  return lobbyGames.wordchain(sock, msg, sender, userJid);
-}
-
 async function tictactoe(sock, msg, sender, userJid, args) {
   if (!args.length) {
     return sock.sendMessage(sender, {
@@ -52,7 +48,6 @@ async function tictactoe(sock, msg, sender, userJid, args) {
 module.exports = {
   hotseat,
   cluster,
-  wordchain,
   tictactoe,
   tictactoeHandleReply: duoGames.handleReply,
   tictactoeOwnsReply: duoGames.ownsReply

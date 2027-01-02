@@ -1,7 +1,6 @@
 const lobbyState = require('../../utils/lobbyState');
 const hotseatEngine = require('../../services/games/hotseatEngine');
 const clusterEngine = require('../../services/games/clusterEngine');
-const wordchainEngine = require('../../services/games/wordchainEngine');
 
 // Lobbies and solo games are independent. A solo game running in the
 // same chat does not block a lobby, and vice versa. This is intentional
@@ -35,23 +34,8 @@ async function cluster(sock, msg, sender, userJid) {
   await lobbyState.postLobby(sock, sender, lobby);
 }
 
-async function wordchain(sock, msg, sender, userJid) {
-  const existing = global.gameLobbies.get(sender);
-  if (existing) {
-    return sock.sendMessage(sender, {
-      text: `✗ A ${existing.gameType} lobby is already open in this chat.`
-    }, { quoted: msg });
-  }
-
-  const lobby = lobbyState.createLobby(sender, 'wordchain', userJid, wordchainEngine);
-  global.gameLobbies.set(sender, lobby);
-
-  await lobbyState.postLobby(sock, sender, lobby);
-}
-
 module.exports = {
   hotseat,
-  cluster,
-  wordchain
+  cluster
 };
 export {};
