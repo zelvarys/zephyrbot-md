@@ -173,8 +173,8 @@ complete before claiming its gold and XP reward.
 - [x] imagefx
 
 `imagefx <effect>` applies an effect to a replied image or sticker. Available
-effects are `1917`, `glitch`, `dramatic`, `matrix`, `metallic`, `purplet`, and
-`snow`.
+effects are `1917`, `metallic`, `snow`, `purplet`, `glitch`, `dramatic`, and
+`matrix`.
 
 ## Games
 
