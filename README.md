@@ -13,18 +13,18 @@ document generation, media editing, group moderation, and everyday utilities.
   Chatbot stays chill and casually sarcastic, and can read images sent directly
   or quoted in a reply.
 - **Adventure:** gold wallet, points, health, gear, tools, daily rewards,
-  work, fishing, hunting, mining, treasure, arena challenges, interactive
+  fishing, hunting, mining, treasure, arena challenges, interactive
   dungeons, daily tasks, shop, inventory, gifts, levels, and games.
 - **Games:** hotseat, trivia, number guessing, flag quiz, hangman, word
-  scramble, would-you-rather, Wordle, tic-tac-toe, quit, word chain, and
-  cluster.
+  scramble, would-you-rather, Wordle, tic-tac-toe, quit, and cluster.
 - **Downloader:** YouTube, TikTok, Facebook, Pinterest, Spotify audio, CapCut,
   Google Drive, Android apps, GitHub repositories, and song downloads.
 - **Tools and documents:** charts, XML, Excel, VCF, HTML-to-image, URL and
   media downloads, image text/QR scanning, and Python, C++, and Rust
   compilation.
-- **IMAGE-FX:** image filter presets such as glitch, metallic,
-  purplet, snow, dramatic, matrix, and 1917.
+- **Fun and image effects:** advice, quotes, proverbs, truths, number facts,
+  slaps, and `/imagefx` presets such as 1917, glitch, dramatic, matrix,
+  metallic, purplet, and snow.
 - **Group and admin:** welcome/goodbye, anti-feature toggles, banned words,
   moderation, member management, and group tools.
 - **Bot controls:** mode, sudo, bans, broadcast, reactions,
@@ -136,7 +136,7 @@ dist/               Compiled output, gitignored
 ## Commands
 
 Type `/menu` or `/help` to see the full menu. The bot currently registers
-**160 commands** across 11 active categories.
+**152 commands** across 10 active categories.
 
 | Category | Count |
 | --- | ---: |
@@ -144,11 +144,10 @@ Type `/menu` or `/help` to see the full menu. The bot currently registers
 | AI | 3 |
 | Bot | 29 |
 | Downloader | 10 |
-| Adventure | 22 |
-| Fun | 6 |
-| Games | 12 |
+| Adventure | 21 |
+| Fun | 7 |
+| Games | 11 |
 | General | 20 |
-| IMAGE-FX | 7 |
 | Search | 4 |
 | Tools | 24 |
 

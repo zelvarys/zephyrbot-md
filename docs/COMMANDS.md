@@ -140,18 +140,17 @@ audio for a track link.
 - [x] sell
 - [x] shop
 - [x] treasure
-- [x] work
 
 The economy uses `src/models/economyModel.js` and `content/economy.json`.
 `profile`, `leaderboard`, and `tiers` are available without registering. Names
 come from the user's WhatsApp contact name via LID, fall back to `@<id>` when
 unavailable, and can be changed with `/username <username>` or removed with
-`/username reset`. `profile` shows wallet, health, level, points, and tier.
+`/username reset`. `profile` shows wallet, health, level, rank, and points.
 `leaderboard` ranks players by points and shows each player's level, tier, and
 points. `tiers` lists all available tiers and marks the current tier.
 
-Adventure items have real uses: fishing needs a Fishing Rod with Fishing Bait or
-a Fishing Net, mining needs a Pickaxe, hunting needs a Hunting Bow, and treasure
+Adventure items have real uses: fishing needs a Fishing Rod and Fishing Bait,
+mining needs a Pickaxe, hunting needs a Hunting Bow, and treasure
 searching needs a Shovel. Weapons and armor are automatically equipped for
 arena and dungeon fights, and Health Potions restore 100 HP and can be used
 with `/use health potion` or automatically during fights. Health also recovers
@@ -171,25 +170,29 @@ complete before claiming its gold and XP reward.
 - [x] quote
 - [x] proverb
 - [x] truth
+- [x] imagefx
+
+`imagefx <effect>` applies an effect to a replied image or sticker. Available
+effects are `1917`, `glitch`, `dramatic`, `matrix`, `metallic`, `purplet`, and
+`snow`.
 
 ## Games
 
 - [x] hotseat
 - [x] trivia
-- [x] numguess
+- [x] tictactoe
 - [x] flag
 - [x] hangman
 - [x] scramble
 - [x] wyr
 - [x] wordle
-- [x] tictactoe
+- [x] numguess
 - [x] quit
-- [x] wordchain
 - [x] cluster
 
 Every game is its own command. Solo games include `hangman`, `numguess`,
 `trivia`, `wordle`, `flag`, and `scramble`.
-`tictactoe` (alias `ttt`), `wordchain`, `hotseat`, and `cluster` cover
+`tictactoe` (alias `ttt`), `hotseat`, and `cluster` cover
 multiplayer and lobby games.
 `quit` ends all active games in the current chat.
 Games do not award points or XP.
@@ -216,16 +219,6 @@ Games do not award points or XP.
 - [x] vcfgen
 - [x] screenshot
 - [x] scanurl
-
-## IMAGE-FX
-
-- [x] 1917
-- [x] metallic
-- [x] snow
-- [x] purplet
-- [x] glitch
-- [x] dramatic
-- [x] matrix
 
 ## Search
 
