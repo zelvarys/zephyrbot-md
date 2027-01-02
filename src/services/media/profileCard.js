@@ -129,8 +129,8 @@ function buildProfileCardSvg(stats, avatarDataUri = '') {
   const rank = cleanText(stats.rank, '?');
   const handle = truncate(cleanText(stats.handle), 14);
   const rankLine = handle
-    ? `${handle}  •  #${rank}  •  ECONOMY RANK`
-    : `#${rank}  •  ECONOMY RANK`;
+    ? `${handle}  •  #${rank}  •  LEADERBOARD`
+    : `#${rank}  •  LEADERBOARD`;
 
   const avatarImage = avatarDataUri
     ? `<image href="${avatarDataUri}" x="98" y="260" width="272" height="272" preserveAspectRatio="xMidYMid slice"/>`
@@ -144,7 +144,7 @@ function buildProfileCardSvg(stats, avatarDataUri = '') {
     NAME_SIZE: String(fitNameSize(name)),
     NAME: documents.escapeXml(name),
     RANK_LINE: documents.escapeXml(rankLine),
-    TIER: documents.escapeXml(tier.toUpperCase()),
+    TIER: documents.escapeXml(tier),
     LEVEL: String(level),
     PROGRESS: String(progress),
     PROGRESS_WIDTH: String(progressWidth),

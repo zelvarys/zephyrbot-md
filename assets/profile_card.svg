@@ -57,7 +57,7 @@
 
   <rect x="706" y="74" width="296" height="60" rx="30" fill="{{ACCENT}}" fill-opacity="0.11" stroke="url(#accent)" stroke-opacity="0.65" stroke-width="2"/>
   <circle cx="738" cy="104" r="7" fill="url(#accent)"/>
-  <text x="872" y="112" text-anchor="middle" font-size="23" font-weight="700" letter-spacing="3" fill="{{ACCENT}}">{{TIER}}</text>
+  <text x="872" y="112" text-anchor="middle" font-size="23" font-weight="700" letter-spacing="3" fill="{{ACCENT}}">LEVEL {{LEVEL}}</text>
 
   <path d="M 78 166 H 1002" stroke="#FFFFFF" stroke-opacity="0.08"/>
   <path d="M 78 166 H 194" stroke="url(#accent)" stroke-width="2"/>
@@ -80,8 +80,7 @@
   <text x="444" y="299" font-size="17" font-weight="700" letter-spacing="5" fill="#8CA0C6">ADVENTURER PROFILE</text>
   <text x="420" y="378" font-size="{{NAME_SIZE}}" font-weight="700" fill="#F8FAFF">{{NAME}}</text>
   <text x="420" y="430" font-size="23" font-weight="700" fill="{{ACCENT}}">{{RANK_LINE}}</text>
-  <rect x="420" y="464" width="196" height="52" rx="12" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1"/>
-  <text x="518" y="498" text-anchor="middle" font-size="20" font-weight="700" letter-spacing="2" fill="#F8FAFF">LEVEL {{LEVEL}}</text>
+  <text x="420" y="474" font-size="23" font-weight="700" fill="{{ACCENT}}">Tier: {{TIER}}</text>
 
   <text x="78" y="614" font-size="17" font-weight="700" letter-spacing="4" fill="#8CA0C6">LEVEL PROGRESS</text>
   <text x="1002" y="614" text-anchor="end" font-size="18" font-weight="700" fill="#8CA0C6">{{PROGRESS}}%  &#8226;  {{NEXT_LEVEL_XP}} XP TO NEXT LEVEL</text>
