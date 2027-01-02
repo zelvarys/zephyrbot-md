@@ -80,7 +80,7 @@
   <text x="444" y="299" font-size="17" font-weight="700" letter-spacing="5" fill="#8CA0C6">ADVENTURER PROFILE</text>
   <text x="420" y="378" font-size="{{NAME_SIZE}}" font-weight="700" fill="#F8FAFF">{{NAME}}</text>
   <text x="420" y="430" font-size="23" font-weight="700" fill="{{ACCENT}}">{{RANK_LINE}}</text>
-  <text x="420" y="474" font-size="23" font-weight="700" fill="{{ACCENT}}">Tier: {{TIER}}</text>
+  <text x="420" y="474" font-size="23" font-weight="700" fill="{{ACCENT}}">TIER: {{TIER}}</text>
 
   <text x="78" y="614" font-size="17" font-weight="700" letter-spacing="4" fill="#8CA0C6">LEVEL PROGRESS</text>
   <text x="1002" y="614" text-anchor="end" font-size="18" font-weight="700" fill="#8CA0C6">{{PROGRESS}}%  &#8226;  {{NEXT_LEVEL_XP}} XP TO NEXT LEVEL</text>
