@@ -52,7 +52,7 @@ const EFFECTS: Effect[] = [
   }
 ];
 
-const usage = EFFECTS.map((effect) => `imagefx ${effect.name} (reply an image)`);
+const usage = EFFECTS.map((effect) => `imagefx ${effect.name}`);
 
 const imagefxCommand: CommandDefinition = {
   name: 'imagefx',
@@ -71,8 +71,7 @@ const imagefxCommand: CommandDefinition = {
         ctx.sender,
         replies.missingInput(usage, config.prefix, {
           command: 'imagefx',
-          description: 'Apply an image effect to a replied image or sticker.',
-          body: `Effects: ${EFFECTS.map((item) => item.name).join(', ')}`
+          description: 'Apply an image effect to a replied image or sticker.'
         })
       );
     }
@@ -84,7 +83,7 @@ const imagefxCommand: CommandDefinition = {
         ctx.sock,
         ctx.msg,
         ctx.sender,
-        replies.missingInput(`imagefx ${effect.name} (reply an image)`, config.prefix)
+        replies.missingInput(`imagefx ${effect.name}`, config.prefix)
       );
     }
 
